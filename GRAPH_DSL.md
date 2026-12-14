@@ -329,7 +329,7 @@ a -- b [w=4]; a -- h [w=8]; b -- c [w=8]; b -- h [w=11]
 
 | Directive | Meaning |
 |-----------|---------|
-| `algo` | Algorithm id from the registry in `packages/graph-core/src/algorithms/index.ts` (e.g. `kruskal`, `jarnik`, `boruvka`, `ford-fulkerson`, `edmonds-karp`, `dinic`, `bfs`, `dfs`). |
+| `algo` | Algorithm id from the registry in `packages/graph-core/src/algorithms/index.ts` (e.g. `kruskal`, `jarnik`, `boruvka`, `ford-fulkerson`, `edmonds-karp`, `dinic`, `bfs`, `dfs`; matchings: `perfect-bipartite`, `perfect-blossom` (initial matching: edges with class `matched`), `hungarian` (weights `w`, vertex badges show the labelling $l$)). |
 | `params` | `key=value` list passed to the algorithm, e.g. `params: source=s sink=t`, `params: root=a`, `params: choice=widest` (for Ford–Fulkerson's path choice). |
 | `show` | Optional side panels: `pseudocode`, `state` (queues, sets, heap), `residual` (flows: show residual network next to the original). Default: `pseudocode state`. |
 | `start` | Step index to show initially (default 0). |
@@ -351,7 +351,7 @@ The reader can drag, add and delete vertices and edges; selected properties upda
 |-----------|---------|
 | `task` | `select-vertices`, `select-edges`, `select-elements` (both), `build` (reader edits the graph), `color-vertices` (a click cycles a vertex through `color1`…`colorN` and back to uncoloured; check with `is-proper-coloring`), `simulate` (reader performs algorithm steps), `answer` (numeric/text answer about the figure). |
 | `prompt` | Text shown to the reader (`$math$` allowed). |
-| `check` | Predicate call that decides correctness, from the registry in `packages/graph-core/src/predicates.ts`: `check: is-mst`, `check: is-path from=s to=t`, `check: degree-sequence seq="3,3,2,2,2"`, `check: is-proper-coloring k=3` (every vertex has a `colorN` class, adjacent vertices differ, at most `k` colours). Several `check:` lines must all hold. |
+| `check` | Predicate call that decides correctness, from the registry in `packages/graph-core/src/predicates.ts`: `check: is-mst`, `check: is-path from=s to=t`, `check: degree-sequence seq="3,3,2,2,2"`, `check: is-proper-coloring k=3` (every vertex has a `colorN` class, adjacent vertices differ, at most `k` colours), `check: is-perfect-matching`, `check: is-augmenting-path` (M is the set of edges with class `matched`). Several `check:` lines must all hold. |
 | `colors` | For `task: color-vertices`: how many colours the reader may use, 1 to 8 (default 3). |
 | `answer` | For `task: answer`: the expected value (`answer: 23`), compared numerically with tolerance or as trimmed string. |
 | `algo`, `params` | For `task: simulate`: the algorithm whose steps the reader reproduces. |
@@ -657,5 +657,5 @@ From the code review of 2026-11-10 (`BACKLOG.md` §3), not all checked again by 
 | `editable: true` on a player | §9.2 | Ignored. |
 | `reset: false` | §9.3 | Ignored. |
 | `directed-style` on loops | §4 | Ignored. |
-| `check:` predicates | §9.4 | Missing: `is-vertex-cover`, `isomorphic-to`, `is-euler-trail`, `is-perfect-matching`, `is-cut`, `is-augmenting-path`. |
+| `check:` predicates | §9.4 | Missing: `is-vertex-cover`, `isomorphic-to`, `is-euler-trail`, `is-cut`. |
 | `task: simulate` | §9.4 | Works only for `bfs`, `kruskal` and `jarnik`. |

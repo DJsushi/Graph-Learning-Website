@@ -105,7 +105,30 @@ const preds: Record<string, Predicate> = {
     const best = A.maxMatchingSize(new GraphIndex(ctx.graph))
     return ctx.selection.edges.size === best ? ok() : no(`This matching has ${ctx.selection.edges.size} edges; a larger one exists.`)
   },
-  'is-independent-set': ({ graph, selection }) => {
+  'is-perfect-matching': ctx => {
+    const r = preds['is-matching'](ctx)
+    if (!r.ok) return r
+    const covered = new Set(ctx.graph.edges.filter(e => ctx.selection.edges.has(e.id)).flatMap(ends))
+    const miss = ctx.graph.vertices.find(v => !covered.has(v.id))
+    return miss ? no(`Vertex ${miss.id} is not covered by the matching.`) : ok()
+  },
+  // M is the set of edges with class `matched` in the figure; the selection must be an M-augmenting path.
+  'is-augmenting-path': ctx => {
+    if (!ctx.selection.edges.size) return no('Select the edges of a path.')
+    const r = preds['is-path']({ ...ctx, args: {} })
+    if (!r.ok) return r
+    const M = new Set(ctx.original.edges.filter(e => e.classes.includes('matched')).map(e => e.id))
+    const covered = new Set(ctx.graph.edges.filter(e => M.has(e.id)).flatMap(ends))
+    const sel = ctx.graph.edges.filter(e => ctx.selection.edges.has(e.id))
+    const deg = new Map<Id, number>(), inM = new Map<Id, number>()
+    for (const e of sel) for (const v of ends(e)) { deg.set(v, (deg.get(v) ?? 0) + 1); if (M.has(e.id)) inM.set(v, (inM.get(v) ?? 0) + 1) }
+    for (const [v, d] of deg) {
+      if (d === 1 && covered.has(v)) return no(`The end ${v} of the path is covered by the matching.`)
+      if (d === 2 && inM.get(v) !== 1) return no(`At ${v} the path does not alternate between matching and non-matching edges.`)
+    }
+    return ok()
+  },
+  'is-independent-set':({ graph, selection }) => {
     const ix = new GraphIndex(graph)
     const S = [...selection.vertices]
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) if (ix.adjacent(S[i], S[j])) return no(`${S[i]} and ${S[j]} are adjacent.`)
