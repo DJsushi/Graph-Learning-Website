@@ -104,3 +104,33 @@
     alg:stoer-wagner, thm:mincut-phase, cor:stoer-wagner, prop:stoer-wagner-time, alg:karger, lem:karger-success,
     cor:number-min-cuts, thm:karger-iterate, def:whp, thm:karger-whp, lem:contract-t, alg:fast-mincut, prop:fast-mincut-time,
     thm:fast-mincut-probability, thm:karger-stein, thm:karger-stein-all]
+- slug: matchings
+  course: algorithms
+  title: Matchings
+  intro: Maximum and perfect matchings in general graphs, augmenting paths, Edmonds' blossom algorithm and maximum-weight matchings.
+  ids: []
+- slug: tree-dp
+  course: algorithms
+  title: Dynamic programming on trees
+  intro: Independent sets on trees and circular-arc colouring by dynamic programming.
+  ids: []
+- slug: treewidth
+  course: algorithms
+  title: Tree decompositions and tree-width
+  intro: Tree decompositions, tree-width, nice decompositions and dynamic programming over them.
+  ids: []
+- slug: parameterized
+  course: algorithms
+  title: Parameterized algorithms
+  intro: Kernelization, bounded search trees and tree-width for vertex cover. Built from four readings, not from slides.
+  ids: []
+- slug: tree-isomorphism
+  course: algorithms
+  title: Tree isomorphism
+  intro: The graph isomorphism problem, canonical names of rooted trees, the AHU algorithm and centres of unrooted trees.
+  ids: []
+- slug: colour-refinement
+  course: algorithms
+  title: Colour refinement
+  intro: Colour refinement and its fast implementation, Weisfeiler–Lehman and individualisation refinement.
+  ids: []

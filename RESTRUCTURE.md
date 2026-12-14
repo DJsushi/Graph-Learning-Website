@@ -343,6 +343,104 @@ Same rules as Phase 6. Notes: `resources/graph-algorithms/04-matchings.pdf` (a04
 | T7.15 | Lecture page a04: intro and summary from the notes (the slides have no exercises). | writer | | |
 | T7.16 | Check the pages of T7.3 to T7.15 at 390px and 1366×768. | visual-qa | | |
 
+### Phase 8: algorithms lecture 5 (dynamic programming for hard problems)
+
+Same rules as Phase 6. Notes: `resources/graph-algorithms/05-trees.pdf` (a05, 58 slides; the
+slide title is "Dynamic Programming for Hard Problems", not "trees"). Supplementary: the lecture
+follows Kleinberg–Tardos ch. 10 (`supplementary/treewidth-kleinberg.pdf`, a scan: MWIS on trees,
+circular-arc colouring, tree decompositions) but does not depend on it; writers use the slides
+only. `kernelization-*.pdf`, `searchtrees-downey.pdf` and `vertexcover-niedermeier.pdf` are the sources
+of a06 (Phase 8b), not of a05.
+
+Existing entries to link, not repeat: `def:colouring` (k-colouring), `def:hamiltonian`,
+`def:clique` (also defines independent set), `def:forest-tree`, `def:leaf`, `def:chromatic-number`,
+`prop:interval-chordal` (interval graphs). Slides 2–3 (the NP-hard problems that are easy on
+trees) and 25 (motivation) are lecture-page intro, not concept pages. Slides 4, 13, 14, 23, 24,
+50, 55 are title or picture-only slides: nothing to add. Slides 26–31 are one worked example
+(graph on a–h, bags {a,b,c}, {b,c,f}, {b,e,f}, {c,d,f}, {d,f,g}, {g,h}) shown as pictures; slide
+58 ("Hamiltonian cycle demonstration") is blackboard only.
+
+| ID | Task | Agent | Notes | Done |
+|----|------|-------|-------|------|
+| T8.1 | Trees and tree decompositions in the framework. Fix `BACKLOG.md` F13 and FS4 first (rooted-tree figures with `layout: tree root=` and pinned vertices). Algorithm generators: `forest-independent-set` (take a leaf, add it, delete it and its parent; a step per leaf) and `tree-mwis` (post-order over `layout: tree root=r`, vertex weight from `w`, badges `in`/`out` per vertex, the chosen set at the end), each with a test against slide 9 (weights 10; 5, 8; 4, 4, 9, 3, 11; 2, 7, 8). Predicate `is-max-weight-independent-set` (vertex `w`; DP on forests, brute force up to 20 vertices otherwise). A test-only helper `isTreeDecomposition(G, T, bags)` and `isNice(...)` in graph-core, so `npm test` checks every authored decomposition figure (the three conditions and the stated width). Intervals on a line (`BACKLOG.md` C11, also owed to `t04-interval-graph`) for the split arcs of slides 18–22. Optional, only if the writers ask: C8 (stepper with two panels, G and T side by side) for the DP on nice decompositions; without it use static two-panel figures, one per node type. | coder (opus) | | |
+| T8.2 | Lecture file `content/algorithms/05-dynamic-programming.md` (lecture 5, slug a05, its `sources`), chapters `tree-dp` and `treewidth` in `content/topics.yaml`, sidebar. Frontmatter and empty sections only. | coder | | |
+| T8.3 | `algorithms/tree-dp/independent-set-on-trees.md`: rooted-tree notation (parent, children, r(T), T_v; all trees rooted), maximum independent set, Lemma MISt with proof, FOREST-INDEPENDENT-SET and why it runs on forests, correctness by the lemma, O(n) remark ("we need to manage F efficiently", not argued). | writer | 05 p5–7 | |
+| T8.4 | `algorithms/tree-dp/weighted-independent-set.md`: maximum-weight independent set, Lemma MwISt ("similar to MISt": give the proof only as the slide does), OPT_in/OPT_out and their recurrences, MAXIMUM-WEIGHT-INDEPENDENT-SET in post-order, O(n) and reconstruction (remarks), the slide-9 tree as the worked example, the generic tree DP and why it works (components of T \ v interact only through v). | writer | 05 p8–12 | |
+| T8.5 | `algorithms/tree-dp/circular-arc-colouring.md`: WDM motivation, the Path Colouring Problem (reduction to colouring and NP-completeness stated only), circular-arc instances, depth as a lower bound that may be strict, cutting the ring at v0 into split intervals, S_i and extensions, CIRCULAR-ARC-COLOURING, O(k!·n) with its argument, the narrow interface S_i ∩ S_{i+1}. The slide asks why any f0 works: leave it as a question (not answered on the slides). | writer | 05 p15–22 | |
+| T8.6 | `algorithms/treewidth/tree-decompositions.md`: the "limited interaction" principle (trees, interval graphs; tree-width and clique-width named only), the a–h example of slides 26–31 as figures, the definition (node coverage, edge coverage, tree property) and the equivalent condition 3a. | writer | 05 p25–33 | |
+| T8.7 | `algorithms/treewidth/tree-width.md`: width, tw(G), nodes and bags; the values for edgeless graphs, forests, series-parallel graphs, K_n, C_n and control-flow graphs (all stated only); path decompositions, pw(G), tw ≤ pw, caterpillars, NP-completeness of path-width (stated only). | writer | 05 p34–35, p56 | |
+| T8.8 | `algorithms/treewidth/separation.md`: G_{T'}, G_t, V_t; the node-separation and edge-separation lemmas (both stated only), bags as interfaces. | writer | 05 p36–37 | |
+| T8.9 | `algorithms/treewidth/independent-set-on-tree-decompositions.md`: M_t(U), at most 2^{k+1} values per node, the recurrence over children, TD-MAX-INDEPENDENT-SET, the theorem O(4^{k+1}·k·n) with its argument. | writer | 05 p39–42 | |
+| T8.10 | `algorithms/treewidth/nice-tree-decompositions.md`: simple decompositions, \|V(T)\| ≤ \|V(G)\| ("simple induction": sketch only), making a decomposition simple by contracting edges (proof idea as on the slide); nice decompositions and the four node types with the slide-43 figure; the lemma "width k, O(n) nodes → nice, O(k·n) nodes in O(k²·n)" with the five stages and their analysis. | writer | 05 p38, p43, p49, p52–54 | |
+| T8.11 | `algorithms/treewidth/dp-on-nice-decompositions.md`: MWIS on Leaf, Introduce, Forget and Join nodes; 3-colouring E_t(c) per node type and O(3^{k+1}·n) with its argument; c-Colouring O(c^k·n) and ChromaticNumber O(k^k·n) (stated; give the proof hint "tw k ⇒ (k+1)-colourable" only); the cookbook; Hamiltonian cycle: the state (X⁰, X¹, X², M) and the bound 3^k·k^k (idea only, the slides give no recurrences). | writer | 05 p44–48, p57 | |
+| T8.12 | `algorithms/treewidth/computing-tree-decompositions.md`: the catch (a decomposition is part of the input), deciding tw(G) ≤ k is NP-hard, Bodlaender's linear-time algorithm 2^{O(k³)}·n, the 4k+1 approximation in O(3^{3k}·k·n) (all stated only). | writer | 05 p49–51 | |
+| T8.13 | Lecture page a05: intro (slides 2–3, 25) and summary from the notes (the slides have no exercises). | writer | | |
+| T8.14 | Check the pages of T8.3 to T8.13 at 390px and 1366×768. | visual-qa | | |
+
+### Phase 8b: algorithms lecture 6 (parameterized algorithms)
+
+**These pages come from the supplementary readings, not from slides:** there is no
+`06-*.pdf`. Same rules as Phase 6, with the readings as the notes: every entry's `source` is
+reading file + PDF page (not the printed book page), e.g. `source="supplementary/kernelization-cygan p5"`.
+Readings: `kernelization-cygan.pdf` (Cygan et al. ch. 2, 14 pp.; PDF page = book page − 16),
+`kernelization-grohe.pdf` (Flum–Grohe ch. 9, 12 pp.; PDF page = book page − 206),
+`searchtrees-downey.pdf` (Downey–Fellows ch. 3, 5 pp.; PDF page = book page − 24),
+`vertexcover-niedermeier.pdf` (Niedermeier §10.4, 4 pp.). The page budget is 4; out of scope:
+FAST, edge clique cover, MaxSat, sunflowers, d-hitting set, LP kernels, planar independent and
+dominating set (each in the readings, none asked). Sample exam Q6 asks what to do when VC.1 and
+VC.2 no longer apply: that answer (Lemma 2.3 / VC.3, then solve the kernel) must be on T8b.4.
+The definition of FPT itself is only recalled in the readings (Grohe p2 cites "Theorem 1.39"):
+state it in one line, do not invent a proof. Existing entries to link: `def:clique` (independent
+set), the a05 tree-decomposition entries (T8.6, T8.9).
+
+| ID | Task | Agent | Notes | Done |
+|----|------|-------|-------|------|
+| T8b.1 | Framework: none required. Vertex-cover figures use selections and `highlight`/`muted`; search trees are hand-drawn rooted trees (`layout: tree`, F13 fixed in T8.1). Add the predicate `is-vertex-cover` (`BACKLOG.md` FS11; optional arg `k`: size at most k) for "select a vertex cover of size ≤ k" exercises. | coder | | |
+| T8b.2 | Lecture file `content/algorithms/06-parameterized-algorithms.md` (lecture 6, slug a06, `sources` = the four readings), chapter `parameterized` in `content/topics.yaml`, sidebar. Frontmatter and empty sections only. Add a line to the lecture frontmatter or intro that the lecture has no slides. | coder | | |
+| T8b.3 | `algorithms/parameterized/kernels.md`: parameterized problems and the parameter k (FPT recalled in one line); reduction rules and safeness; kernelization and kernel (Definition 2.1), size of a kernel, polynomial and linear kernels, k′ ≤ k; returning trivial yes/no instances; Lemma 2.2 "FPT ⇒ kernel" with proof (and the converse, stated); not every FPT problem has a polynomial kernel (Grohe Example 9.3, stated). | writer | kernelization-cygan p2–4; kernelization-grohe p2 | |
+| T8b.4 | `algorithms/parameterized/vertex-cover-kernel.md`: vertex cover (V \ S independent), Reduction VC.1 and VC.2 with their safeness, Lemma 2.3 (yes-instance with neither rule applicable ⇒ \|V\| ≤ k² + k and \|E\| ≤ k²) with proof, Reduction VC.3, Theorem 2.4 (kernel with O(k²) vertices and edges); Buss' Reduce (Algorithm 9.1) and its linear-time implementation with degree lists; Grohe's 2(k′)² vertex bound comes from cardinality exactly k (explain the difference, do not merge the two bounds); the 3k-vertex crown kernel (Theorem 2.15) as a stated-only remark. | writer | kernelization-cygan p5–6, p13; kernelization-grohe p2–4 | |
+| T8b.5 | `algorithms/parameterized/bounded-search-trees.md`: the method; the O(2^k·n) search tree for vertex cover (branch on an edge uv: u or v) with proof; shrinking the tree by branching on a vertex of degree ≥ 3 (v₀ or all its neighbours), the recurrence a_{k+3} = a_{k+2} + a_k + 1 and the bound 5^{k/4} ≈ 1.466^k with its argument; kernel then search tree: O(n + m + 2^k·k²) (Grohe Corollary 9.6, with its two-line proof); the 1.2738^k algorithm and the ETH lower bound (stated only). | writer | searchtrees-downey p1–3; kernelization-grohe p4 | |
+| T8b.6 | `algorithms/parameterized/vertex-cover-on-tree-decompositions.md`: tree-width as the parameter instead of k; the two-stage scheme; Theorem 10.14 (optimal vertex cover in O(2^ω·ω·\|I\|) given a decomposition) with its proof (tables per bag, combining along tree edges). Link to T8.9 (the same scheme for independent sets) rather than repeating the definitions. | writer | vertexcover-niedermeier p1–3 | |
+| T8b.7 | Lecture page a06: intro (no slides; built from the readings) and summary. No exercises in the readings beyond the sample exam Q6, which goes in the exercise section as a question with the answer from T8b.4. | writer | | |
+| T8b.8 | Check the pages of T8b.3 to T8b.7 at 390px and 1366×768. | visual-qa | | |
+
+### Phase 9: algorithms lecture 7 (graph isomorphism)
+
+Same rules as Phase 6. Notes: `resources/graph-algorithms/07-isomorphism.pdf` (a07, 60
+slides; the slide footer says "6. Graph isomorphism"). Lecture 6 has no slide deck; Phase 8b
+writes a06 from the readings.
+
+`resources/graph-algorithms/gitables.pdf` (one page) gives the colour-refinement traces on P6
+(vertices a–g) for ColourRefinement1, ColourRefinement2 and ColourRefinement: use them as the
+worked examples and as the tests of T9.1. `supplementary/gi_ws12-13.pdf` (Grohe's notes) is the
+source of slides 30–47 and `supplementary/rootedtreeiso-AHU.pdf` (Aho–Hopcroft–Ullman, a scan)
+of slides 18–21; the lecture does not depend on either, writers use the slides only.
+
+`def:isomorphism` already exists on `theory/basics/isomorphism.md` (theory 2026-09-15 p4) and
+slide 07 p2 is that definition: link it, do not repeat it. Slides 11, 22, 28, 48, 54 are title
+slides; 31, 35, 39, 42, 46 are "blackboard only"; 17, 19, 20 are figure-only examples (render
+them). Slide 25 prints "deg(v)2": write deg(v) ≥ 2 and say so in a footnote. The slides spell
+"Weisfeiler-Lehman"; keep their spelling in titles.
+
+| ID | Task | Agent | Notes | Done |
+|----|------|-------|-------|------|
+| T9.1 | Isomorphism in the framework. Algorithm generators: `find-centre` (remove all leaves per round, removed vertices `muted`), `ahu` (one graph with two components and params `r1`, `r2`; level by level, badge per vertex with its sorted tuple, then its number; stops early if the level sequences differ), `colour-refinement` with `params: variant=naive\|cr1\|cr2\|cr` (classes `color1`…`color8` plus a badge C(v) when there are more colours; state Q, cmax, q, D(q), W), tested against the three tables of `gitables.pdf`. Predicates `isomorphic-to` (`BACKLOG.md` FS11; brute force with degree pruning, small graphs only) and `is-centre` (selected vertices are exactly the centre). Live property `centre`. No player for k-WL or individualisation refinement: authored steppers and a markdown table suffice (slides 52, 58). | coder (opus) | | |
+| T9.2 | Lecture file `content/algorithms/07-graph-isomorphism.md` (lecture 7, slug a07, its `sources`), chapters `tree-isomorphism` and `colour-refinement` in `content/topics.yaml`, sidebar. Frontmatter and empty sections only. | coder | | |
+| T9.3 | `algorithms/tree-isomorphism/graph-isomorphism-problem.md`: link to the definition; applications; variants (labelled, subgraph isomorphism NP-complete, maximum common subgraph); the "spot isomorphic graphs" figures; complexity status (in NP, not known NP-complete, in co-AM, Babai's quasipolynomial algorithm), classes solvable in polynomial time, the three groups of algorithms. All stated only. | writer | 07 p2–10 | |
+| T9.4 | `algorithms/tree-isomorphism/rooted-tree-isomorphism.md`: rooted trees, levels, rooted isomorphism; the three failing ideas (give a counterexample figure for each, as asked on the slide); Knuth tuples, canonical names by sorting children's codes, ComputeCanonical and NaiveRootedTreeIso; why it is slow (long codes, sorting). | writer | 07 p12–16 | |
+| T9.5 | `algorithms/tree-isomorphism/ahu.md`: short names (slide 17), the AHU algorithm on both trees level by level, the example of slides 19–20, the efficient implementation (tuples by scanning level i+1, radix sort) and O(n) with its argument. | writer | 07 p17–21 | |
+| T9.6 | `algorithms/tree-isomorphism/centre.md`: eccentricity, central vertex, centre; centres of general graphs have any size; Jordan's theorem (stated only); Lemma F (stated only); FindCentre and its correctness by Lemma F; O(n) with a leaf list (O(n log n) with a priority queue); the farthest-vertex method (stated only). | writer | 07 p23, p25–26 | |
+| T9.7 | `algorithms/tree-isomorphism/unrooted-tree-isomorphism.md`: TreeIsomorphism (root at the centre, two cases for a two-vertex centre), O(n) with its argument. | writer | 07 p24, p27 | |
+| T9.8 | `algorithms/colour-refinement/colour-refinement.md`: combinatorial algorithms overview (colour refinement, WL, individualisation refinement; Nauty), the basic idea, the relations ≃_i and ≃_∞ and their properties, NaiveColourRefinement ("polynomial, not efficient"). Worked example: P6, iterations as in `gitables.pdf` table 1 final colouring. | writer | 07 p29–33 | |
+| T9.9 | `algorithms/colour-refinement/refinement-as-isomorphism-test.md`: refinement on G ⊎ H, "distinguishes" and "identifies"; forests and almost all graphs are identified, regular graphs with equal n and m are not (all stated only); C6 versus C3 ⊎ C3 as the example. | writer | 07 p34, p49 | |
+| T9.10 | `algorithms/colour-refinement/refinement-with-a-queue.md`: the queue of colours, the data structures C, cmax, D, Q, InitializeCR, the PairPartition lemma (stated only, "modified bucket sort"), ColourRefinement1; trace = `gitables.pdf` table 1. | writer | 07 p36–38 | |
+| T9.11 | `algorithms/colour-refinement/keep-the-largest-class.md`: improvement I (keep colour c for the largest subclass; its correctness is stated only, "luckily OK"), ColourRefinement2, Lemma A r ≤ log n with proof; trace = `gitables.pdf` table 2. | writer | 07 p40–43 | |
+| T9.12 | `algorithms/colour-refinement/fast-colour-refinement.md`: improvement II (only neighbours of D(q) change, the sets Y(0)…Y(k)), ColourRefinement, O((n + m) log n) with its argument (doubly linked lists, Lemma A); trace = `gitables.pdf` table 3. | writer | 07 p44–45, p47 | |
+| T9.13 | `algorithms/colour-refinement/weisfeiler-lehman.md`: why refinement is not enough (C6 versus C3 ⊎ C3), k-WL (initial colours, refinement rule, 1-WL = colour refinement), 2-WL intuition and the slide-52 pair counts (6, 12, 12, 6 versus 6, 12, 18) as a figure and a table, what k-WL can and cannot do (n^{O(k)}, treewidth ≤ k, planar for k = 3, CFI-type limits, strongly regular graphs; all stated only). | writer | 07 p49–53 | |
+| T9.14 | `algorithms/colour-refinement/individualisation-refinement.md`: the idea, why it works (isomorphism invariance; the argument as on the slide), IsoIR ("always correct, exponential worst case"), the C6 versus C3 ⊎ C3 example (class sizes 1, 2, 2, 1 versus 1, 2, 3), search trees and what Nauty, Traces and Bliss add, the comparison table with k-WL. | writer | 07 p55–60 | |
+| T9.15 | Lecture page a07: intro and summary from the notes (the slides have no exercises). | writer | | |
+| T9.16 | Check the pages of T9.3 to T9.15 at 390px and 1366×768. | visual-qa | | |
+
 ### Later, only when the owner asks
 
 - A taught rewrite of a page the owner names (the full template, `CONTENT_CONVENTIONS.md` §8).
