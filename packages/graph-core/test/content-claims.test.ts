@@ -5120,14 +5120,14 @@ describe('a07 graph isomorphism problem', () => {
       expect(pairs(g)).toEqual(wagner)
     }
   })
-  it('morph stepper: every step has the same 12 edges; positions follow Circle, Arch, Tangle, Ladder of the opening figure', () => {
+  it('morph stepper: every step has the same 12 edges; positions follow Circle, Arch, Ladder, Tangle of the opening figure', () => {
     const f = index.figureById.get('a07-spot-isomorphic-morph')!
     const doc = parseGraph(f.source, f.info)
     expect(doc.errors).toEqual([])
     const steps = doc.panels[0].steps
     expect(steps.length).toBe(4)
     for (const s of steps) expect(pairs(s.graph)).toEqual(wagner)
-    ;[0, 1, 3, 2].forEach((p, i) => expect(pos(steps[i].graph)).toEqual(pos(fig('a07-spot-isomorphic', p))))
+    ;[0, 1, 2, 3].forEach((p, i) => expect(pos(steps[i].graph)).toEqual(pos(fig('a07-spot-isomorphic', p))))
   })
   it('subgraph figure: H is a 4-cycle; p,q,r,s -> 1,2,6,5 maps its edges onto the bold edges of G, which are edges of the opening graph', () => {
     const h = fig('a07-subgraph-copy', 0), g = fig('a07-subgraph-copy', 1)
@@ -5140,9 +5140,120 @@ describe('a07 graph isomorphism problem', () => {
   })
 })
 
+describe('a07 rooted tree isomorphism page', () => {
+  const E = (g: GraphData) => g.edges.map(e => [e.tail[0], e.head[0]] as [string, string])
+  const nb = (g: GraphData, v: string) => E(g).flatMap(([a, b]) => (a === v ? [b] : b === v ? [a] : []))
+  // canonical name (sorted) or plain code (children in edge order) of the tree rooted at r
+  const code = (g: GraphData, v: string, sort: boolean, parent?: string): string => {
+    const k = nb(g, v).filter(w => w !== parent).map(w => code(g, w, sort, v))
+    if (sort) k.sort()
+    return '(' + k.join('') + ')'
+  }
+  const depth = (g: GraphData, r: string) => {
+    const d: Record<string, number> = { [r]: 0 }, q = [r]
+    while (q.length) { const v = q.shift()!; for (const w of nb(g, v)) if (!(w in d)) { d[w] = d[v] + 1; q.push(w) } }
+    return d
+  }
+  const levelCounts = (g: GraphData, r: string) => { const c: number[] = []; for (const x of Object.values(depth(g, r))) c[x] = (c[x] ?? 0) + 1; return c }
+  const degs = (g: GraphData) => g.vertices.map(v => nb(g, v.id).length).sort()
+  const levelDegs = (g: GraphData, r: string) => { const d = depth(g, r), c: number[][] = []; for (const v of g.vertices) (c[d[v.id]] ??= []).push(nb(g, v.id).length); return c.map(x => x.sort()) }
+  const perms = (xs: string[]): string[][] => xs.length ? xs.flatMap((x, i) => perms([...xs.slice(0, i), ...xs.slice(i + 1)]).map(p => [x, ...p])) : [[]]
+  // brute force: some bijection maps r1 to r2 and edges onto edges
+  const rootedIso = (g: GraphData, r1: string, h: GraphData, r2: string) => {
+    const hs = new Set(E(h).map(e => [...e].sort().join('|')))
+    const vs = g.vertices.map(v => v.id)
+    if (vs.length !== h.vertices.length || E(g).length !== E(h).length) return false
+    return perms(h.vertices.map(v => v.id)).some(p => {
+      const f = Object.fromEntries(vs.map((v, i) => [v, p[i]]))
+      return f[r1] === r2 && E(g).every(([a, b]) => hs.has([f[a], f[b]].sort().join('|')))
+    })
+  }
+  const steps = (id: string) => { const f = index.figureById.get(id)!; const d = parseGraph(f.source, f.info); expect(d.errors).toEqual([]); return d.panels[0].steps }
+
+  it('opening (slide 14): a->A, b->B, c->C, d->D is a rooted isomorphism; unsorted codes differ, canonical names agree', () => {
+    const g = fig('a07-two-rooted-trees', 0), h = fig('a07-two-rooted-trees', 1)
+    const hs = new Set(E(h).map(e => [...e].sort().join('|')))
+    expect(E(g).every(([a, b]) => hs.has([a.toUpperCase(), b.toUpperCase()].sort().join('|')))).toBe(true)
+    expect(E(g).length).toBe(E(h).length)
+    expect(code(g, 'a', false)).toBe('(()(()))')
+    expect(code(h, 'A', false)).toBe('((())())')
+    expect(code(g, 'a', true)).toBe('((())())')
+    expect(code(h, 'A', true)).toBe('((())())')
+    const s = steps('a07-sort-codes')
+    expect(s.length).toBe(3)
+  })
+  it('root matters: path p,q,s rooted at p (1 child) and at q (2 children) are not rooted-isomorphic', () => {
+    const g = fig('a07-root-matters', 0), h = fig('a07-root-matters', 1)
+    expect(nb(g, 'p').length).toBe(1)
+    expect(nb(h, 'q').length).toBe(2)
+    expect(rootedIso(g, 'p', h, 'p')).toBe(true) // as trees they are isomorphic
+    expect(rootedIso(g, 'p', h, 'q')).toBe(false)
+  })
+  it('idea 1 fails: levels 1,2,2 in both, degrees 3,2,1,1,1 vs 2,2,2,1,1, not rooted-isomorphic', () => {
+    const g = fig('a07-fail-levels', 0), h = fig('a07-fail-levels', 1)
+    expect(levelCounts(g, 'r')).toEqual([1, 2, 2])
+    expect(levelCounts(h, 'r')).toEqual([1, 2, 2])
+    expect(degs(g)).toEqual([1, 1, 1, 2, 3])
+    expect(degs(h)).toEqual([1, 1, 2, 2, 2])
+    expect(rootedIso(g, 'r', h, 'r')).toBe(false)
+  })
+  it('idea 2 fails: path rooted at v2 and v3, degrees 1,2,2,2,1, root degree 2, children counts 2,1,1,0,0, 4 vs 3 levels', () => {
+    const g = fig('a07-fail-degrees', 0), h = fig('a07-fail-degrees', 1)
+    expect(degs(g)).toEqual(degs(h))
+    expect(degs(g)).toEqual([1, 1, 2, 2, 2])
+    expect(nb(g, 'v2').length).toBe(2)
+    expect(nb(h, 'v3').length).toBe(2)
+    const kids = (x: GraphData, r: string) => x.vertices.map(v => nb(x, v.id).length - (v.id === r ? 0 : 1)).sort()
+    expect(kids(g, 'v2')).toEqual([0, 0, 1, 1, 2])
+    expect(kids(h, 'v3')).toEqual([0, 0, 1, 1, 2])
+    expect(levelCounts(g, 'v2')).toEqual([1, 2, 1, 1])
+    expect(levelCounts(h, 'v3')).toEqual([1, 2, 2])
+    expect(rootedIso(g, 'v2', h, 'v3')).toBe(false)
+  })
+  it('idea 3 fails: per-level degrees 2 | 2,3 | 1,1,2 | 1 in both, levels 1,2,3,1, same degrees, not rooted-isomorphic; t has grandparent x vs y', () => {
+    const g = fig('a07-fail-level-degrees', 0), h = fig('a07-fail-level-degrees', 1)
+    expect(levelDegs(g, 'r')).toEqual([[2], [2, 3], [1, 1, 2], [1]])
+    expect(levelDegs(h, 'r')).toEqual(levelDegs(g, 'r'))
+    expect(levelCounts(g, 'r')).toEqual([1, 2, 3, 1])
+    expect(degs(g)).toEqual(degs(h))
+    expect(nb(g, 't')).toEqual(['p'])
+    expect(nb(h, 't')).toEqual(['s'])
+    expect(nb(g, 'x').length).toBe(3)
+    expect(nb(g, 'y').length).toBe(2)
+    expect(rootedIso(g, 'r', h, 'r')).toBe(false)
+    expect(code(g, 'r', true)).toBe('(((())())(()))')
+    expect(code(h, 'r', true)).toBe('(((()))(()()))')
+  })
+  it('path figure: codes from u5 up have 2, 4, 6, 8, 10 characters, 30 together', () => {
+    const g = fig('a07-path-codes')
+    const lens = ['u5', 'u4', 'u3', 'u2', 'u1'].map((v, i, xs) => code(g, v, true, ['u4', 'u3', 'u2', 'u1', undefined][i]).length)
+    expect(lens).toEqual([2, 4, 6, 8, 10])
+    expect(lens.reduce((x, y) => x + y, 0)).toBe(30)
+    expect(code(g, 'u3', true, 'u2')).toBe('((()))')
+  })
+  it('slide 13 tree: canonical names of a, f, h, b, r as in the table; root name 26 characters, all 13 names 78; 8 leaves; 5 steps', () => {
+    const g = fig('a07-knuth-codes')
+    const rooted = (v: string) => { const d = depth(g, 'r'); return code(g, v, true, nb(g, v).find(w => d[w] < d[v])) }
+    expect(g.vertices.length).toBe(13)
+    expect(g.vertices.filter(v => v.id !== 'r' && nb(g, v.id).length === 1).map(v => v.id).sort()).toEqual(['c', 'd', 'e', 'g', 'i', 'j', 'k', 'l'])
+    expect(rooted('a')).toBe('(()()())')
+    expect(rooted('f')).toBe('(()())')
+    expect(rooted('h')).toBe('(()())')
+    expect(rooted('b')).toBe('((()())(()())())')
+    expect(rooted('r')).toBe('(((()())(()())())(()()()))')
+    expect(rooted('r').length).toBe(26)
+    expect(g.vertices.reduce((s, v) => s + rooted(v.id).length, 0)).toBe(78)
+    expect(steps('a07-knuth-codes').length).toBe(5)
+  })
+  it('quiz: root with a leaf and a child with two leaves has canonical name ((()())()), plain code (()(()()))', () => {
+    const t = fig('a07-quiz-tree')
+    expect(code(t, 'o', true)).toBe('((()())())')
+    expect(code(t, 'o', false)).toBe('(()(()()))')
+  })
+})
+
 describe('kernels page (a06)', () => {
   const steps = (id: string) => { const f = index.figureById.get(id)!; const d = parseGraph(f.source, f.info); expect(d.errors).toEqual([]); return d.panels[0].steps.map(s => s.graph) }
-  const parse = (src: string) => { const d = parseGraph(src, {}); expect(d.errors).toEqual([]); return d.panels[0].graph }
   // brute force: smallest vertex cover (only edges count; isolated vertices never help)
   const minVC = (g: GraphData): number => {
     const vs = g.vertices.map(v => v.id)
@@ -5199,22 +5310,114 @@ describe('kernels page (a06)', () => {
     expect(minVC(no)).toBe(2)
   })
 
-  it('walkthrough figure: 6 steps, fits the walkthrough box', () => {
+  it('walkthrough figure: 7 steps, fits the walkthrough box', () => {
     const s = steps('a06-fpt-kernel')
-    expect(s.length).toBe(6)
+    expect(s.length).toBe(7)
     s.forEach(fits)
   })
 
   it('quiz unsafe rule: star + xy + uw has min cover 3 (no for k = 2); without c min cover 2 (yes for k = 2) and > 1 (no for k = 1)', () => {
-    const g = parse('c -- a; c -- b; c -- d; c -- e; x -- y; u -- w')
+    const f = index.figureById.get('a06-unsafe-rule')!
+    const d = parseGraph(f.source, f.info)
+    expect(d.errors).toEqual([])
+    const [g, h] = d.panels.map(p => p.graph)
+    expect(g.edges.map(ends).map(e => e.join('-'))).toEqual(['c-a', 'c-b', 'c-d', 'c-e', 'x-y', 'u-w'])
     expect(minVC(g)).toBe(3)
-    const h = parse('a; b; d; e; x -- y; u -- w')
+    expect(h.vertices.map(v => v.id).sort()).toEqual(['a', 'b', 'd', 'e', 'u', 'w', 'x', 'y'])
     expect(minVC(h)).toBe(2)
     expect(covers(h, ['x', 'u'])).toBe(true)
   })
 
-  it('quiz kernel bound: 2^10 + 10 = 1034', () => {
+  it('quiz kernel bound: 2^10 + 10 = 1034; |I| <= 1023 gives 1033', () => {
     expect(2 ** 10).toBe(1024)
+    expect(2 ** 10 - 1 + 10).toBe(1033)
     expect(2 ** 10 + 10).toBe(1034)
+  })
+})
+
+describe('Berge page (a04)', () => {
+  const key = (e: { tail: string[], head: string[] }) => [e.tail[0], e.head[0]].sort().join('-')
+  const sel = (g: GraphData, ks: string[]) => new Set(g.edges.filter(e => ks.includes(key(e))).map(e => e.id))
+  const pred = (p: string, g: GraphData, edges: Set<string>) => PREDICATES[p]({ graph: g, original: g, selection: { vertices: new Set(), edges }, args: {} } as any).ok
+  const matchedKeys = (g: GraphData) => g.edges.filter(e => e.classes.includes('matched')).map(key).sort()
+  const stepsOf = (id: string) => { const f = index.figureById.get(id)!; return parseGraph(f.source, f.info).panels[0].steps.map(x => x.graph) }
+  const P = ['a-d', 'd-e', 'e-f', 'f-h', 'h-i']
+  const fits = (g: GraphData) => {
+    const b = computeBox(g.vertices.map(v => toScreen(v.x ?? 0, v.y ?? 0)), { hasVertices: true, labelsInside: true, hasLoops: false, hasGroups: false, hasBadges: false })
+    return Math.min(314 / b.w, 195 / b.h)
+  }
+
+  it('opening and exercise: the lecture graph; P = a d e f h i is M-augmenting with 3 edges outside M and 2 inside; a b c e d g j i too', () => {
+    for (const id of ['a04-augment-opening', 'a04-ex-augmenting']) {
+      const g = fig(id)
+      expect(g.edges.map(key).sort()).toEqual(fig('a04-matching-example').edges.map(key).sort())
+      expect(matchedKeys(g)).toEqual(['b-c', 'd-e', 'f-h', 'g-j'])
+      expect(pred('is-augmenting-path', g, sel(g, P))).toBe(true)
+      expect(pred('is-augmenting-path', g, sel(g, ['a-b', 'b-c', 'c-e', 'd-e', 'd-g', 'g-j', 'i-j']))).toBe(true)
+      expect(P.filter(k => matchedKeys(g).includes(k)).length).toBe(2)
+      expect(A.maxMatchingSize(new GraphIndex(g))).toBe(5)
+    }
+  })
+
+  it('slide-10 paths: all alternating; only path 2 is M-augmenting; path 1 has 3 + 3 edges, path 3 has 3 in M and 2 outside', () => {
+    const p = [0, 1, 2].map(i => fig('a04-alternating-paths', i))
+    expect(p.map(g => pred('is-augmenting-path', g, new Set(g.edges.map(e => e.id))))).toEqual([false, true, false])
+    expect(p.map(g => [matchedKeys(g).length, g.edges.length - matchedKeys(g).length])).toEqual([[3, 3], [2, 3], [3, 2]])
+  })
+
+  it('flip walkthrough: 5 steps; swapping along P gives ad bc ef gj hi, a perfect matching (4 - 2 + 3 = 5)', () => {
+    const s = stepsOf('a04-berge-flip')
+    expect(s.length).toBe(5)
+    expect(pred('is-augmenting-path', s[0], sel(s[0], P))).toBe(true)
+    expect(matchedKeys(s[4])).toEqual(['a-d', 'b-c', 'e-f', 'g-j', 'h-i'])
+    expect(pred('is-perfect-matching', s[4], sel(s[4], matchedKeys(s[4])))).toBe(true)
+    for (const st of s) expect(fits(st)).toBeGreaterThanOrEqual(1)
+  })
+
+  it('symmetric difference (slide 12): |M| = 4, |N| = 5, J has 7 edges: cycle 1 2 4 3 (2 + 2) and the M-augmenting path 6 5 7 8', () => {
+    const s = stepsOf('a04-berge-symdiff')
+    expect(s.length).toBe(7)
+    const g = s[0]
+    const M = matchedKeys(g)
+    const N = g.edges.filter(e => e.classes.includes('dashed')).map(key).sort()
+    expect(M).toEqual(['1-3', '10-9', '2-4', '5-7'])
+    expect(N).toEqual(['1-2', '10-9', '3-4', '5-6', '7-8'])
+    expect(pred('is-matching', g, sel(g, M)) && pred('is-perfect-matching', g, sel(g, N))).toBe(true)
+    const J = [...M, ...N].filter(k => !(M.includes(k) && N.includes(k))).sort()
+    expect(J).toEqual(['1-2', '1-3', '2-4', '3-4', '5-6', '5-7', '7-8'])
+    expect(g.edges.filter(e => !e.classes.includes('muted') && s[1].edges.find(x => x.id === e.id)!.classes.includes('muted')).length).toBe(8)
+    expect(pred('is-augmenting-path', g, sel(g, ['5-6', '5-7', '7-8']))).toBe(true)
+    expect(A.maxMatchingSize(new GraphIndex(g))).toBe(5)
+    for (const st of s) expect(fits(st)).toBeGreaterThanOrEqual(1)
+  })
+
+  it('symdiff step 6: |N \\ M| = 4 > 3 = |M \\ N|', () => {
+    const g = stepsOf('a04-berge-symdiff')[0]
+    const M = matchedKeys(g), N = g.edges.filter(e => e.classes.includes('dashed')).map(key)
+    expect([N.filter(k => !M.includes(k)).length, M.filter(k => !N.includes(k)).length]).toEqual([4, 3])
+  })
+
+  it('four kinds of components: even cycle 2 + 2, even path 2 + 2, odd paths 2 + 1 and 1 + 2; only the last is M-augmenting', () => {
+    const p = [0, 1, 2, 3].map(i => fig('a04-symdiff-kinds', i))
+    expect(p.map(g => [matchedKeys(g).length, g.edges.filter(e => e.classes.includes('dashed')).length])).toEqual([[2, 2], [2, 2], [2, 1], [1, 2]])
+    expect(p.slice(1).map(g => pred('is-augmenting-path', g, new Set(g.edges.map(e => e.id))))).toEqual([false, false, true])
+  })
+
+  it('odd cycle in More: M = ab, r a b c is M-augmenting, ra bc is perfect; after r, b, a every neighbour of a is seen', () => {
+    const g = fig('a04-odd-cycle-block')
+    expect(matchedKeys(g)).toEqual(['a-b'])
+    expect(pred('is-augmenting-path', g, sel(g, ['a-r', 'a-b', 'b-c']))).toBe(true)
+    expect(pred('is-perfect-matching', g, sel(g, ['a-r', 'b-c']))).toBe(true)
+    expect([...new GraphIndex(g).neighbors('a')].map(String).sort()).toEqual(['b', 'r'])
+  })
+
+  it('basic algorithm: matchings of size 0 1 2 3 4 4 5 5; step 5 is the lecture matching; the end is perfect', () => {
+    const s = stepsOf('a04-basic-algorithm')
+    expect(s.map(g => matchedKeys(g).length)).toEqual([0, 1, 2, 3, 4, 4, 5, 5])
+    expect(matchedKeys(s[4])).toEqual(['b-c', 'd-e', 'f-h', 'g-j'])
+    // after step 5 no single edge is augmenting: a and i are the only exposed vertices and not adjacent
+    expect(s[4].edges.some(e => key(e) === 'a-i')).toBe(false)
+    expect(pred('is-augmenting-path', s[5], sel(s[5], P))).toBe(true)
+    expect(pred('is-perfect-matching', s[7], sel(s[7], matchedKeys(s[7])))).toBe(true)
   })
 })

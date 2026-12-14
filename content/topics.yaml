@@ -108,7 +108,7 @@
   course: algorithms
   title: Matchings
   intro: Maximum and perfect matchings in general graphs, augmenting paths, Edmonds' blossom algorithm and maximum-weight matchings.
-  ids: []
+  ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic]
 - slug: tree-dp
   course: algorithms
   title: Dynamic programming on trees
@@ -123,12 +123,14 @@
   course: algorithms
   title: Parameterized algorithms
   intro: Kernelization, bounded search trees and tree-width for vertex cover. Built from four readings, not from slides.
-  ids: []
+  ids: [def:reduction-rule, def:kernel, lem:fpt-kernel, obs:kernel-fpt, prop:fpt-no-polynomial-kernel]
 - slug: tree-isomorphism
   course: algorithms
   title: Tree isomorphism
   intro: The graph isomorphism problem, canonical names of rooted trees, the AHU algorithm and centres of unrooted trees.
-  ids: []
+  ids: [def:graph-isomorphism-problem, thm:subgraph-isomorphism-np-complete, thm:gi-complexity-status,
+    thm:gi-polynomial-classes, def:rooted-tree-isomorphism, def:knuth-code, alg:compute-canonical,
+    alg:naive-rooted-tree-iso]
 - slug: colour-refinement
   course: algorithms
   title: Colour refinement
