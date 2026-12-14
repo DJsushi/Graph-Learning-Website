@@ -329,7 +329,7 @@ a -- b [w=4]; a -- h [w=8]; b -- c [w=8]; b -- h [w=11]
 
 | Directive | Meaning |
 |-----------|---------|
-| `algo` | Algorithm id from the registry in `packages/graph-core/src/algorithms/index.ts` (e.g. `kruskal`, `jarnik`, `boruvka`, `ford-fulkerson`, `edmonds-karp`, `dinic`, `bfs`, `dfs`; matchings: `perfect-bipartite`, `perfect-blossom` (initial matching: edges with class `matched`), `hungarian` (weights `w`, vertex badges show the labelling $l$)). |
+| `algo` | Algorithm id from the registry in `packages/graph-core/src/algorithms/index.ts` (e.g. `kruskal`, `jarnik`, `boruvka`, `ford-fulkerson`, `edmonds-karp`, `dinic`, `bfs`, `dfs`; matchings: `perfect-bipartite`, `perfect-blossom` (initial matching: edges with class `matched`), `hungarian` (weights `w`, vertex badges show the labelling $l$); isomorphism: `find-centre` (a tree), `ahu` (two trees in one graph, `params: r1=… r2=…`), `colour-refinement` (`params: variant=naive|cr1|cr2|cr`, default `cr`; pseudocode `alg:colour-refinement-<variant>`, `alg:colour-refinement` for `cr`)). |
 | `params` | `key=value` list passed to the algorithm, e.g. `params: source=s sink=t`, `params: root=a`, `params: choice=widest` (for Ford–Fulkerson's path choice). |
 | `show` | Optional side panels: `pseudocode`, `state` (queues, sets, heap), `residual` (flows: show residual network next to the original). Default: `pseudocode state`. |
 | `start` | Step index to show initially (default 0). |
@@ -351,7 +351,7 @@ The reader can drag, add and delete vertices and edges; selected properties upda
 |-----------|---------|
 | `task` | `select-vertices`, `select-edges`, `select-elements` (both), `build` (reader edits the graph), `color-vertices` (a click cycles a vertex through `color1`…`colorN` and back to uncoloured; check with `is-proper-coloring`), `simulate` (reader performs algorithm steps), `answer` (numeric/text answer about the figure). |
 | `prompt` | Text shown to the reader (`$math$` allowed). |
-| `check` | Predicate call that decides correctness, from the registry in `packages/graph-core/src/predicates.ts`: `check: is-mst`, `check: is-path from=s to=t`, `check: degree-sequence seq="3,3,2,2,2"`, `check: is-proper-coloring k=3` (every vertex has a `colorN` class, adjacent vertices differ, at most `k` colours), `check: is-perfect-matching`, `check: is-augmenting-path` (M is the set of edges with class `matched`). Several `check:` lines must all hold. |
+| `check` | Predicate call that decides correctness, from the registry in `packages/graph-core/src/predicates.ts`: `check: is-mst`, `check: is-path from=s to=t`, `check: degree-sequence seq="3,3,2,2,2"`, `check: is-proper-coloring k=3` (every vertex has a `colorN` class, adjacent vertices differ, at most `k` colours), `check: is-perfect-matching`, `check: is-augmenting-path` (M is the set of edges with class `matched`). `check: isomorphic-to graph="a -- b; b -- c"` or `graph="C(6)"` (the built graph is isomorphic to the target; small graphs only), `check: is-centre` (the selected vertices are exactly the centre). `check: is-vertex-cover k=3` (every edge has a selected end, at most `k` selected), `check: is-max-weight-independent-set` (vertex weights `w`, default 1; forests or at most 20 vertices). Several `check:` lines must all hold. |
 | `colors` | For `task: color-vertices`: how many colours the reader may use, 1 to 8 (default 3). |
 | `answer` | For `task: answer`: the expected value (`answer: 23`), compared numerically with tolerance or as trimmed string. |
 | `algo`, `params` | For `task: simulate`: the algorithm whose steps the reader reproduces. |
@@ -414,6 +414,10 @@ use: complement(C(5))
 - Each panel has its own vertex namespace.
 - `layout-sync: true` (header directive) makes panels with the same vertex ids use the same
   positions (useful for complements, subgraphs, before/after).
+- Tree decompositions: a panel whose nodes all carry `bag="a b c"` (ids of the vertices of the
+  first panel without bags) is a decomposition of that graph. `npm test` checks the three
+  conditions, the width if the caption says `width k` (or `width $k$`), and niceness (root from
+  `layout: tree root=`) if the caption contains `nice`.
 
 ---
 
@@ -442,6 +446,7 @@ modified with normal statements (add edges, attributes, `remove`, classes).
 | `Gnm(n,m,seed=s)` | `1..n` | `force` |
 | `RandomTree(n,seed=s)` | `1..n` | `tree` |
 | `RandomWeights(lo,hi,seed=s)` | — (transform: assigns `w` to all edges of the graph so far) | — |
+| `Intervals(a=0:2, b=1:4, c'=3:5)` closed intervals on a line, drawn as bold bars at x = 1.2·t; intersecting intervals on different rows | `a_l`, `a_r` (ends, both labelled `a`), all pinned | — |
 
 An algorithm player whose algorithm constructs the graph itself (e.g. `algo: havel-hakimi` with
 `params: seq="4,4,3,3,1,1,0"`) may have an empty graph body.
@@ -657,5 +662,5 @@ From the code review of 2026-11-10 (`BACKLOG.md` §3), not all checked again by 
 | `editable: true` on a player | §9.2 | Ignored. |
 | `reset: false` | §9.3 | Ignored. |
 | `directed-style` on loops | §4 | Ignored. |
-| `check:` predicates | §9.4 | Missing: `is-vertex-cover`, `isomorphic-to`, `is-euler-trail`, `is-cut`. |
+| `check:` predicates | §9.4 | Missing: `is-euler-trail`, `is-cut`. |
 | `task: simulate` | §9.4 | Works only for `bfs`, `kruskal` and `jarnik`. |

@@ -9,8 +9,8 @@ import { REFERENCE_KINDS } from '../packages/content/pages'
 import { entryHashes, lockErrors } from '../packages/content/lock'
 import { structureChecks } from '../packages/content/structure'
 import { budgetChecks } from '../packages/content/budget'
-import { parseGraph, parseCall } from '../packages/graph-core/src/dsl/parser'
-import { ALGORITHMS } from '../packages/graph-core/src/algorithms'
+import { parseGraph, parseCall, parseKV } from '../packages/graph-core/src/dsl/parser'
+import { ALGORITHMS, pseudocodeId } from '../packages/graph-core/src/algorithms'
 import { PREDICATES } from '../packages/graph-core/src/predicates'
 import { PROPERTIES } from '../packages/graph-core/src/properties'
 import { positioned } from '../packages/graph-vue/src/positions'
@@ -84,7 +84,7 @@ for (const f of index.figures) {
   const algo = doc.directives.algo?.[0]
   if (algo && !ALGORITHMS[algo]) errors.push(`${where(f.lesson.file, f.line)} [${f.id}] unknown algorithm ${algo}`)
   if (algo && ALGORITHMS[algo]) {
-    const code = index.pseudocode.get(ALGORITHMS[algo].pseudocode ?? `alg:${algo}`)
+    const code = index.pseudocode.get(pseudocodeId(ALGORITHMS[algo], parseKV(doc.directives.params?.[0] ?? '')))
     for (const label of ALGORITHMS[algo].labels ?? []) {
       if (code && !code.includes(`@${label}`)) errors.push(`${where(f.lesson.file, f.line)} [${f.id}] pseudocode of ${algo} lacks @${label}`)
     }

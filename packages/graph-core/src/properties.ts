@@ -30,6 +30,7 @@ const defs: PropertyDef[] = [
   { id: 'has-cycle', name: 'has a cycle', compute: ix => yesno(!A.isAcyclic(ix)) },
   { id: 'girth', name: 'girth', compute: ix => inf(A.girth(ix)) },
   { id: 'diameter', name: 'diameter', compute: ix => inf(A.diameter(ix)) },
+  { id: 'centre', name: 'centre', compute: ix => { const c = A.centre(ix); return c.length ? `$\\{${c.join(', ')}\\}$` : '—' } },
   { id: 'radius', name: 'radius', compute: ix => inf(A.radius(ix)) },
   { id: 'planar', name: 'planar', compute: ix => yesno(isPlanar(ix.g)) },
   { id: 'is-simple', name: 'simple', compute: ix => yesno(A.isSimple(ix.g)) },

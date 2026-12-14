@@ -39,14 +39,18 @@ export interface Step {
 export interface AlgorithmDef {
   id: string
   name: string
-  /** content container id of the pseudocode; default `alg:<id>` */
-  pseudocode?: string
+  /** content container id of the pseudocode, or a function of the params (variants); default `alg:<id>` */
+  pseudocode?: string | ((params: Record<string, string>) => string)
   /** @labels the implementation refers to (validated against the pseudocode) */
   labels?: string[]
   /** parameter names, for the playground */
   params?: string[]
   directed?: boolean
   run(g: GraphData, params: Record<string, string>): Generator<Step, unknown, void>
+}
+
+export function pseudocodeId(def: AlgorithmDef, params: Record<string, string> = {}): string {
+  return typeof def.pseudocode === 'function' ? def.pseudocode(params) : def.pseudocode ?? `alg:${def.id}`
 }
 
 export function emptyOverlay(): Overlay {

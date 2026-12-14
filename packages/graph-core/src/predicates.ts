@@ -5,7 +5,9 @@ import { mstEdges } from './algorithms/mst'
 import { maxFlowValue } from './algorithms/flow'
 import { minArborescenceCost } from './algorithms/arborescence'
 import { cutCapacity, globalMinCut } from './algorithms/cuts'
+import { maxWeightIndependentSetValue } from './algorithms/trees'
 import { emptyGraph } from './model'
+import { parseGraph } from './dsl/parser'
 
 export interface Selection { vertices: Set<Id>; edges: Set<Id> }
 export interface PredicateContext {
@@ -128,10 +130,45 @@ const preds: Record<string, Predicate> = {
     }
     return ok()
   },
+  // `graph`: the target as DSL edges ("a -- b; b -- c") or a generator expression ("C(6)").
+  'isomorphic-to': ({ graph, args }) => {
+    const src = args.graph ?? ''
+    const target = parseGraph(/^\w+\(.*\)$/.test(src.trim()) ? `use: ${src}` : src).panels[0]?.graph
+    if (!target) return no('This exercise has no target graph.')
+    if (graph.vertices.length !== target.vertices.length) return no(`The graph should have ${target.vertices.length} vertices.`)
+    if (graph.edges.length !== target.edges.length) return no(`The graph should have ${target.edges.length} edges.`)
+    const [d, t] = [A.degreeSequence(new GraphIndex(graph)), A.degreeSequence(new GraphIndex(target))]
+    if (d.join() !== t.join()) return no(`Current degree sequence: (${d.join(', ')}); it should be (${t.join(', ')}).`)
+    return A.isomorphic(graph, target) ? ok() : no('Same degree sequence, but the graphs are not isomorphic.')
+  },
+  'is-centre': ({ graph, selection }) => {
+    const c = A.centre(new GraphIndex(graph))
+    if (!c.length) return no('The graph is not connected, so every eccentricity is infinite.')
+    if (sameSet(new Set(c), selection.vertices)) return ok()
+    const wrong = [...selection.vertices].filter(v => !c.includes(v))
+    return no(wrong.length ? `${wrong[0]} is not a central vertex: its eccentricity is too large.` : 'Some central vertex is missing.')
+  },
   'is-independent-set':({ graph, selection }) => {
     const ix = new GraphIndex(graph)
     const S = [...selection.vertices]
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) if (ix.adjacent(S[i], S[j])) return no(`${S[i]} and ${S[j]} are adjacent.`)
+    return ok()
+  },
+  // vertex weights `w` (default 1)
+  'is-max-weight-independent-set': ctx => {
+    const r = preds['is-independent-set'](ctx)
+    if (!r.ok) return r
+    const have = ctx.graph.vertices.filter(v => ctx.selection.vertices.has(v.id)).reduce((z, v) => z + num(v.data.w, 1), 0)
+    const ix = new GraphIndex(ctx.graph)
+    if (ix.n > 20 && !A.isAcyclic(ix)) return no('This graph is too large to check (more than 20 vertices and not a forest).')
+    const best = maxWeightIndependentSetValue(ctx.graph)
+    return have === best ? ok() : no(`This independent set has weight ${have}; a heavier one exists.`)
+  },
+  // `k`: at most this many vertices
+  'is-vertex-cover': ({ graph, selection, args }) => {
+    const e = graph.edges.find(x => !x.hyper && ends(x).every(v => !selection.vertices.has(v)))
+    if (e) return no(`The edge ${ends(e).join('')} has no selected end.`)
+    if (args.k !== undefined && selection.vertices.size > Number(args.k)) return no(`You selected ${selection.vertices.size} vertices; at most ${args.k} are allowed.`)
     return ok()
   },
   'is-clique': ({ graph, selection }) => {

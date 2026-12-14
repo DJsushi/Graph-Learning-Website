@@ -188,7 +188,7 @@ function parseExprAt(sc: Scanner): Expr {
   if (sc.eat('(')) {
     while (!sc.eat(')')) {
       sc.ws()
-      const kwm = /^([A-Za-z_]\w*)\s*=\s*([^,)\s]+)/.exec(sc.s.slice(sc.pos))
+      const kwm = /^([A-Za-z_][\w']*)\s*=\s*([^,)\s]+)/.exec(sc.s.slice(sc.pos))
       const nm = /^-?\d+(\.\d+)?/.exec(sc.s.slice(sc.pos))
       if (kwm) { e.kw[kwm[1]] = kwm[2]; sc.pos += kwm[0].length }
       else if (nm) { e.args.push(Number(nm[0])); sc.pos += nm[0].length }
@@ -232,6 +232,11 @@ function evalExpr(e: Expr, ctx: { current: GraphData; opts: ParseOptions; warn: 
     case 'Gnp': return gen.gnp(n(0), n(1), seed())
     case 'Gnm': return gen.gnm(n(0), n(1), seed())
     case 'RandomTree': return gen.randomTree(n(0), seed())
+    case 'Intervals': return gen.intervals(Object.entries(e.kw).map(([name, v]) => {
+      const m = /^(-?\d+(?:\.\d+)?):(-?\d+(?:\.\d+)?)$/.exec(v)
+      if (!m || Number(m[1]) > Number(m[2])) throw new Error(`Intervals: ${name}=${v} is not lo:hi with lo <= hi`)
+      return [name, Number(m[1]), Number(m[2])]
+    }))
     case 'RandomWeights': return gen.randomWeights(cloneGraph(ctx.current), n(0), n(1), seed())
     case 'complement': return gen.complement(g(0))
     case 'line': return gen.lineGraph(g(0))

@@ -122,6 +122,50 @@ export function diameter(ix: GraphIndex): number {
   return best
 }
 
+/** Isomorphism test by backtracking with degree pruning (small graphs only); respects multi-edges, loops and arc directions. */
+export function isomorphic(g: GraphData, h: GraphData): boolean {
+  const [ig, ih] = [new GraphIndex(g), new GraphIndex(h)]
+  if (ig.n !== ih.n || ig.m !== ih.m) return false
+  if (degreeSequence(ig).join() !== degreeSequence(ih).join()) return false
+  const counts = (ix: GraphIndex) => {
+    const c = new Map<string, number>()
+    for (const e of ix.edges()) {
+      const [a, b] = ends(e)
+      const k = e.directed ? `${a}>${b}` : [a, b].sort().join('~')
+      c.set(k, (c.get(k) ?? 0) + 1)
+    }
+    return (u: Id, w: Id) => `${c.get([u, w].sort().join('~')) ?? 0},${c.get(`${u}>${w}`) ?? 0},${c.get(`${w}>${u}`) ?? 0}`
+  }
+  const [sg, sh] = [counts(ig), counts(ih)]
+  const order = [...ig.vertexIds].sort((a, b) => ig.degree(b) - ig.degree(a))
+  const map = new Map<Id, Id>(), used = new Set<Id>()
+  const extend = (i: number): boolean => {
+    if (i === order.length) return true
+    const u = order[i]
+    for (const x of ih.vertexIds) {
+      if (used.has(x) || ih.degree(x) !== ig.degree(u) || sg(u, u) !== sh(x, x)) continue
+      if (order.slice(0, i).some(w => sg(u, w) !== sh(x, map.get(w)!))) continue
+      map.set(u, x); used.add(x)
+      if (extend(i + 1)) return true
+      used.delete(x)
+    }
+    return false
+  }
+  return extend(0)
+}
+
+/** Vertices of smallest eccentricity; empty if disconnected or empty. */
+export function centre(ix: GraphIndex): Id[] {
+  const ecc = new Map<Id, number>()
+  for (const v of ix.vertexIds) {
+    const d = bfsDistances(ix, v)
+    if (d.size < ix.n) return []
+    ecc.set(v, Math.max(...d.values()))
+  }
+  const r = Math.min(...ecc.values())
+  return ix.vertexIds.filter(v => ecc.get(v) === r)
+}
+
 /** Smallest eccentricity; Infinity if disconnected, 0 for the empty graph. */
 export function radius(ix: GraphIndex): number {
   if (!ix.n) return 0
