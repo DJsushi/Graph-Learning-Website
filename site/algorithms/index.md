@@ -1,5 +1,6 @@
 ---
 title: Graph Algorithms
+credit: false
 ---
 
 # Graph Algorithms

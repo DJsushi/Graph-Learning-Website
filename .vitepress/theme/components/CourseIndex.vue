@@ -32,7 +32,7 @@ const review = computed(() => pages.value.concat(lessons.value as any).filter(l 
       <a :href="withBase(`/${l.path}`)" class="ga-lesson-link" :class="{ 'is-done': progress.done[l.path] }">
         <span class="ga-lesson-num">{{ l.lecture }}</span>
         <span class="ga-lesson-text">
-          <span class="ga-lesson-name">{{ l.title }}<span v-if="progress.done[l.path]" class="ga-done-mark" aria-label="done"> ✓</span></span>
+          <span class="ga-lesson-name">{{ l.title }}<span v-if="progress.done[l.path]" class="ga-done-mark"><span class="ga-sr-only">(done)</span></span></span>
           <span class="ga-lesson-sum">{{ l.summary }}</span>
           <span class="ga-lesson-meta">
             {{ l.counts.definitions }} definitions · {{ l.counts.statements }} results<template v-if="l.counts.algorithms"> · {{ l.counts.algorithms }} algorithms</template>

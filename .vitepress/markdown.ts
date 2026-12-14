@@ -8,7 +8,8 @@ import {
   loadContent, parseContainerInfo, resolveTarget, parseMarkRef, anchorId, KIND_NAMES, CONTAINER_TYPES, STATEMENT_TYPES, sourceTag,
   type ContentIndex,
 } from '../packages/content/index'
-import { ALGORITHMS } from '../packages/graph-core/src/algorithms'
+import { ALGORITHMS, pseudocodeId } from '../packages/graph-core/src/algorithms'
+import { parseKV } from '../packages/graph-core/src/dsl/parser'
 import { KATEX_MACROS } from '../packages/graph-vue/src/katexMacros'
 import { BASE } from './base'
 
@@ -55,7 +56,26 @@ function linkRefs(index: ContentIndex, text: string): string {
   })
 }
 
-const KEYWORDS = /\b(foreach|for|while|if|then|else|return|do|repeat|until|break|times|and|or|not|in)\b/g
+// one pass over the escaped code part: a lowercase keyword, or a capitalised word (procedure call, constant or neither)
+const PSEUDO_TOKENS = /\b(foreach|for|while|if|then|else|return|do|repeat|until|break|times|and|or|not|in)\b|\b([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)\b/g
+// data-structure operations get a quiet dotted underline and a tooltip naming the structure
+const DS_OPS: Record<string, string> = {
+  'MAKE-SET': 'union–find', 'FIND-SET': 'union–find', 'FIND': 'union–find', 'UNION': 'union–find',
+  'INIT': 'priority queue', 'INSERT': 'priority queue', 'EXTRACT-MIN': 'priority queue', 'DECREASE-KEY': 'priority queue', 'IS-EMPTY': 'priority queue',
+}
+
+function highlightPseudo(html: string): string {
+  return html.replace(PSEUDO_TOKENS, (word, kw: string | undefined, name: string, at: number) => {
+    if (kw) return `<b>${kw}</b>`
+    if (name.length < 3) return word
+    const call = html[at + name.length] === '('
+    const ds = call ? DS_OPS[name] : undefined
+    if (ds) return `<span class="ga-proc ga-ds" title="${ds} operation">${name}</span>`
+    if (call) return `<span class="ga-proc">${name}</span>`
+    // an all-caps word that is not called: a constant or a named result (NOT GRAPHIC, MST)
+    return /^[A-Z0-9-]+$/.test(name) ? `<span class="ga-const">${name}</span>` : word
+  })
+}
 
 export function renderPseudo(code: string): string {
   const lines = code.replace(/\s+$/, '').split('\n').map(line => {
@@ -68,8 +88,10 @@ export function renderPseudo(code: string): string {
       text = m[1].replace(/\s+$/, '') + (comment ? `   // ${comment}` : '')
     }
     const [codePart, ...commentParts] = text.split('//')
-    let html = escapeHtml(codePart).replace(KEYWORDS, '<b>$1</b>')
+    let html = highlightPseudo(escapeHtml(codePart))
     if (commentParts.length) html += `<span class="ga-pseudo-comment">//${escapeHtml(commentParts.join('//'))}</span>`
+    // the player marks the current line by replacing exactly `<span class="ga-line" data-label="…">` (PlayerWidget.vue)
+    if (!label && !html.trim()) return '<span class="ga-line ga-blank"> </span>'
     return `<span class="ga-line"${label ? ` data-label="${label}"` : ''}>${html || ' '}</span>`
   })
   return `<pre class="ga-pseudo" v-pre><code>${lines.join('\n')}</code></pre>`
@@ -92,7 +114,7 @@ export function setupMarkdown(md: MarkdownIt) {
       const kv: Record<string, string> = {}
       info.slice(5).replace(/([A-Za-z_][\w-]*)\s*=\s*("([^"]*)"|\S+)/g, (_, k, v, q) => (kv[k] = q ?? v, ''))
       const algo = /^algo:\s*(\S+)/m.exec(token.content)?.[1]
-      const pseudoId = algo && ALGORITHMS[algo] ? ALGORITHMS[algo].pseudocode ?? `alg:${algo}` : undefined
+      const pseudoId = algo && ALGORITHMS[algo] ? pseudocodeId(ALGORITHMS[algo], parseKV(/^params:(.*)$/m.exec(token.content)?.[1] ?? '')) : undefined
       const pseudo = pseudoId ? index.pseudocode.get(pseudoId) : undefined
       const payload = {
         id: kv.id, info: kv, source: linkRefs(index, token.content),
@@ -280,6 +302,7 @@ function openContainer(type: string, rest: string, env: any, tok: any): string {
       const kindClass = STATEMENT_TYPES.has(type) && type !== 'claim' ? ' ga-statement' : ''
       const diff = attrs.difficulty ? ` <span class="ga-difficulty" title="difficulty ${attrs.difficulty} of 3">${'●'.repeat(Number(attrs.difficulty))}${'○'.repeat(3 - Number(attrs.difficulty))}</span>` : ''
       const back = env?.frontmatter?.referencePage && c ? ` <a class="ga-box-source" href="${BASE}${c.lesson.path}#${anchorId(id!)}">${c.lesson.kind === 'concept' ? c.lesson.title : `in lesson ${c.lesson.course === 'theory' ? 'T' : 'A'}${c.lesson.lecture}`}</a>` : ''
+      const copy = id ? ` <button type="button" class="ga-copy-link" data-copy="${anchorId(id)}" aria-label="Copy link to this entry">Link</button>` : ''
       const dataId = id ? ` data-ref="${escapeHtml(id)}"` : ''
       const cls = `ga-box ga-${type}${kindClass}${attrs.extra === 'true' ? ' ga-extra' : ''}`
       const src = attrs.source && sourceTag(attrs.source)
@@ -288,9 +311,9 @@ function openContainer(type: string, rest: string, env: any, tok: any): string {
       // topic pages: the head is an h4 with the anchor, on one line, so the local search indexes each entry
       if (env?.frontmatter?.topicPage && c && !c.parentId && (kindClass || type === 'definition' || type === 'algorithm')) {
         const a = anchorId(id!)
-        return `<div class="${cls}"${dataId}><div class="ga-box-head"><h4 id="${a}" tabindex="-1">${head} <a class="header-anchor" href="#${a}" aria-label="Permalink">&#8203;</a></h4>${diff}${extra}${back}</div><div class="ga-box-body">\n`
+        return `<div class="${cls}"${dataId}><div class="ga-box-head"><h4 id="${a}" tabindex="-1">${head} <a class="header-anchor" href="#${a}" aria-label="Permalink">&#8203;</a></h4>${diff}${extra}${back}${copy}</div><div class="ga-box-body">\n`
       }
-      return `<div class="${cls}"${anchor}${dataId}><div class="ga-box-head">${head}${diff}${extra}${back}</div><div class="ga-box-body">\n`
+      return `<div class="${cls}"${anchor}${dataId}><div class="ga-box-head">${head}${diff}${extra}${back}${copy}</div><div class="ga-box-body">\n`
     }
   }
 }

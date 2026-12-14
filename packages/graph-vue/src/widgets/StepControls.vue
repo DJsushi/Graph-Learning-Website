@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
     <span class="ga-step-count" aria-live="polite">{{ modelValue + 1 }} / {{ count }}</span>
     <label class="ga-speed">
       <span class="ga-sr-only">Speed</span>
-      <select v-model.number="speed" aria-label="Playback speed">
+      <select :value="speed.value" @change="speed.value = Number(($event.target as HTMLSelectElement).value)" aria-label="Playback speed">
         <option v-for="v in PLAY_SPEEDS" :key="v" :value="v">{{ v }}×</option>
       </select>
     </label>

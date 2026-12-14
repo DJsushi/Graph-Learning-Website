@@ -1,7 +1,10 @@
-import DefaultTheme from 'vitepress/theme'
+import DefaultTheme from 'vitepress/theme-without-fonts'
 import type { Theme } from 'vitepress'
 import 'katex/dist/katex.min.css'
+import './fonts.css'
 import './custom.css'
+import './print.css'
+import './copy-link.css'
 import GraphBlock from '@gv/GraphBlock.vue'
 import QuizBlock from '@gv/QuizBlock.vue'
 import MarkLink from '@gv/MarkLink.vue'
@@ -33,6 +36,15 @@ export default {
     'layout-bottom': () => h(RefPreview),
   }),
   enhanceApp({ app }) {
+    // copy-link buttons (markdown.ts) work on every page: one listener for the whole app
+    if (typeof document !== 'undefined') document.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest?.<HTMLButtonElement>('.ga-copy-link')
+      if (!btn) return
+      navigator.clipboard?.writeText(`${location.origin}${location.pathname}#${btn.dataset.copy}`).then(() => {
+        btn.textContent = 'Copied'
+        setTimeout(() => { btn.textContent = 'Link' }, 1500)
+      }).catch(() => { location.hash = btn.dataset.copy! })
+    })
     app.component('GraphBlock', GraphBlock)
     app.component('QuizBlock', QuizBlock)
     app.component('MarkLink', MarkLink)

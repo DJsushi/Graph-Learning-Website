@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted } from 'vue'
 import { useData, useRouter, withBase } from 'vitepress'
 import LessonDone from './LessonDone.vue'
+import ConceptTools from './ConceptTools.vue'
 import { data } from '../data/site.data'
 import { auditTag, statusTag } from '../../packages/content/status'
 
@@ -37,23 +38,27 @@ onMounted(async () => {
 <template>
   <header v-if="isConcept || isLecture" class="ga-lesson-header">
     <div class="ga-lesson-top">
-      <p class="ga-lesson-eyebrow">{{ isConcept ? `${label} · ${chapter}` : `${label} · Lecture ${frontmatter.lecture}` }}</p>
+      <nav class="ga-crumbs" aria-label="Breadcrumb">
+        <a :href="withBase(`/${course}/`)">{{ label }}</a><span aria-hidden="true"> / </span><span>{{ isConcept ? chapter : `Lecture ${frontmatter.lecture}` }}</span>
+      </nav>
       <LessonDone record />
     </div>
     <h1 class="ga-lesson-title">{{ frontmatter.title }}</h1>
-    <p v-if="status" :class="['ga-status', status.status]"><span class="ga-status-tag">{{ status.text }}</span><span v-if="audit" class="ga-status-tag audited" :title="audit.title">{{ audit.text }}</span>{{ status.note }}</p>
-    <p v-if="isConcept && lectureTags.length" class="ga-lesson-tags">
-      <a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a>
-    </p>
     <p v-if="isConcept && frontmatter.goal" class="ga-lesson-summary">{{ frontmatter.goal }}</p>
     <p v-else-if="frontmatter.summary" class="ga-lesson-summary">{{ frontmatter.summary }}</p>
-    <p v-if="sources.length" class="ga-lesson-credit">Sources: {{ sources.join(', ') }}</p>
+    <!-- one quiet meta line: lectures · review state · sources -->
+    <p v-if="status || (isConcept && lectureTags.length) || sources.length" :class="['ga-status', status?.status]">
+      <template v-if="isConcept"><a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a></template>
+      <span v-if="status" class="ga-status-tag" :title="status.note">{{ status.text }}<span class="ga-sr-only">: {{ status.note }}</span></span>
+      <span v-if="audit" class="ga-status-tag audited" :title="audit.title">{{ audit.text }}</span>
+      <span v-if="sources.length">Sources: {{ sources.join(', ') }}</span>
+    </p>
+    <ConceptTools v-if="isConcept" />
     <nav v-if="conceptPages.length" class="ga-lesson-pages" aria-label="Concept pages from this lecture">
-      <p class="ga-lesson-eyebrow">Concept pages from this lecture</p>
+      <p class="ga-lesson-pages-head">Concept pages from this lecture</p>
       <ul>
         <li v-for="p in conceptPages" :key="p.path"><a :href="withBase(`/${p.path}`)">{{ p.title }}</a></li>
       </ul>
     </nav>
-    <p class="ga-lesson-credit">Based on the lectures <em>{{ course === 'theory' ? 'Graph Theory' : 'MA015 Graph Algorithms' }}</em> by {{ course === 'theory' ? 'P. Hliněný' : 'Jan Obdržálek' }}, Faculty of Informatics, Masaryk University. Unofficial student resource.</p>
   </header>
 </template>

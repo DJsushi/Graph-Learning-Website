@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { createMarkdownRenderer } from 'vitepress'
 import * as content from '../index'
-import { setupMarkdown, proofOnConceptPage } from '../../../.vitepress/markdown'
+import { setupMarkdown, proofOnConceptPage, renderPseudo } from '../../../.vitepress/markdown'
 
 vi.mock('../index', async importOriginal => {
   const real = await importOriginal<typeof import('../index')>()
@@ -85,3 +85,20 @@ it('renders a walkthrough without a figure as a numbered list', async () => {
   expect(html).toMatch(/<div class="ga-walkthrough ga-wt-plain">\s*<ol class="ga-wt-steps"><li class="ga-wt-step">[\s\S]*<\/li>\s*<li class="ga-wt-step">[\s\S]*<\/li><\/ol>\s*<\/div>/)
   expect(html).not.toContain('Walkthrough')
 }, 30_000)
+
+it('typesets pseudocode: keywords, procedure calls, data-structure operations, constants, labels and blank lines', () => {
+  const html = renderPseudo([
+    'foreach v ∈ V(G) do MAKE-SET(v)   // @makeset',
+    '',
+    'if T < 3: return NOT GRAPHIC      // a note',
+    'f ← AUGMENT(f, c, P)',
+  ].join('\n'))
+  expect(html).toContain('<span class="ga-line" data-label="makeset"><b>foreach</b> v ∈ V(G) <b>do</b> ')
+  expect(html).toContain('<span class="ga-proc ga-ds" title="union–find operation">MAKE-SET</span>(v)')
+  expect(html).toContain('<span class="ga-line ga-blank"> </span>')
+  expect(html).toContain('&lt; 3: <b>return</b> <span class="ga-const">NOT</span> <span class="ga-const">GRAPHIC</span>')
+  expect(html).toContain('<span class="ga-pseudo-comment">// a note</span>')
+  expect(html).toContain('<span class="ga-proc">AUGMENT</span>(f, c, P)')
+  // single capitals are variables, not names
+  expect(html).not.toMatch(/class="ga-[a-z]+">[A-Z]</)
+})

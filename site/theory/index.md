@@ -1,5 +1,6 @@
 ---
 title: Graph Theory
+credit: false
 ---
 
 # Graph Theory

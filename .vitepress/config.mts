@@ -66,7 +66,9 @@ export default defineConfig({
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
-    ['meta', { name: 'theme-color', content: '#2f5d8a' }],
+    ['meta', { name: 'theme-color', content: '#fdfcfa' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#15171b' }],
+    ['link', { rel: 'preload', href: `${base}fonts/source-serif-4-400-600-latin.woff2`, as: 'font', type: 'font/woff2', crossorigin: '' }],
   ],
   markdown: {
     // container attributes {#id title=…} are parsed by our own plugin, not markdown-it-attrs

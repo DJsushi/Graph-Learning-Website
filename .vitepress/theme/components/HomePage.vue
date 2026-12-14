@@ -28,7 +28,6 @@ const resume = computed(() => {
   <div class="ga-home">
     <section class="ga-hero">
       <div class="ga-hero-text">
-        <p class="ga-eyebrow">Graph Theory · MA015 Graph Algorithms</p>
         <h1 class="ga-hero-title">Graph Atlas</h1>
         <p class="ga-hero-lead">
           Two university courses on graphs, written out in full: every definition, every theorem with a complete proof,
@@ -46,32 +45,27 @@ const resume = computed(() => {
       </div>
     </section>
 
-    <section class="ga-home-grid" aria-label="What is here">
-      <a class="ga-home-card" :href="withBase('/theory/')">
-        <h2>Graph Theory</h2>
-        <p>{{ theory.length }} lessons: graphs and degrees, walks and bipartite graphs, trees, chordal and Hamiltonian graphs, connectivity and Menger's theorem.</p>
-      </a>
-      <a class="ga-home-card" :href="withBase('/algorithms/')">
-        <h2>Graph Algorithms</h2>
-        <p>{{ algorithms.length }} lessons: minimum spanning trees (from Kruskal to the randomized linear-time algorithm) and maximum flows, with step-by-step players.</p>
-      </a>
-      <a class="ga-home-card" :href="withBase('/reference/')">
-        <h2>Reference</h2>
-        <p>All {{ data.totals.definitions }} definitions and {{ data.totals.statements }} results in one place, each linked back to its lesson.</p>
-      </a>
-      <a class="ga-home-card" :href="withBase('/practice/')">
-        <h2>Practice and exam prep</h2>
-        <p>{{ data.totals.exercises }} interactive exercises and quick checks, random drills, and flashcards for every definition and theorem.</p>
-      </a>
-      <a class="ga-home-card ga-home-card-wide" :href="withBase('/playground')">
-        <h2>Playground</h2>
-        <p>Draw any graph, generate classic families, run the algorithms from the courses on it, and export it as TikZ for your homework.</p>
-      </a>
-    </section>
-
-    <p class="ga-home-credit">
-      An unofficial student resource based on the lectures <em>Graph Theory</em> (P. Hliněný) and <em>MA015 Graph Algorithms</em>
-      (Jan Obdržálek) at the Faculty of Informatics, Masaryk University. Material marked “beyond the lectures” was added for completeness.
-    </p>
+    <dl class="ga-home-index" aria-label="What is here">
+      <div class="ga-home-item">
+        <dt><a :href="withBase('/theory/')">Graph Theory</a></dt>
+        <dd>{{ theory.length }} lessons: graphs and degrees, walks and bipartite graphs, trees, chordal and Hamiltonian graphs, connectivity and Menger's theorem.</dd>
+      </div>
+      <div class="ga-home-item">
+        <dt><a :href="withBase('/algorithms/')">Graph Algorithms</a></dt>
+        <dd>{{ algorithms.length }} lessons: minimum spanning trees (from Kruskal to the randomized linear-time algorithm) and maximum flows, with step-by-step players.</dd>
+      </div>
+      <div class="ga-home-item">
+        <dt><a :href="withBase('/reference/')">Reference</a></dt>
+        <dd>All {{ data.totals.definitions }} definitions and {{ data.totals.statements }} results in one place, each linked back to its lesson.</dd>
+      </div>
+      <div class="ga-home-item">
+        <dt><a :href="withBase('/practice/')">Practice and exam prep</a></dt>
+        <dd>{{ data.totals.exercises }} interactive exercises and quick checks, random drills, and flashcards for every definition and theorem.</dd>
+      </div>
+      <div class="ga-home-item">
+        <dt><a :href="withBase('/playground')">Playground</a></dt>
+        <dd>Draw any graph, generate classic families, run the algorithms from the courses on it, and export it as TikZ for your homework.</dd>
+      </div>
+    </dl>
   </div>
 </template>
