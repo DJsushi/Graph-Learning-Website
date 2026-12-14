@@ -9,9 +9,10 @@ export interface Progress {
   cards: Record<string, { box: number; seen: number }>
   visited: Record<string, number>         // lesson path ("theory/01-basic-notions") -> last visit
   done: Record<string, number>            // lesson path -> marked as done
+  review: Record<string, number>          // lesson path -> marked "to review"
 }
 
-const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {} })
+const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {} })
 export const progress = reactive<Progress>(empty())
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -23,7 +24,7 @@ const cards = (v: unknown): Progress['cards'] =>
 /** Keep only well-formed entries, so a hand-edited or old storage value cannot break the pages (S9). The storage key carries the version. */
 export function normalizeProgress(o: unknown): Progress {
   const r = isRecord(o) ? o : {}
-  return { solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done) }
+  return { solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done), review: times(r.review) }
 }
 let loaded = false
 
@@ -74,9 +75,21 @@ export function toggleDone(path: string) {
   save()
 }
 
-/** The most recently visited lesson path, if any. */
-export function lastVisited(): string | undefined {
-  return Object.entries(progress.visited).sort((a, b) => b[1] - a[1])[0]?.[0]
+export function toggleReview(path: string) {
+  loadProgress()
+  if (progress.review[path]) delete progress.review[path]
+  else progress.review[path] = Date.now()
+  save()
+}
+
+/** The most recently visited lesson path, if any; `accept` limits it to some paths (one course). */
+export function lastVisited(accept: (path: string) => boolean = () => true): string | undefined {
+  return Object.entries(progress.visited).filter(([p]) => accept(p)).sort((a, b) => b[1] - a[1])[0]?.[0]
+}
+
+/** How many of `paths` are marked done. */
+export function doneCount(paths: string[]): number {
+  return paths.filter(p => progress.done[p]).length
 }
 
 export function exportProgress(): string {
