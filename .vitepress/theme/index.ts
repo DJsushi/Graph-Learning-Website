@@ -16,8 +16,6 @@ import LessonDone from './LessonDone.vue'
 import SidebarMarks from './SidebarMarks.vue'
 import RefPreview from './RefPreview.vue'
 import ProcTip from './ProcTip.vue'
-import ReadingAids from './ReadingAids.vue'
-import ShortcutHelp from './ShortcutHelp.vue'
 import { h } from 'vue'
 import HomePage from './components/HomePage.vue'
 import CourseIndex from './components/CourseIndex.vue'
@@ -27,6 +25,7 @@ import FlashcardDeck from './components/FlashcardDeck.vue'
 import Flashcard from './components/Flashcard.vue'
 import RandomDrills from './components/RandomDrills.vue'
 import QuizSession from './components/QuizSession.vue'
+import MockExam from './components/MockExam.vue'
 import Playground from './components/Playground.vue'
 import ReferenceSearch from './components/ReferenceSearch.vue'
 import Settings from './components/Settings.vue'
@@ -37,7 +36,7 @@ export default {
     'doc-before': () => h(LessonHeader),
     'doc-footer-before': () => [h(LessonDone, { footer: true }), h(SiteCredit)],
     'sidebar-nav-after': () => h(SidebarMarks),
-    'layout-bottom': () => [h(RefPreview), h(ProcTip), h(ReadingAids), h(ShortcutHelp)],
+    'layout-bottom': () => [h(RefPreview), h(ProcTip)],
   }),
   enhanceApp({ app }) {
     // copy-link buttons (markdown.ts) work on every page: one listener for the whole app
@@ -55,6 +54,6 @@ export default {
     app.component('MarkLink', MarkLink)
     app.component('Walkthrough', Walkthrough)
     app.component('WalkthroughStep', WalkthroughStep)
-    for (const [name, c] of Object.entries({ HomePage, CourseIndex, PracticeOverview, ExamRevision, FlashcardDeck, Flashcard, RandomDrills, QuizSession, Playground, ReferenceSearch, Settings })) app.component(name, c)
+    for (const [name, c] of Object.entries({ HomePage, CourseIndex, PracticeOverview, ExamRevision, FlashcardDeck, Flashcard, RandomDrills, QuizSession, MockExam, Playground, ReferenceSearch, Settings })) app.component(name, c)
   },
 } satisfies Theme
