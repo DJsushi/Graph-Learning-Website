@@ -35,6 +35,48 @@ exponentially. Example: for $m = 2n$ the first limit is $k_1 = 2^{4} = 16$; at m
 then $k_3 \ge 2^{65536}$, far more than any real $n$. Three phases suffice in practice.
 :::
 
+```graph id=a01-fredman-tarjan-phase widget=stepper
+caption: One phase of Fredman–Tarjan with the small limit $k = 2$. Vertices in the current heap are marked as the frontier; each tree has its own colour.
+intent: New figure (the lecture, algorithms/01 p28–29, has no picture). A made-up graph with distinct weights, small enough to follow by hand. The limit k = 2 is chosen for the example, not by the rule k_i = 2^(2m/n_i). T1 overflows, T2 is attached to T1, T3 overflows, T4 is attached to T3; contracting gives two vertices with parallel edges be (9) and bh (10), the lighter one stays, and the next phase joins them. The chosen edges are the MST, weight 33.
+layout: fixed
+a @(0, 1); b @(1.2, 1); c @(0, -0.3); d @(1.2, -0.3); e @(2.6, 0.8); f @(2.6, -0.3); g @(4.4, 0.4); h @(3.9, 1.9)
+a -- b [w=1]; a -- c [w=4]; b -- d [w=2]; c -- d [w=3]; b -- e [id=be w=9]; b -- h [id=bh w=10]
+e -- f [w=5]; f -- g [w=7]; f -- h [w=8]; g -- h [w=6]
+step: One phase with the limit $k = 2$. Jarník's algorithm grows one tree at a time from a vertex that is in no tree yet.
+step: $T_1$ starts at $a$. Its heap holds $b$ ($1$) and $c$ ($4$): two neighbours, not more than $k$.
+class color1: a
+class frontier: b c
+step: Extract $b$: the edge $ab$ joins $T_1$. Now the heap holds $c$ ($4$), $d$ ($2$), $e$ ($9$) and $h$ ($10$), more than $k$: overflow, $T_1$ stops.
+unclass frontier: b
+class color1: b a--b
+class frontier: d e h
+step: $T_2$ starts at $c$, with $a$ ($4$) and $d$ ($3$) in its heap. Extract $d$: the edge $cd$ joins $T_2$, and the heap holds $a$ ($4$) and $b$ ($2$).
+unclass frontier: c d e h
+class color2: c d c--d
+class frontier: a b
+step: Extract $b$ ($2$). It is in $T_1$, an earlier tree: $T_2$ stops and is attached to $T_1$ by the edge $db$.
+unclass frontier: a b
+unclass color2: c d c--d
+class color1: c d c--d b--d
+step: $T_3$ starts at $e$, with $b$ ($9$) and $f$ ($5$) in its heap. Extract $f$: the edge $ef$ joins, and the heap holds $b$ ($9$), $g$ ($7$) and $h$ ($8$): overflow.
+class color3: e f e--f
+class frontier: b g h
+step: $T_4$ starts at $g$, with $f$ ($7$) and $h$ ($6$) in its heap. Extract $h$: the edge $gh$ joins, and the heap holds $f$ ($7$) and $b$ ($10$).
+unclass frontier: g h
+class color4: g h g--h
+class frontier: f
+step: Extract $f$ ($7$). It is in $T_3$: $T_4$ is attached to $T_3$ by the edge $gf$. Every vertex is in a tree, so the phase ends with two components.
+unclass frontier: b f
+unclass color4: g h g--h
+class color3: g h g--h f--g
+step: Contract each component to one vertex. Its edges $ab$, $cd$, $db$ and $ef$, $gh$, $gf$ are in the MST. The edges $be$ ($9$) and $bh$ ($10$) become parallel.
+merge a b c d -> TA [label="$T_1$" class=color1]
+merge e f g h -> TB [label="$T_3$" class=color3]
+step: Keep the lighter one. In $G'$ the next phase, with a much larger limit, builds one tree: the edge $be$. The MST has weight $1 + 2 + 3 + 5 + 6 + 7 + 9 = 33$.
+remove @bh
+class tree: @be
+```
+
 So the trees $T_1, T_2, \dots$ of a phase grow by Jarník's algorithm until their heap overflows; a tree that runs into an earlier tree is attached to it
 (and also stops). Then all trees are contracted (Borůvka-like phases), and the next phase works on a smaller graph. All added edges are correct by the
 blue rule: each is the lightest edge leaving the current tree. The insight is that after each phase the graph gets smaller, which allows a larger $k$:

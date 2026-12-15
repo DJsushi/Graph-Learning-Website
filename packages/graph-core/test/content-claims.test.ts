@@ -6182,3 +6182,51 @@ describe('contraction lemma figure (a01-contraction-mst)', () => {
     expect(weight(g, tree(g))).toBe(29)
   })
 })
+
+describe('Fredman–Tarjan phase figure (a01-fredman-tarjan-phase)', () => {
+  const f = index.figureById.get('a01-fredman-tarjan-phase')!
+  const steps = parseGraph(f.source, f.info).panels[0].steps
+  const g = steps[0].graph
+  // one phase with heap limit k, as in alg:fredman-tarjan: grow by Jarník, stop on overflow (heap > k) or on reaching an earlier tree
+  const k = 2
+  const owner = new Map<string, number>()
+  const trees: { start: string; edges: string[]; heaps: string[][]; stop: string }[] = []
+  const nb = (v: string) => g.edges.filter(e => e.tail[0] === v || e.head[0] === v).map(e => ({ u: e.tail[0] === v ? e.head[0] : e.tail[0], w: num(e.data.w), name: name(g, e.id) }))
+  for (const s of g.vertices.map(v => v.id)) {
+    if (owner.has(s)) continue
+    const t = trees.length, tree = new Set([s]), heap = new Map<string, { w: number; name: string }>()
+    const rec = { start: s, edges: [] as string[], heaps: [] as string[][], stop: '' }
+    trees.push(rec); owner.set(s, t)
+    const add = (v: string) => { heap.delete(v); for (const x of nb(v)) if (!tree.has(x.u) && (!heap.has(x.u) || x.w < heap.get(x.u)!.w)) heap.set(x.u, x) }
+    add(s)
+    for (;;) {
+      rec.heaps.push([...heap.keys()].sort().map(v => v + heap.get(v)!.w))
+      if (!heap.size) { rec.stop = 'finished'; break }
+      if (heap.size > k) { rec.stop = 'overflow'; break }
+      const [v, x] = [...heap].sort((p, q) => p[1].w - q[1].w)[0]
+      rec.edges.push(x.name)
+      if (owner.has(v)) { rec.stop = `attached to T${owner.get(v)! + 1}`; break }
+      tree.add(v); owner.set(v, t); add(v)
+    }
+  }
+  it('builds T1..T4 with the heaps, edges and stops the steps describe', () => {
+    expect(trees.map(t => t.start)).toEqual(['a', 'c', 'e', 'g'])
+    expect(trees.map(t => t.stop)).toEqual(['overflow', 'attached to T1', 'overflow', 'attached to T3'])
+    expect(trees[0].heaps).toEqual([['b1', 'c4'], ['c4', 'd2', 'e9', 'h10']])
+    expect(trees[1].heaps).toEqual([['a4', 'd3'], ['a4', 'b2']])
+    expect(trees[2].heaps).toEqual([['b9', 'f5'], ['b9', 'g7', 'h8']])
+    expect(trees[3].heaps).toEqual([['f7', 'h6'], ['b10', 'f7']])
+    expect(trees.map(t => t.edges)).toEqual([['ab'], ['cd', 'bd'], ['ef'], ['gh', 'fg']])
+  })
+  it('two components remain; their parallel edges are be (9) and bh (10); with be the chosen edges are the MST, weight 33', () => {
+    const comp = (v: string) => (owner.get(v)! <= 1 ? 'A' : 'B')
+    expect(new Set(g.vertices.map(v => comp(v.id))).size).toBe(2)
+    expect(g.edges.filter(e => comp(e.tail[0]) !== comp(e.head[0])).map(e => name(g, e.id) + num(e.data.w)).sort()).toEqual(['be9', 'bh10'])
+    const chosen = new Set([...trees.flatMap(t => t.edges), 'be'])
+    expect(new Set([...mstEdges(g)].map(id => name(g, id)))).toEqual(chosen)
+    expect(weight(g, mstEdges(g))).toBe(33)
+    const last = steps.at(-1)!.graph
+    expect(last.vertices.length).toBe(2)
+    expect(last.edges.map(e => num(e.data.w))).toEqual([9])
+  })
+})
