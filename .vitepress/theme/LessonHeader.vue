@@ -44,7 +44,7 @@ onMounted(async () => {
       <LessonDone record />
     </div>
     <h1 class="ga-lesson-title">{{ frontmatter.title }}</h1>
-    <p v-if="isConcept && frontmatter.goal" class="ga-lesson-summary">{{ frontmatter.goal }}</p>
+    <p v-if="isConcept && frontmatter.goal" class="ga-lesson-summary ga-goal"><span class="ga-goal-label">You will learn</span>{{ frontmatter.goal }}</p>
     <p v-else-if="frontmatter.summary" class="ga-lesson-summary">{{ frontmatter.summary }}</p>
     <!-- one quiet meta line: lectures · review state · sources -->
     <p v-if="status || (isConcept && lectureTags.length) || sources.length" :class="['ga-status', status?.status]">

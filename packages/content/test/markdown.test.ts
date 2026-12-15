@@ -23,7 +23,7 @@ it('loads the content index once per page render, however many refs, figures and
     'caption: [[def:graph]]',
     '```',
   ].join('\n'), { frontmatter: { course: 'theory' } })
-  expect(html).toContain('class="ga-ref">Definition')
+  expect(html).toContain('class="ga-ref ga-ref-def">Definition')
   expect(load).toHaveBeenCalledTimes(1)
   md.render('[[def:graph]]', {})
   expect(load).toHaveBeenCalledTimes(2)
@@ -72,7 +72,7 @@ it('renders a walkthrough with a figure as steps that drive it, and closes the p
   expect(html).toContain('<Walkthrough>')
   expect(html).toMatch(/<ol class="ga-wt-steps"><WalkthroughStep :index="0">[\s\S]*<\/WalkthroughStep>\s*<WalkthroughStep :index="1">[\s\S]*<\/WalkthroughStep><\/ol>\s*<\/Walkthrough>/)
   expect(html).toContain('<details class="ga-proof"><summary>Compact proof</summary>')
-  expect(html).toMatch(/<p class="ga-wt-uses">This proof uses: <a class="ga-ref" href="\/[^"]+">Lemma[^<]*<\/a><\/p>/)
+  expect(html).toMatch(/<p class="ga-wt-uses">This proof uses: <a class="ga-ref ga-ref-thm" href="\/[^"]+">Lemma[^<]*<\/a><\/p>/)
   // a walkthrough for another statement leaves the proof alone
   const other = md.render(page('thm:y'), { frontmatter: { chapter: 'trees' } })
   expect(other).toContain('<details class="ga-proof" open><summary>Proof</summary>')
@@ -86,19 +86,35 @@ it('renders a walkthrough without a figure as a numbered list', async () => {
   expect(html).not.toContain('Walkthrough')
 }, 30_000)
 
-it('typesets pseudocode: keywords, procedure calls, data-structure operations, constants, labels and blank lines', () => {
+it('typesets pseudocode like an IDE: keywords, procedures, data-structure operations, variables, literals, operators, comments', () => {
   const html = renderPseudo([
     'foreach v ∈ V(G) do MAKE-SET(v)   // @makeset',
     '',
     'if T < 3: return NOT GRAPHIC      // a note',
     'f ← AUGMENT(f, c, P)',
+    "M ← ∞; G' ← G_st; return (v_{n−1}, v_n)",
+    'find a vertex of minimal capacity',
   ].join('\n'))
-  expect(html).toContain('<span class="ga-line" data-label="makeset"><b>foreach</b> v ∈ V(G) <b>do</b> ')
-  expect(html).toContain('<span class="ga-proc ga-ds" title="union–find operation">MAKE-SET</span>(v)')
+  expect(html).toContain('<span class="ga-line" data-label="makeset"><span class="ga-kw">foreach</span> <span class="ga-var">v</span> <span class="ga-op">∈</span> <span class="ga-var">V</span>(<span class="ga-var">G</span>) <span class="ga-kw">do</span> ')
+  expect(html).toContain('<span class="ga-proc ga-ds" data-proc="MAKE-SET" title="union–find operation">MAKE-SET</span>(<span class="ga-var">v</span>)')
   expect(html).toContain('<span class="ga-line ga-blank"> </span>')
-  expect(html).toContain('&lt; 3: <b>return</b> <span class="ga-const">NOT</span> <span class="ga-const">GRAPHIC</span>')
+  expect(html).toContain('<span class="ga-op">&lt;</span> <span class="ga-const">3</span>: <span class="ga-kw">return</span> <span class="ga-const">NOT</span> <span class="ga-const">GRAPHIC</span>')
   expect(html).toContain('<span class="ga-pseudo-comment">// a note</span>')
-  expect(html).toContain('<span class="ga-proc">AUGMENT</span>(f, c, P)')
-  // single capitals are variables, not names
-  expect(html).not.toMatch(/class="ga-[a-z]+">[A-Z]</)
+  expect(html).toContain('<span class="ga-proc" data-proc="AUGMENT">AUGMENT</span>(<span class="ga-var">f</span>, <span class="ga-var">c</span>, <span class="ga-var">P</span>)')
+  expect(html).toContain('<span class="ga-const">∞</span>; <span class="ga-var">G\'</span> <span class="ga-op">←</span> <span class="ga-var">G_st</span>')
+  expect(html).toContain('(<span class="ga-var">v_{n−1}</span>, <span class="ga-var">v_n</span>)')
+  // prose words stay plain, the article "a" is not a variable
+  expect(html).toContain('<span class="ga-line">find a vertex of minimal capacity</span>')
 })
+
+it('tints ref links by kind and marks the first top-level theorem or algorithm of a concept page as the key result', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const refs = md.render('[[def:graph]] [[lem:handshake]]', {})
+  expect(refs).toContain('class="ga-ref ga-ref-def"')
+  expect(refs).toContain('class="ga-ref ga-ref-thm"')
+  const src = ['::: lemma {#lem:a}', 'A.', ':::', '', '::: theorem {#thm:b}', 'B.', ':::', '', '::: theorem {#thm:c}', 'C.', ':::'].join('\n')
+  const html = md.render(src, { frontmatter: { course: 'theory', chapter: 'x' } })
+  expect(html.match(/ga-key-tag/g)).toHaveLength(1)
+  expect(html).toMatch(/class="ga-box ga-theorem ga-statement ga-key" id="thm-b"/)
+  expect(md.render(src, { frontmatter: { course: 'theory', lecture: 1 } })).not.toContain('ga-key')
+}, 30_000)

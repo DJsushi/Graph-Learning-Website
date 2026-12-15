@@ -15,7 +15,7 @@ const box = computed(() => progress.cards[props.id]?.box ?? 0)
 <template>
   <article v-show="active" class="ga-card" :aria-hidden="!active">
     <header class="ga-card-front">
-      <span class="ga-card-label">{{ label }}</span>
+      <span class="ga-card-label" :data-kind="label">{{ label }}</span>
       <span v-if="title" class="ga-card-title"><RichText :text="title" /></span>
       <span class="ga-card-box" :title="`Leitner box ${box} of 4`">{{ '●'.repeat(box) }}{{ '○'.repeat(4 - box) }}</span>
     </header>

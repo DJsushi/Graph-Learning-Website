@@ -35,6 +35,11 @@ export function inlineMath(text: string, where = ''): string {
   ).join('')
 }
 
+/** Class that tints a [[ref]] link in the colour of its target's kind (custom.css a.ga-ref-*). */
+export function refKindClass(type?: string): string {
+  return type === 'definition' ? ' ga-ref-def' : type === 'algorithm' ? ' ga-ref-alg' : type && STATEMENT_TYPES.has(type) ? ' ga-ref-thm' : ''
+}
+
 function b64(s: string): string {
   return Buffer.from(s, 'utf8').toString('base64')
 }
@@ -56,24 +61,37 @@ function linkRefs(index: ContentIndex, text: string): string {
   })
 }
 
-// one pass over the escaped code part: a lowercase keyword, or a capitalised word (procedure call, constant or neither)
-const PSEUDO_TOKENS = /\b(foreach|for|while|if|then|else|return|do|repeat|until|break|times|and|or|not|in)\b|\b([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)\b/g
-// data-structure operations get a quiet dotted underline and a tooltip naming the structure
+// One pass over the escaped code part, IDE-like (custom.css .ga-pseudo): a control keyword; a capitalised name of 3+ characters
+// (procedure call, data-structure operation, constant); a literal; a single-letter variable with subscript and primes; an operator.
+const NB = '(?<![\\p{L}\\p{N}_])', NA = "(?![\\p{L}\\p{N}_'])"
+const PSEUDO_TOKENS = new RegExp([
+  `${NB}(foreach|for|while|if|then|else|return|do|repeat|until|break|times|and|or|not|in)${NA}`,
+  `${NB}([A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)${NA}`,
+  `${NB}(\\d+(?:\\.\\d+)?|true|false|nil|null)${NA}|(∞|∅)`,
+  // "a" is the English article in prose lines, not a variable
+  `${NB}((?!a${NA})\\p{L}(?:_(?:\\{[^}]*\\}|[\\p{L}\\p{N}]+))?'*)${NA}`,
+  '(←|:=|∈|∉|∪|∩|⊆|⊂|≠|≤|≥|&lt;|&gt;|=|\\+|−|·|×|∖|→)',
+].join('|'), 'gu')
+// data-structure operations get their own colour, a dotted underline and a tooltip naming the structure
 const DS_OPS: Record<string, string> = {
   'MAKE-SET': 'union–find', 'FIND-SET': 'union–find', 'FIND': 'union–find', 'UNION': 'union–find',
   'INIT': 'priority queue', 'INSERT': 'priority queue', 'EXTRACT-MIN': 'priority queue', 'DECREASE-KEY': 'priority queue', 'IS-EMPTY': 'priority queue',
 }
 
-function highlightPseudo(html: string): string {
-  return html.replace(PSEUDO_TOKENS, (word, kw: string | undefined, name: string, at: number) => {
-    if (kw) return `<b>${kw}</b>`
-    if (name.length < 3) return word
-    const call = html[at + name.length] === '('
-    const ds = call ? DS_OPS[name] : undefined
-    if (ds) return `<span class="ga-proc ga-ds" title="${ds} operation">${name}</span>`
-    if (call) return `<span class="ga-proc">${name}</span>`
+export function highlightPseudo(html: string): string {
+  return html.replace(PSEUDO_TOKENS, (word, kw?: string, name?: string, lit?: string, sym?: string, v?: string, op?: string, at = 0) => {
+    if (kw) return `<span class="ga-kw">${kw}</span>`
+    if (lit || sym) return `<span class="ga-const">${word}</span>`
+    if (v) return `<span class="ga-var">${v}</span>`
+    if (op) return `<span class="ga-op">${op}</span>`
+    if (name!.length < 3) return `<span class="ga-var">${name}</span>`
+    const call = html[at + name!.length] === '('
+    const ds = call ? DS_OPS[name!] : undefined
+    // data-proc: a stable hook for procedure tooltips
+    if (ds) return `<span class="ga-proc ga-ds" data-proc="${name}" title="${ds} operation">${name}</span>`
+    if (call) return `<span class="ga-proc" data-proc="${name}">${name}</span>`
     // an all-caps word that is not called: a constant or a named result (NOT GRAPHIC, MST)
-    return /^[A-Z0-9-]+$/.test(name) ? `<span class="ga-const">${name}</span>` : word
+    return /^[A-Z0-9-]+$/.test(name!) ? `<span class="ga-const">${name}</span>` : word
   })
 }
 
@@ -142,7 +160,7 @@ export function setupMarkdown(md: MarkdownIt) {
         t.content = `<MarkLink fig="${escapeHtml(mark.fig)}" mark="${escapeHtml(mark.mark)}">${inlineMath(m[2])}</MarkLink>`
       } else if (r) {
         const open = state.push('link_open', 'a', 1)
-        open.attrs = [['href', r.href], ['class', 'ga-ref']]
+        open.attrs = [['href', r.href], ['class', `ga-ref${refKindClass(index.byId.get(m[1].trim())?.type)}`]]
         const t = state.push('html_inline', '', 0)
         t.content = m[2] ? inlineMath(m[2]) : inlineMath(r.label)
         state.push('link_close', 'a', -1)
@@ -263,7 +281,7 @@ export function proofUses(index: ContentIndex, proof: string, proves?: string): 
   const ids = new Set([...proof.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m => m[1].trim()))
   return [...ids].filter(id => id !== proves && !own.has(id) && index.byId.has(id)).map(id => {
     const r = resolveTarget(index, id)!
-    return `<a class="ga-ref" href="${BASE}${r.href.slice(1)}">${inlineMath(r.label)}</a>`
+    return `<a class="ga-ref${refKindClass(index.byId.get(id)!.type)}" href="${BASE}${r.href.slice(1)}">${inlineMath(r.label)}</a>`
   })
 }
 
@@ -304,10 +322,14 @@ function openContainer(type: string, rest: string, env: any, tok: any): string {
       const back = env?.frontmatter?.referencePage && c ? ` <a class="ga-box-source" href="${BASE}${c.lesson.path}#${anchorId(id!)}">${c.lesson.kind === 'concept' ? c.lesson.title : `in lesson ${c.lesson.course === 'theory' ? 'T' : 'A'}${c.lesson.lecture}`}</a>` : ''
       const copy = id ? ` <button type="button" class="ga-copy-link" data-copy="${anchorId(id)}" aria-label="Copy link to this entry">Link</button>` : ''
       const dataId = id ? ` data-ref="${escapeHtml(id)}"` : ''
-      const cls = `ga-box ga-${type}${kindClass}${attrs.extra === 'true' ? ' ga-extra' : ''}`
+      // the page's main result: its first top-level theorem or algorithm (concept pages only; there is no content flag for it)
+      const key = !!env?.frontmatter?.chapter && tok.level === 0 && (type === 'theorem' || type === 'algorithm') && !env.gaKeyDone
+      if (key) env.gaKeyDone = true
+      const cls = `ga-box ga-${type}${kindClass}${attrs.extra === 'true' ? ' ga-extra' : ''}${key ? ' ga-key' : ''}`
       const src = attrs.source && sourceTag(attrs.source)
       const srcTag = src ? ` <span class="ga-box-src" title="Where this is in the course material">${escapeHtml(src)}</span>` : ''
-      const head = `<span class="ga-box-kind">${name}</span>${title ? ' · ' + title : ''}${srcTag}`
+      const keyTag = key ? '<span class="ga-key-tag">Key result</span>' : ''
+      const head = `<span class="ga-box-kind">${name}</span>${title ? ' · ' + title : ''}${keyTag}${srcTag}`
       // topic pages: the head is an h4 with the anchor, on one line, so the local search indexes each entry
       if (env?.frontmatter?.topicPage && c && !c.parentId && (kindClass || type === 'definition' || type === 'algorithm')) {
         const a = anchorId(id!)

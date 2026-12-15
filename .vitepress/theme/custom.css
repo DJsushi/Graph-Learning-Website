@@ -44,12 +44,18 @@
   --gv-c5: #0072b2; --gv-c6: #d55e00; --gv-c7: #cc79a7; --gv-c8: #999999;
   --gv-group: rgba(47, 93, 138, 0.10);
 
-  --ga-def: #2f5d8a;
-  --ga-stmt: #9a3a4f;
-  --ga-stmt-bg: #fbf1f3;
-  --ga-alg: #6a4c93;
-  --ga-ex: #17804f;
-  --ga-warn: #a35a00;
+  /* one hue per kind of content (boxes, keywords, ref links, legend, flashcards); text >= 4.5:1 on its tint and on bg */
+  --ga-def: #1f5c99;  --ga-def-bg: #eef4fb;
+  --ga-stmt: #5b3e9e; --ga-stmt-bg: #f3f0fa;
+  --ga-alg: #0c6b60;  --ga-alg-bg: #ebf5f3;
+  --ga-idea: #8a5300; --ga-idea-bg: #fcf4e4;
+  --ga-warn: #b02c26; --ga-warn-bg: #fcefed;
+  --ga-ex: #4b6650;   --ga-ex-bg: #f0f4f0;
+  /* chapter swatches in the sidebar (non-text, >= 3:1 on bg); section headings in a quiet ink */
+  --ga-ch-0: #2f6fb0; --ga-ch-1: #8a4fb5; --ga-ch-2: #1d8a7a; --ga-ch-3: #b8740f; --ga-ch-4: #c0473a; --ga-ch-5: #4f8a2a; --ga-ch-6: #b0457f; --ga-ch-7: #5a6f90;
+  --ga-heading: #24405f;
+  /* pseudocode tokens */
+  --ga-pc-kw: #a2286c; --ga-pc-proc: #1d5fa8; --ga-pc-ds: #0c6b60; --ga-pc-var: #7a4a00; --ga-pc-const: #a8321b; --ga-pc-op: #5b3e9e;
   --ga-box-bg: #f5f3ef;
   --ga-ok: #17804f;
   --ga-no: #b8322a;
@@ -87,12 +93,15 @@
   --gv-sink: #43242a;
   --gv-group: rgba(140, 184, 228, 0.12);
 
-  --ga-def: #8cb8e4;
-  --ga-stmt: #e69aab;
-  --ga-stmt-bg: #2b2025;
-  --ga-alg: #b9a2e0;
-  --ga-ex: #55c993;
-  --ga-warn: #f0b35a;
+  --ga-def: #8dbcf0;  --ga-def-bg: #18212c;
+  --ga-stmt: #b9a7f2; --ga-stmt-bg: #1e1b2b;
+  --ga-alg: #5ccdbc;  --ga-alg-bg: #132422;
+  --ga-idea: #eeb75c; --ga-idea-bg: #272015;
+  --ga-warn: #ff9184; --ga-warn-bg: #2c1a19;
+  --ga-ex: #a3c4a9;   --ga-ex-bg: #1a211c;
+  --ga-ch-0: #79aee6; --ga-ch-1: #c39ae6; --ga-ch-2: #5ccdbc; --ga-ch-3: #eeb75c; --ga-ch-4: #ff9184; --ga-ch-5: #9ccf6e; --ga-ch-6: #f08cc4; --ga-ch-7: #a3b4cf;
+  --ga-heading: #c4d5ea;
+  --ga-pc-kw: #f08cc4; --ga-pc-proc: #8dbcf0; --ga-pc-ds: #5ccdbc; --ga-pc-var: #e8b86a; --ga-pc-const: #ff9a7a; --ga-pc-op: #b9a7f2;
   --ga-box-bg: #1c1f24;
   --ga-ok: #55c993;
   --ga-no: #ff8070;
@@ -116,33 +125,46 @@
 .ga-math-block { overflow-x: auto; overflow-y: hidden; margin: 1em 0; }
 .vp-doc .katex { font-size: 1.04em; }
 
-/* ---------- theorem-like boxes: a hairline rule and a small-caps label; colour only on definition, statement and pitfall ---------- */
+/* ---------- boxes: one hue per kind (tint, left rule, label, title). Statements, definitions and algorithms are strongest;
+   intuition, example and pitfall are lighter; remark and proof stay neutral. ---------- */
 .vp-doc .ga-box {
+  --k: var(--vp-c-text-2); --k-bg: transparent; --k-rule: var(--k);
   margin: 1.75em 0;
-  padding: 0.1em 0 0.1em 1.25rem;
-  border-left: 2px solid var(--vp-c-divider);
-  background: transparent;
-  border-radius: 0;
+  padding: 0.65em 1rem 0.4em 1.25rem;
+  border-left: 3px solid var(--k-rule);
+  background: var(--k-bg);
+  border-radius: 0 var(--ga-radius) var(--ga-radius) 0;
   scroll-margin-top: calc(var(--vp-nav-height) + 16px);
 }
 @media (min-width: 960px) {
   /* hang the rule in the margin so the box text keeps the prose edge */
-  .vp-doc .ga-box { margin-left: -1.25rem; padding-left: calc(1.25rem - 2px); }
-  .vp-doc > div > .ga-box { max-width: calc(var(--ga-measure) + 1.25rem); }
+  .vp-doc .ga-box { margin-left: -1.25rem; padding-left: calc(1.25rem - 3px); }
+  .vp-doc > div > .ga-box { max-width: calc(var(--ga-measure) + 2.25rem); }
 }
+.vp-doc .ga-definition { --k: var(--ga-def); --k-bg: var(--ga-def-bg); }
+.vp-doc :is(.ga-statement, .ga-claim) { --k: var(--ga-stmt); --k-bg: var(--ga-stmt-bg); }
+.vp-doc .ga-algorithm { --k: var(--ga-alg); --k-bg: var(--ga-alg-bg); }
+.vp-doc .ga-intuition { --k: var(--ga-idea); --k-bg: color-mix(in srgb, var(--ga-idea-bg) 65%, var(--vp-c-bg)); }
+.vp-doc .ga-pitfall { --k: var(--ga-warn); --k-bg: color-mix(in srgb, var(--ga-warn-bg) 65%, var(--vp-c-bg)); }
+.vp-doc :is(.ga-example, .ga-exercise) { --k: var(--ga-ex); --k-bg: color-mix(in srgb, var(--ga-ex-bg) 65%, var(--vp-c-bg)); }
+.vp-doc .ga-remark { --k-rule: var(--vp-c-divider); }
+/* secondary kinds: thinner rule, quieter head */
+.vp-doc :is(.ga-intuition, .ga-pitfall, .ga-example, .ga-exercise, .ga-remark, .ga-claim) { border-left-width: 2px; padding-top: 0.5em; }
 .vp-doc .ga-box-head { font-weight: 600; margin-bottom: 0.35em; line-height: 1.5; }
 .vp-doc .ga-box-head h4 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; scroll-margin-top: calc(var(--vp-nav-height) + 32px); }
 /* all-small-caps draws capitals at x-height, so 1rem reads like a 13px label */
-.vp-doc .ga-box-kind { font: 600 1rem/1.4 var(--vp-font-family-base); font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--vp-c-text-2); }
+.vp-doc .ga-box-kind { font: 600 1rem/1.4 var(--vp-font-family-base); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--k); }
+.vp-doc .ga-box-title { font-weight: 600; color: var(--vp-c-text-1); }
+.vp-doc :is(.ga-definition, .ga-statement, .ga-algorithm) > .ga-box-head .ga-box-title { color: var(--k); }
+/* the new keyword: bold in a definition, in the definition colour */
+.vp-doc .ga-definition > .ga-box-body :is(strong, b) { color: var(--ga-def); font-weight: 600; }
+/* the page's main result: first theorem or algorithm of a concept page (markdown.ts) */
+.vp-doc .ga-box.ga-key { border-left-width: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, transparent); }
+.vp-doc .ga-key-tag { margin-left: 0.6em; padding: 0 0.45em; border-radius: 4px; font: 600 0.75rem/1.6 var(--vp-font-family-base); color: var(--vp-c-bg); background: var(--k); vertical-align: 0.1em; white-space: nowrap; }
 .vp-doc .ga-uses { margin: -0.6em 0 2em; font-size: 0.875rem; color: var(--vp-c-text-2); }
 .vp-doc .ga-uses p { margin: 0.2em 0; }
-.vp-doc .ga-box-title { font-weight: 600; color: var(--vp-c-text-1); }
 .vp-doc .ga-box-body > :first-child { margin-top: 0; }
 .vp-doc .ga-box-body > :last-child { margin-bottom: 0.5em; }
-.vp-doc .ga-definition { border-left-color: var(--ga-def); }
-.vp-doc .ga-statement { border-left-color: var(--ga-stmt); background: var(--ga-stmt-bg); padding-top: 0.6em; padding-bottom: 0.35em; padding-right: 1rem; }
-.vp-doc .ga-statement .ga-box-body { font-style: normal; }
-.vp-doc .ga-pitfall { border-left-color: var(--ga-warn); }
 .vp-doc div.ga-exercise:not(.ga-box) { padding: 0.1em 0 0.1em 1.25rem; border-left: 2px solid var(--vp-c-divider); }
 .vp-doc :is(.ga-badge, .ga-box-src) {
   margin-left: 0.5em; font: 500 0.8125rem var(--vp-font-family-base); color: var(--vp-c-text-2); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -168,11 +190,25 @@
 .vp-doc a:hover { text-decoration-color: currentColor; }
 .vp-doc a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; border-radius: 2px; }
 .vp-doc a.ga-ref { color: var(--vp-c-text-1); font-weight: 500; }
+/* a linked keyword keeps the colour of its kind on every page (markdown.ts adds the kind class) */
+.vp-doc a.ga-ref-def { color: var(--ga-def); }
+.vp-doc a.ga-ref-thm { color: var(--ga-stmt); }
+.vp-doc a.ga-ref-alg { color: var(--ga-alg); }
 .ga-ref-broken { color: var(--ga-no); }
+.vp-doc :is(h2, h3) { color: var(--ga-heading); }
+
+/* sidebar: each chapter gets a small swatch (group 1 is the course link, chapters start at child 3) */
+.VPSidebar .group:nth-child(8n+3) { --ga-ch: var(--ga-ch-0); } .VPSidebar .group:nth-child(8n+4) { --ga-ch: var(--ga-ch-1); }
+.VPSidebar .group:nth-child(8n+5) { --ga-ch: var(--ga-ch-2); } .VPSidebar .group:nth-child(8n+6) { --ga-ch: var(--ga-ch-3); }
+.VPSidebar .group:nth-child(8n+7) { --ga-ch: var(--ga-ch-4); } .VPSidebar .group:nth-child(8n+8) { --ga-ch: var(--ga-ch-5); }
+.VPSidebar .group:nth-child(8n+9) { --ga-ch: var(--ga-ch-6); } .VPSidebar .group:nth-child(8n+10) { --ga-ch: var(--ga-ch-7); }
+.VPSidebar .group > .VPSidebarItem.level-0 > .item > h2.text::before {
+  content: ''; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.5em; border-radius: 2px; vertical-align: 0.05em; background: var(--ga-ch, transparent);
+}
 
 /* ---------- pseudocode: typeset like an algorithm environment ----------
-   rules above and below, numbered lines, keywords in weight, procedure names in small caps and the brand ink,
-   comments muted italic, data-structure operations with a dotted underline; the current player line gets the accent. */
+   rules above and below, numbered lines, IDE-like token colours (markdown.ts highlightPseudo; each >= 4.5:1 on bg, box tints
+   and the active line); the current player line gets the accent. */
 .ga-pseudo {
   font-family: var(--vp-font-family-mono); font-size: 0.875rem; line-height: 1.75;
   background: transparent; border-top: 1px solid var(--vp-c-divider); border-bottom: 1px solid var(--vp-c-divider); border-radius: 0;
@@ -188,10 +224,12 @@
 .ga-pseudo .ga-line.ga-blank::before { content: ''; counter-increment: none; }
 .ga-pseudo .ga-line.ga-active { background: var(--gv-accent-soft); box-shadow: inset 3px 0 0 var(--gv-accent); }
 .ga-pseudo .ga-line.ga-active::before { color: var(--vp-c-text-1); font-weight: 600; }
-.ga-pseudo b { color: inherit; font-weight: 600; }
-.ga-pseudo .ga-proc { color: var(--vp-c-brand-1); font-weight: 500; font-variant-caps: all-small-caps; letter-spacing: 0.04em; }
-.ga-pseudo .ga-const { font-variant-caps: all-small-caps; letter-spacing: 0.04em; }
-.ga-pseudo .ga-ds { text-decoration: underline dotted 1px; text-underline-offset: 0.3em; text-decoration-color: var(--vp-c-text-3); }
+.ga-pseudo .ga-kw { color: var(--ga-pc-kw); font-weight: 600; }
+.ga-pseudo .ga-proc { color: var(--ga-pc-proc); font-weight: 600; }
+.ga-pseudo .ga-ds { color: var(--ga-pc-ds); text-decoration: underline dotted 1px; text-underline-offset: 0.3em; }
+.ga-pseudo .ga-var { color: var(--ga-pc-var); font-style: italic; }
+.ga-pseudo .ga-const { color: var(--ga-pc-const); }
+.ga-pseudo .ga-op { color: var(--ga-pc-op); }
 .ga-pseudo-comment { color: var(--vp-c-text-3); font-style: italic; }
 .ga-pseudo .ga-active .ga-pseudo-comment { color: var(--vp-c-text-2); }
 
@@ -497,6 +535,9 @@ select:not([multiple]):hover { border-color: var(--vp-c-text-3); }
 .ga-crumbs a:hover { color: var(--vp-c-brand-1); text-decoration-color: currentColor; }
 .ga-lesson-title { margin: 0; font: 600 2.5rem/1.15 var(--ga-font-text); letter-spacing: -0.015em; color: var(--vp-c-text-1); text-wrap: balance; }
 .ga-lesson-summary { margin: 0.75rem 0 0; font: 400 1.25rem/1.5 var(--ga-font-text); color: var(--vp-c-text-2); text-wrap: pretty; }
+/* concept pages: the goal as a "You will learn" strip */
+.ga-lesson-summary.ga-goal { margin-top: 1rem; padding: 0.6rem 1rem 0.65rem; border-left: 3px solid var(--vp-c-brand-1); border-radius: 0 var(--ga-radius) var(--ga-radius) 0; background: var(--vp-c-brand-soft); font-size: 1.125rem; color: var(--vp-c-text-1); }
+.ga-goal-label { display: block; font: 600 1rem/1.4 var(--vp-font-family-base); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--vp-c-brand-1); }
 .gv-root .gv-it { font-family: KaTeX_Math, 'Latin Modern Math', 'Times New Roman', serif; font-style: italic; }
 
 /* course index: a numbered list on hairlines, no cards */
@@ -536,6 +577,8 @@ select:not([multiple]):hover { border-color: var(--vp-c-text-3); }
 .ga-card { border: 1px solid var(--vp-c-divider); border-radius: 10px; padding: 1.4rem 1.5rem; min-height: 14rem; background: var(--vp-c-bg); }
 .ga-card-front { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; align-items: baseline; font-size: 1.25rem; }
 .ga-card-label { font-weight: 600; color: var(--ga-stmt); }
+.ga-card-label[data-kind="Definition"] { color: var(--ga-def); }
+.ga-card-label[data-kind="Algorithm"] { color: var(--ga-alg); }
 .ga-card-title { font-weight: 500; }
 .ga-card-box { margin-left: auto; font-size: 0.8rem; color: var(--ga-ok); letter-spacing: 0.1em; }
 .ga-card-back { margin-top: 1rem; border-top: 1px dashed var(--vp-c-divider); padding-top: 0.6rem; }
@@ -676,7 +719,7 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); text-decoration-color: curre
 a.ga-lesson-tag:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; border-radius: 2px; }
 .ga-status-tag { font-weight: 500; }
 .ga-status.reviewed .ga-status-tag, .ga-status .ga-status-tag.audited { color: var(--ga-ok); }
-.ga-status.draft .ga-status-tag:not(.audited) { color: var(--ga-warn); }
+.ga-status.draft .ga-status-tag:not(.audited) { color: var(--ga-idea); }
 .ga-lesson-pages-head { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--vp-c-text-2); }
 .ga-lesson-pages { margin-top: 1rem; }
 .ga-lesson-pages a { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
@@ -766,6 +809,9 @@ a.ga-lesson-tag:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-
 .vp-doc :is(p, ul, ol, blockquote, h2, h3, h4, .ga-box, .ga-proof, .ga-reveal, .ga-quiz, .ga-math-block, .ga-uses, .ga-pseudo), .ga-lesson-header { max-width: var(--ga-measure); }
 .vp-doc :is(.ga-player, .ga-walkthrough, figure.ga-graph) { max-width: var(--ga-wide); }
 .vp-doc ol.ga-lesson-list { max-width: var(--ga-measure); }
+/* big screens: a wider column and slightly larger text keep about 75-85 characters a line; figures get the extra room */
+@media (min-width: 1600px) { :root { --ga-measure: 42rem; --ga-wide: 72rem; } .vp-doc { font-size: 1.1875rem; } }
+@media (min-width: 1920px) { :root { --ga-measure: 46rem; --ga-wide: 80rem; } .vp-doc { font-size: 1.3125rem; } }
 
 /* phones: slightly smaller text, figures run edge to edge */
 @media (max-width: 640px) {

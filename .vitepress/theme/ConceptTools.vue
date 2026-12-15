@@ -5,6 +5,8 @@ import { useRoute } from 'vitepress'
 import { loadSettings, saveSettings, settings } from '@gv/settings'
 
 const route = useRoute()
+// the box colours (custom.css --ga-<kind>)
+const LEGEND = [['def', 'Definition'], ['stmt', 'Theorem, lemma'], ['alg', 'Algorithm'], ['idea', 'Intuition'], ['warn', 'Pitfall'], ['ex', 'Example']]
 const allOpen = ref(false)
 const proofs = () => [...document.querySelectorAll<HTMLDetailsElement>('details.ga-proof')]
 const sync = () => { const p = proofs(); allOpen.value = p.length > 0 && p.every(d => d.open) }
@@ -60,6 +62,10 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
   <div class="ga-tools" role="group" aria-label="Page tools">
     <button type="button" class="ga-tool" @click="toggleProofs">{{ allOpen ? 'Close all proofs' : 'Open all proofs' }}</button>
     <button type="button" class="ga-tool" :aria-pressed="settings.recall" @click="toggleRecall">Recall mode: {{ settings.recall ? 'on' : 'off' }}</button>
+    <details class="ga-legend">
+      <summary class="ga-tool">Colour key</summary>
+      <span class="ga-legend-items"><span v-for="[k, t] in LEGEND" :key="k" class="ga-legend-item"><i :style="{ background: `var(--ga-${k})` }" aria-hidden="true"></i>{{ t }}</span></span>
+    </details>
     <span v-if="settings.recall" class="ga-tools-note">Say each statement, definition or proof from its name first, then click it to reveal.</span>
   </div>
 </template>
@@ -71,6 +77,13 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
 .ga-tool[aria-pressed="true"] { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
 .ga-tool:focus-visible, html.ga-recall :is(.ga-box-body, .ga-proof-body):focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .ga-tools-note { color: var(--vp-c-text-2); }
+.ga-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.ga-legend-items { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.ga-legend > summary { list-style: none; }
+.ga-legend > summary::-webkit-details-marker { display: none; }
+.ga-legend[open] > summary { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.ga-legend-item { display: inline-flex; align-items: center; gap: 0.35em; color: var(--vp-c-text-2); }
+.ga-legend-item i { width: 0.7em; height: 0.7em; border-radius: 2px; }
 html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-proof-body):not(.ga-revealed) { position: relative; filter: blur(7px); cursor: pointer; user-select: none; transition: filter 0.2s; }
 html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-proof-body):not(.ga-revealed)::after { content: 'Click to reveal'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--vp-c-text-1); filter: none; }
 @media (prefers-reduced-motion: reduce) { html.ga-recall :is(.ga-box-body, .ga-proof-body) { transition: none !important; } }
