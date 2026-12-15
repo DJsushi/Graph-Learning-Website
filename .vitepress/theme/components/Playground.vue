@@ -515,3 +515,9 @@ watch(message, m => { if (m) setTimeout(() => { if (message.value === m) message
     </aside>
   </div>
 </template>
+
+<style>
+/* tabs keep their full label; the row scrolls instead of clipping (beats custom.css .ga-tabs .ga-tab) */
+.ga-tabs { overflow-x: auto; }
+.ga-tabs .ga-tab { flex: 1 0 auto; text-overflow: clip; padding: 0 0.5em; }
+</style>

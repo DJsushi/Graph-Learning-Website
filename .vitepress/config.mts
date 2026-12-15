@@ -3,7 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { loadContent, loadTopics, courseChapters, lectureLessons, COURSE_NAMES, type Course } from '../packages/content/index'
 import { setupMarkdown, ROOT } from './markdown'
+import { readingMinutes } from '../packages/content/reading'
 import { topicSections } from './search'
+import { pagerLinks, searchTokens, type PagerItem } from '../packages/content/nav'
 
 import { BASE } from './base'
 
@@ -25,11 +27,12 @@ function courseSidebar(course: Course): DefaultTheme.SidebarItem[] {
   return [
     { text: COURSE_NAMES[course], link: `/${course}/` },
     ...courseChapters(index, topics, course).map(({ topic, pages }) => ({
-      text: topic.title, collapsed: false,
+      // collapsed by default; VitePress opens the group that holds the current page
+      text: topic.title, collapsed: true,
       items: pages.map(p => ({ text: p.title, link: `/${p.path}` })),
     })),
     {
-      text: 'Lectures',
+      text: 'Lectures', collapsed: true,
       items: lectureLessons(index, course).map(l => ({ text: `${l.lecture}. ${l.title}`, link: `/${l.path}` })),
     },
     {
@@ -40,6 +43,14 @@ function courseSidebar(course: Course): DefaultTheme.SidebarItem[] {
       ],
     },
   ]
+}
+
+// Previous/next in reading order within one course: concept pages by chapter, lecture pages by number. Neither runs into the other.
+const pager = new Map<string, ReturnType<typeof pagerLinks>>()
+for (const c of ['theory', 'algorithms'] as Course[]) {
+  const concept: PagerItem[] = courseChapters(index, topics, c).flatMap(({ topic, pages }) => pages.map(p => ({ path: p.path, title: p.title, group: topic.title })))
+  const lectures: PagerItem[] = lectureLessons(index, c).map(l => ({ path: l.path, title: `Lecture ${l.lecture}. ${l.title}`, group: 'Lectures' }))
+  for (const list of [concept, lectures]) for (const p of list) pager.set(p.path, pagerLinks(list, p.path))
 }
 
 export default defineConfig({
@@ -55,8 +66,14 @@ export default defineConfig({
     'resources/**', 'packages/**', 'scripts/**', 'node_modules/**',
   ],
   // concept pages are short: no right-hand outline
-  transformPageData(page) {
+  transformPageData(page, { siteConfig }) {
     if (page.frontmatter.chapter) page.frontmatter.aside = false
+    const pn = pager.get(page.relativePath.replace(/\.md$/, ''))
+    if (pn) { page.frontmatter.prev ??= pn.prev; page.frontmatter.next ??= pn.next }
+    // lesson header shows "N min read"
+    if (page.frontmatter.course && (page.frontmatter.chapter || page.frontmatter.lecture)) {
+      try { page.frontmatter.readingTime = readingMinutes(fs.readFileSync(path.join(siteConfig.srcDir, page.filePath), 'utf8')) } catch { /* no estimate */ }
+    }
   },
   rewrites: {
     'content/:course/:page': ':course/:page',
@@ -66,7 +83,9 @@ export default defineConfig({
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
-    ['meta', { name: 'theme-color', content: '#2f5d8a' }],
+    ['meta', { name: 'theme-color', content: '#fdfcfa' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#15171b' }],
+    ['link', { rel: 'preload', href: `${base}fonts/source-serif-4-400-600-latin.woff2`, as: 'font', type: 'font/woff2', crossorigin: '' }],
   ],
   markdown: {
     // container attributes {#id title=…} are parsed by our own plugin, not markdown-it-attrs
@@ -104,7 +123,7 @@ export default defineConfig({
         },
       ],
       '/exam/': [
-        { text: 'Exam prep', items: [{ text: 'Overview', link: '/exam/' }, { text: 'Flashcards', link: '/exam/flashcards' }, { text: 'Mixed self-test', link: '/exam/self-test' }, { text: 'Midterm cheat sheet', link: '/exam/cheat-sheet' }] },
+        { text: 'Exam prep', items: [{ text: 'Overview', link: '/exam/' }, { text: 'Flashcards', link: '/exam/flashcards' }, { text: 'Mixed self-test', link: '/exam/self-test' }, { text: 'Midterm cheat sheet', link: '/exam/cheat-sheet' }, { text: 'MA015 exam prep', link: '/exam/ma015' }] },
       ],
       '/practice/': [
         { text: 'Practice', items: [{ text: 'Overview', link: '/practice/' }, { text: 'Random drills', link: '/practice/drills' }] },
@@ -126,14 +145,20 @@ export default defineConfig({
           if (fm?.search === false) return ''
           return fm?.course && (fm.chapter || fm.lecture) ? `<h1 id="page">${md.utils.escapeHtml(fm.title)}<a class="header-anchor" href="#"></a></h1>${html}` : html
         },
-        miniSearch: { _splitIntoSections: (file, html) => (html ? undefined : topicSections(file)) as any },
+        miniSearch: {
+          _splitIntoSections: (file, html) => (html ? undefined : topicSections(file)) as any,
+          // index time only (functions do not reach the browser): "treewidth" also finds "tree-width"
+          options: { tokenize: searchTokens },
+          // headings (entry names: "Definition · Planar graph", "AUGMENT") outrank body text; a near-miss spelling counts for less than an exact word
+          searchOptions: { boost: { title: 8, text: 1, titles: 2 }, weights: { fuzzy: 0.2, prefix: 0.3 } },
+        },
       },
     },
     footer: {
       message: 'Unofficial student resource based on the lectures <em>Graph Theory</em> (P. Hliněný) and <em>MA015 Graph Algorithms</em> (Jan Obdržálek), Faculty of Informatics, Masaryk University.',
       copyright: 'Errors are ours, not the lecturers\'.',
     },
-    docFooter: { prev: 'Previous', next: 'Next' },
+    docFooter: { prev: 'Previous <kbd class="ga-key" aria-hidden="true">[</kbd>', next: 'Next <kbd class="ga-key" aria-hidden="true">]</kbd>' },
   },
   vite: {
     plugins: [{

@@ -167,6 +167,28 @@ export function randomWeights(g: GraphData, lo: number, hi: number, seed: number
   return g
 }
 
+/**
+ * Closed intervals on a line, drawn as bars (BACKLOG C11). Interval `[name, lo, hi]` becomes the pinned
+ * vertices `name_l`, `name_r` (both labelled `name`) and a bold edge between them; x = 1.2·t.
+ * Intersecting intervals go to different rows (first fit by left end), rows 0.7 apart downwards.
+ */
+export function intervals(spec: [string, number, number][]): GraphData {
+  const g = emptyGraph()
+  const rowEnd: number[] = [], row = new Map<string, number>()
+  for (const [name, lo, hi] of [...spec].sort((a, b) => a[1] - b[1])) {
+    let r = rowEnd.findIndex(end => end < lo)
+    if (r < 0) r = rowEnd.push(hi) - 1
+    else rowEnd[r] = hi
+    row.set(name, r)
+  }
+  spec.forEach(([name, lo, hi], i) => {
+    const y = row.get(name)! ? -0.7 * row.get(name)! : 0
+    for (const [id, t] of [[`${name}_l`, lo], [`${name}_r`, hi]] as const) g.vertices.push({ id, label: name, classes: [], data: {}, x: 1.2 * t, y, pinned: true })
+    g.edges.push({ id: `e${i + 1}`, tail: [`${name}_l`], head: [`${name}_r`], directed: false, hyper: false, classes: ['bold'], data: {} })
+  })
+  return g
+}
+
 /** Names and parameter arity, for the playground menu. */
 export const GENERATORS: { name: string; params: string[]; doc: string }[] = [
   { name: 'K', params: ['n'], doc: 'complete graph' },

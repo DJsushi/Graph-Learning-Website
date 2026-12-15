@@ -7,7 +7,7 @@ import { exportProgress, importProgress, loadProgress, progress, resetProgress }
 onMounted(loadProgress)
 const solved = (ids: string[]) => ids.filter(id => progress.solved[id]).length
 const total = computed(() => data.totals.exercises)
-const totalSolved = computed(() => data.lessons.reduce((z, l) => z + solved(l.exercises), 0))
+const totalSolved = computed(() => solved([...new Set(data.lessons.flatMap(l => l.exercises))]))
 const msg = ref('')
 
 function download() {
@@ -21,7 +21,7 @@ function download() {
 function upload(ev: Event) {
   const f = (ev.target as HTMLInputElement).files?.[0]
   if (!f) return
-  f.text().then(t => { try { importProgress(t); msg.value = 'Progress imported.' } catch { msg.value = 'That file is not a Graph Atlas progress file.' } })
+  f.text().then(t => { try { importProgress(t); msg.value = 'Progress imported and merged with what this browser had.' } catch { msg.value = 'That file is not a Graph Atlas progress file.' } })
 }
 const confirmReset = ref(false)
 </script>

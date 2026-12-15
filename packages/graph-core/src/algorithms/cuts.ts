@@ -4,8 +4,8 @@ import { rng } from '../random'
 import { maxFlowValue } from './flow'
 import { Recorder, fmt, vname, type AlgorithmDef, type StepPanel } from './types'
 
-/** Capacity of an undirected edge: `c`, else `w`, else 1 (unweighted multigraphs). */
-export const capacity = (e: Edge) => num(e.data.c, num(e.data.w, 1))
+/** Capacity of an undirected edge: `c`, else 1 (unweighted multigraphs). Weights `w` are not capacities (GRAPH_DSL §5.2). */
+export const capacity = (e: Edge) => num(e.data.c, 1)
 
 const ordinary = (g: GraphData) => g.edges.filter(e => !e.hyper && e.tail[0] !== e.head[0])
 

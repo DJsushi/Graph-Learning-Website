@@ -5,7 +5,9 @@ import { mstEdges } from './algorithms/mst'
 import { maxFlowValue } from './algorithms/flow'
 import { minArborescenceCost } from './algorithms/arborescence'
 import { cutCapacity, globalMinCut } from './algorithms/cuts'
+import { maxWeightIndependentSetValue } from './algorithms/trees'
 import { emptyGraph } from './model'
+import { parseGraph } from './dsl/parser'
 
 export interface Selection { vertices: Set<Id>; edges: Set<Id> }
 export interface PredicateContext {
@@ -105,10 +107,68 @@ const preds: Record<string, Predicate> = {
     const best = A.maxMatchingSize(new GraphIndex(ctx.graph))
     return ctx.selection.edges.size === best ? ok() : no(`This matching has ${ctx.selection.edges.size} edges; a larger one exists.`)
   },
-  'is-independent-set': ({ graph, selection }) => {
+  'is-perfect-matching': ctx => {
+    const r = preds['is-matching'](ctx)
+    if (!r.ok) return r
+    const covered = new Set(ctx.graph.edges.filter(e => ctx.selection.edges.has(e.id)).flatMap(ends))
+    const miss = ctx.graph.vertices.find(v => !covered.has(v.id))
+    return miss ? no(`Vertex ${miss.id} is not covered by the matching.`) : ok()
+  },
+  // M is the set of edges with class `matched` in the figure; the selection must be an M-augmenting path.
+  'is-augmenting-path': ctx => {
+    if (!ctx.selection.edges.size) return no('Select the edges of a path.')
+    const r = preds['is-path']({ ...ctx, args: {} })
+    if (!r.ok) return r
+    const M = new Set(ctx.original.edges.filter(e => e.classes.includes('matched')).map(e => e.id))
+    const covered = new Set(ctx.graph.edges.filter(e => M.has(e.id)).flatMap(ends))
+    const sel = ctx.graph.edges.filter(e => ctx.selection.edges.has(e.id))
+    const deg = new Map<Id, number>(), inM = new Map<Id, number>()
+    for (const e of sel) for (const v of ends(e)) { deg.set(v, (deg.get(v) ?? 0) + 1); if (M.has(e.id)) inM.set(v, (inM.get(v) ?? 0) + 1) }
+    for (const [v, d] of deg) {
+      if (d === 1 && covered.has(v)) return no(`The end ${v} of the path is covered by the matching.`)
+      if (d === 2 && inM.get(v) !== 1) return no(`At ${v} the path does not alternate between matching and non-matching edges.`)
+    }
+    return ok()
+  },
+  // `graph`: the target as DSL edges ("a -- b; b -- c") or a generator expression ("C(6)").
+  'isomorphic-to': ({ graph, args }) => {
+    const src = args.graph ?? ''
+    const target = parseGraph(/^\w+\(.*\)$/.test(src.trim()) ? `use: ${src}` : src).panels[0]?.graph
+    if (!target) return no('This exercise has no target graph.')
+    if (graph.vertices.length !== target.vertices.length) return no(`The graph should have ${target.vertices.length} vertices.`)
+    if (graph.edges.length !== target.edges.length) return no(`The graph should have ${target.edges.length} edges.`)
+    const [d, t] = [A.degreeSequence(new GraphIndex(graph)), A.degreeSequence(new GraphIndex(target))]
+    if (d.join() !== t.join()) return no(`Current degree sequence: (${d.join(', ')}); it should be (${t.join(', ')}).`)
+    return A.isomorphic(graph, target) ? ok() : no('Same degree sequence, but the graphs are not isomorphic.')
+  },
+  'is-centre': ({ graph, selection }) => {
+    const c = A.centre(new GraphIndex(graph))
+    if (!c.length) return no('The graph is not connected, so every eccentricity is infinite.')
+    if (sameSet(new Set(c), selection.vertices)) return ok()
+    const wrong = [...selection.vertices].filter(v => !c.includes(v))
+    return no(wrong.length ? `${wrong[0]} is not a central vertex: its eccentricity is too large.` : 'Some central vertex is missing.')
+  },
+  'is-independent-set':({ graph, selection }) => {
     const ix = new GraphIndex(graph)
     const S = [...selection.vertices]
     for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) if (ix.adjacent(S[i], S[j])) return no(`${S[i]} and ${S[j]} are adjacent.`)
+    return ok()
+  },
+  // vertex weights `w` (default 1)
+  'is-max-weight-independent-set': ctx => {
+    const r = preds['is-independent-set'](ctx)
+    if (!r.ok) return r
+    const have = ctx.graph.vertices.filter(v => ctx.selection.vertices.has(v.id)).reduce((z, v) => z + num(v.data.w, 1), 0)
+    const ix = new GraphIndex(ctx.graph)
+    if (ix.n > 20 && !A.isAcyclic(ix)) return no('This graph is too large to check (more than 20 vertices and not a forest).')
+    const best = maxWeightIndependentSetValue(ctx.graph)
+    return have === best ? ok() : no(`This independent set has weight ${have}; a heavier one exists.`)
+  },
+  // `k`: at most this many vertices
+  'is-vertex-cover': ({ graph, selection, args }) => {
+    const e = graph.edges.find(x => !x.hyper && ends(x).every(v => !selection.vertices.has(v)))
+    if (e) return no(`The edge ${ends(e).join('')} has no selected end.`)
+    if (args.k !== undefined && selection.vertices.size > Number(args.k)) return no(`You selected ${selection.vertices.size} vertices; at most ${args.k} are allowed.`)
     return ok()
   },
   'is-clique': ({ graph, selection }) => {

@@ -152,7 +152,9 @@ function* augmentingPathAlgorithm(g: GraphData, params: Record<string, string>, 
       { line: 'path', panels: [residualPanel(F, path)], state: { '|f|': fmt(F.value(s)), δ: fmt(delta) } })
     F.augment(path, delta)
     paint(R, F)
-    yield R.snap(`Augment: the flow value grows to $${fmt(F.value(s))}$.`, { line: 'augment', panels: [residualPanel(F)], state: { '|f|': fmt(F.value(s)) } })
+    if (choice === 'bfs') for (const v of g.vertices) R.badge(v.id, undefined) // the distances belong to the old G_f
+    // simulate: the reader picks the whole path; the action sits here so the exercise then shows the augmented flow
+    yield R.snap(`Augment: the flow value grows to $${fmt(F.value(s))}$.`, { line: 'augment', panels: [residualPanel(F)], state: { '|f|': fmt(F.value(s)) }, action: { kind: 'edge', id: path[0].e.id, ids: path.map(a => a.e.id) } })
     R.clearClass('path')
   }
   for (const v of g.vertices) R.badge(v.id, undefined)

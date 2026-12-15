@@ -47,37 +47,68 @@ export const bfs: AlgorithmDef = {
 export const dfs: AlgorithmDef = {
   id: 'dfs',
   name: 'Depth-first search',
+  labels: ['init', 'visit', 'tree', 'back', 'forward', 'cross', 'finish'],
   params: ['source'],
   *run(g, params) {
     const ix = new GraphIndex(g)
     const s = params.source ?? g.vertices[0]?.id
     if (!s || !ix.hasVertex(s)) throw new Error(`dfs: unknown source "${s}"`)
     const R = new Recorder()
-    const seen = new Set<Id>()
+    const disc = new Map<Id, number>(), fin = new Map<Id, number>()
+    const parent = new Map<Id, Id>()
+    const kind = new Map<Id, 'tree' | 'back' | 'forward' | 'cross'>()
+    const stack: Id[] = []
     let time = 0
-    const steps: Step[] = []
-    const visit = (u: Id) => {
-      seen.add(u)
+    const badge = (v: Id) => R.badge(v, `${disc.get(v)}/${fin.get(v) ?? ''}`)
+    const state = () => ({ stack: stack.length ? stack.map(v => vname(g, v)).join(',\\ ') : '\\emptyset', time: String(time) })
+    const nameE = (u: Id, w: Id) => `${vname(g, u)}${vname(g, w)}`
+    // classes stand in for colours; the letter label makes the four kinds distinguishable without colour
+    const mark = (id: Id, k: 'back' | 'forward' | 'cross') => {
+      kind.set(id, k)
+      R.addE(id, k === 'back' ? 'back' : k === 'forward' ? 'dashed' : 'muted')
+      R.o.edgeLabels[id] = k[0].toUpperCase()
+    }
+    yield R.snap('All vertices are unvisited; time $0$.', { line: 'init', state: state() })
+    const visit = function* (u: Id): Generator<Step, void, void> {
+      disc.set(u, ++time)
+      stack.push(u)
       R.addV(u, 'current')
-      R.badge(u, String(++time))
-      steps.push(R.snap(`Visit $${vname(g, u)}$.`, { action: { kind: 'vertex', id: u } }))
+      badge(u)
+      yield R.snap(`Visit $${vname(g, u)}$: discovery time $d = ${time}$.`, { line: 'visit', state: state(), action: { kind: 'vertex', id: u } })
       for (const e of ix.outEdges(u)) {
+        if (kind.has(e.id)) continue // an undirected edge is classified once, from the end that meets it first
         const w = ix.other(e, u)
-        if (seen.has(w)) continue
-        R.addE(e.id, 'tree')
-        R.delV(u, 'current')
-        R.addV(u, 'frontier')
-        visit(w)
-        R.delV(u, 'frontier')
-        R.addV(u, 'current')
+        if (!disc.has(w)) {
+          kind.set(e.id, 'tree')
+          parent.set(w, u)
+          R.addE(e.id, 'tree')
+          R.delV(u, 'current')
+          R.addV(u, 'frontier')
+          yield R.snap(`$${vname(g, w)}$ is unvisited: $${nameE(u, w)}$ is a tree edge.`, { line: 'tree', state: state() })
+          yield* visit(w)
+          R.delV(u, 'frontier')
+          R.addV(u, 'current')
+        } else if (!fin.has(w)) {
+          mark(e.id, 'back')
+          yield R.snap(`$${vname(g, w)}$ is visited but not finished (it is on the stack): $${nameE(u, w)}$ is a back edge.`, { line: 'back', state: state() })
+        } else if (disc.get(u)! < disc.get(w)!) {
+          mark(e.id, 'forward')
+          yield R.snap(`$${vname(g, w)}$ is finished and was discovered after $${vname(g, u)}$, so it is a descendant: $${nameE(u, w)}$ is a forward edge.`, { line: 'forward', state: state() })
+        } else {
+          mark(e.id, 'cross')
+          yield R.snap(`$${vname(g, w)}$ is finished and was discovered before $${vname(g, u)}$: $${nameE(u, w)}$ is a cross edge.`, { line: 'cross', state: state() })
+        }
       }
+      fin.set(u, ++time)
+      stack.pop()
       R.delV(u, 'current')
       R.addV(u, 'done')
-      steps.push(R.snap(`$${vname(g, u)}$ is finished.`))
+      badge(u)
+      yield R.snap(`All edges of $${vname(g, u)}$ are scanned: $${vname(g, u)}$ is finished, $f = ${time}$.`, { line: 'finish', state: state() })
     }
-    visit(s)
-    yield* steps
-    return { order: [...seen] }
+    for (const r of [s, ...ix.vertexIds]) if (!disc.has(r)) yield* visit(r)
+    yield R.snap('Every vertex is finished. Badges show $d/f$; bold edges form the DFS forest, the letters mark back (B), forward (F) and cross (C) edges.', { state: state() })
+    return { order: [...disc.keys()], disc, fin, parent, kind }
   },
 }
 

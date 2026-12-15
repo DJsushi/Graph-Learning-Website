@@ -123,6 +123,7 @@ describe('labels and source tag', () => {
 
   it('formats source as lecture or slides and rejects other shapes', () => {
     expect(sourceTag('theory/2026-09-29 p1')).toBe('Lecture 2026-09-29, p. 1')
+    expect(sourceTag('algorithms/supplementary/kernelization-cygan p4')).toBe('Suppl. kernelization-cygan, p. 4')
     expect(sourceTag('algorithms/01 p5')).toBe('Slides 01, p. 5')
     expect(sourceTag('algorithms/03 p18, p20–21')).toBe('Slides 03, pp. 18, 20–21')
     expect(sourceTag('theory/2026-09-15 p7; theory/2026-09-22 p1–2')).toBe('Lecture 2026-09-15, p. 7; Lecture 2026-09-22, pp. 1–2')

@@ -1,0 +1,148 @@
+# Procedures called in pseudocode: shown as a tooltip on the procedure name.
+# name: as written in the pseudocode. description: one line, at most 20 words, from the page that defines it.
+# cost: only if a page states it. ref: the container id (or page path) that defines it; "Go to definition" links there.
+# in: the meaning in one algorithm's pseudocode (key: that algorithm's container id), when the name means something else there.
+# A name no page defines gets no entry (the validator warns about it).
+
+- name: AUGMENT
+  description: Pushes the bottleneck capacity b along the augmenting path P; forward edges gain b, reverse edges cancel b.
+  ref: alg:augment
+  in:
+    alg:matching-augment:
+      description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
+      cost: O(n)
+      ref: alg:matching-augment
+    alg:perfect-bipartite:
+      description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
+      cost: O(n)
+      ref: alg:matching-augment
+
+- name: EXTEND
+  description: Grows the alternating tree by a covered neighbour w of B(T) and w's matched partner z.
+  cost: O(1)
+  ref: alg:extend
+
+- name: FORD-FULKERSON
+  description: Starts from the zero flow and augments along augmenting paths until none is left; returns a maximum flow.
+  ref: alg:ford-fulkerson
+
+- name: EDMONDS-KARP
+  description: Ford–Fulkerson that always augments along a shortest augmenting path, found by BFS.
+  ref: alg:edmonds-karp
+
+- name: DINIC
+  description: In each phase, builds the level graph of the residual graph and augments by a blocking flow in it.
+  cost: O(mn²)
+  ref: alg:dinic
+
+- name: MAKE-SET
+  description: "Union–find: creates a new class {x}."
+  cost: O(1)
+  ref: algorithms/mst/union-find
+
+- name: UNION
+  description: "Union–find: merges the classes containing x and y."
+  cost: O(log n) with union by rank
+  ref: algorithms/mst/union-find
+
+- name: FIND-SET
+  description: "Union–find: returns the representative of the class of x."
+  cost: O(log n) with union by rank
+  ref: algorithms/mst/union-find
+
+- name: INSERT
+  description: "Priority queue: puts vertex v into Q."
+  cost: O(log n) binary heap, O(1) Fibonacci heap
+  ref: alg:jarnik-heap
+
+- name: EXTRACT-MIN
+  description: "Priority queue: takes the vertex with the smallest key out of Q, the cheapest connection to the tree."
+  cost: O(n) array, O(log n) heap (amortised for Fibonacci)
+  ref: alg:jarnik-heap
+
+- name: DECREASE-KEY
+  description: "Priority queue: lowers the key of v in Q to w(u, v)."
+  cost: O(log n) binary heap, O(1) amortised Fibonacci heap
+  ref: alg:jarnik-heap
+
+- name: IS-EMPTY
+  description: "Priority queue: tests whether Q has no vertices left."
+  cost: O(1)
+  ref: alg:jarnik-heap
+
+- name: RandomizedMSF
+  description: The Karger–Klein–Tarjan algorithm; returns the minimum spanning forest of G.
+  cost: expected O(n + m)
+  ref: alg:kkt
+
+- name: BoruvkaPhase
+  description: One phase of Borůvka's algorithm with contractions; returns the contracted graph and the selected edges.
+  cost: O(n + m)
+  ref: alg:kkt
+
+- name: EdmondsBranching
+  description: Finds a minimum-weight arborescence rooted at r; cheapest entering edges, contract cycles, recurse, expand.
+  cost: O(mn)
+  ref: alg:edmonds-branching
+
+- name: CONTRACT
+  description: Contracts random edges until two vertices remain and returns the cut between them.
+  cost: O(n²)
+  ref: alg:karger
+  in:
+    alg:fast-mincut:
+      description: CONTRACT(G, t) contracts random edges like CONTRACT(G), but stops when t vertices are left.
+      cost: O(n²)
+      ref: algorithms/global-min-cut/karger-stein
+
+- name: FASTMINCUT
+  description: "Karger–Stein: contracts to about n/√2 vertices twice, recurses on both, and returns the smaller cut."
+  cost: O(n² log n)
+  ref: alg:fast-mincut
+
+- name: MINIMUMCUT
+  description: "Stoer–Wagner: runs phases, identifies s and t after each, and keeps the smallest cut of a phase."
+  cost: O(nm + n² log n)
+  ref: alg:stoer-wagner
+  in:
+    alg:fast-mincut:
+      description: Any exact minimum cut algorithm, e.g. Stoer–Wagner; here on graphs with at most 6 vertices.
+      cost: constant here
+      ref: alg:stoer-wagner
+
+- name: MINCUTPHASE
+  description: Grows U from one vertex, always adding the most tightly connected vertex; returns the last two vertices.
+  cost: O(m + n log n) with a Fibonacci heap
+  ref: alg:stoer-wagner
+
+- name: ComputeCanonical
+  description: Gives every vertex of the rooted tree T its canonical name, from the leaves up.
+  ref: alg:compute-canonical
+
+- name: LexSort
+  description: Sorts the children's canonical names lexicographically, so the drawing order no longer matters.
+  ref: alg:compute-canonical
+
+- name: NaiveRootedTreeIso
+  description: Decides whether two rooted trees are isomorphic by comparing the canonical names of their roots.
+  ref: alg:naive-rooted-tree-iso
+
+- name: AHU
+  description: Decides whether two rooted trees are isomorphic by numbering the vertices level by level, from the leaves up.
+  cost: O(n)
+  ref: alg:ahu
+
+- name: MAXIMUM-WEIGHT-INDEPENDENT-SET
+  description: Computes the largest weight of an independent set of the tree T, from the leaves up.
+  cost: O(n)
+  ref: alg:tree-mwis
+
+- name: Reduce
+  description: "Buss' kernelization: returns an equivalent vertex cover instance with at most k² edges, or a trivial one."
+  cost: O(k + ‖G‖)
+  ref: alg:buss-reduce
+
+- name: PERFECTBIPARTITE
+  description: Grows alternating trees, augments when an exposed neighbour appears, stops at a frustrated tree.
+  cost: O(nm)
+  ref: alg:perfect-bipartite

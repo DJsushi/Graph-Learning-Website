@@ -36,12 +36,8 @@ export function computeLayout(g: GraphData, hint?: Positions): Positions {
     case 'fixed': case 'force': default:
       pos = force(g, Number(opts.seed ?? 1), hint)
   }
+  // pins override; unpinned vertices keep the structured layout's positions (BACKLOG F13)
   for (const v of g.vertices) if (v.pinned && v.x !== undefined && v.y !== undefined) pos.set(v.id, { x: v.x, y: v.y })
-  if (name !== 'fixed' && name !== 'force' && g.vertices.some(v => v.pinned)) {
-    // structured layout plus some pins: re-run force for the unpinned ones, seeded from the structure
-    const anyFree = g.vertices.some(v => !v.pinned)
-    if (anyFree && g.vertices.filter(v => v.pinned).length < g.vertices.length) pos = force(g, 1, pos)
-  }
   return pos
 }
 

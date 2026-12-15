@@ -2,7 +2,7 @@
 // A walkthrough with a figure (CONTENT_CONVENTIONS.md 9): numbered steps beside (or under) a sticky stepper.
 // The active step follows scrolling, a click or focus on a step, the arrow keys on a step and the stepper's controls.
 import { nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
-import { WALKTHROUGH, activeStep, figureHeight, scrollDelta } from './walkthrough'
+import { FIGURE_MIN, WALKTHROUGH, activeStep, figureHeight, scrollDelta } from './walkthrough'
 
 const root = ref<HTMLElement>()
 const body = ref<HTMLElement>()
@@ -21,8 +21,9 @@ function bandTop(): number {
   if (!fig || !first) return 0
   const f = fig.getBoundingClientRect()
   // where the figure sits once it sticks, not where it is now (before the walkthrough reaches the top it is lower)
-  const stuck = parseFloat(getComputedStyle(fig).top) || 0
-  return f.left < first.getBoundingClientRect().right ? stuck + f.height : stuck
+  const cs = getComputedStyle(fig), stuck = parseFloat(cs.top) || 0
+  // a figure too tall to stick (data-loose) scrolls away with the text and covers nothing
+  return cs.position === 'sticky' && f.left < first.getBoundingClientRect().right ? stuck + f.height : stuck
 }
 
 // Where the running programmatic scroll ends. Rects measured while it runs are judged at that position, and the page
@@ -54,14 +55,17 @@ function place() {
   root.value?.style.setProperty('--ga-wt-top', `${px}px`)
 }
 
-// In one column the figure box has a maximum height; the drawing gets what the controls and the caption leave (a long caption wraps on a phone).
-// Beside the text the box has no maximum and the CSS value stays.
+// In one column the figure box has a height budget (--ga-wt-fig-max, 45vh); the drawing gets what the controls and the caption leave
+// (a long caption wraps on a phone). When not even the smallest drawing fits (walkthrough.ts), the figure does not stick (data-loose).
+// Beside the text the budget is 0 and the CSS value stays.
 function fit() {
   const el = body.value, box = el?.querySelector<HTMLElement>(':scope > .ga-figure-anchor'), svg = box?.querySelector<SVGElement>('svg.gv-root')
   if (!el || !box || !svg) return
-  const maxH = parseFloat(getComputedStyle(box).maxHeight)
-  if (!maxH) return el.style.removeProperty('--ga-fig-h')
-  el.style.setProperty('--ga-fig-h', `${figureHeight(maxH, box.scrollHeight - svg.getBoundingClientRect().height)}px`)
+  const maxH = parseFloat(getComputedStyle(el).getPropertyValue('--ga-wt-fig-max'))
+  if (!maxH) { el.removeAttribute('data-loose'); return el.style.removeProperty('--ga-fig-h') }
+  const h = figureHeight(maxH, box.offsetHeight - svg.getBoundingClientRect().height)
+  el.toggleAttribute('data-loose', h === null)
+  el.style.setProperty('--ga-fig-h', `${h ?? FIGURE_MIN}px`)
 }
 let ro: ResizeObserver | undefined
 
@@ -80,6 +84,8 @@ function sync() {
   fromScroll = false
 }
 const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync) }
+// the budget is in vh: a taller or shorter window refits (vh ignores a phone's sliding URL bar, so scrolling there does not)
+const onResize = () => { fit(); onScroll() }
 
 function onKey(ev: KeyboardEvent) {
   const li = ev.target instanceof Element ? ev.target.closest<HTMLElement>('.ga-wt-step') : null
@@ -100,13 +106,13 @@ onMounted(() => {
   if (cap) ro.observe(cap)
   fit()
   window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll, { passive: true })
+  window.addEventListener('resize', onResize, { passive: true })
   window.addEventListener('scrollend', onScrollEnd)
   sync()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('resize', onScroll)
+  window.removeEventListener('resize', onResize)
   window.removeEventListener('scrollend', onScrollEnd)
   cancelAnimationFrame(raf)
   ro?.disconnect()

@@ -6,24 +6,40 @@ const KEY = 'graph-atlas-progress-v1'
 export interface Progress {
   solved: Record<string, number>          // exercise / quiz id -> timestamp
   attempted: Record<string, number>
-  cards: Record<string, { box: number; seen: number }>
+  cards: Record<string, Card>
   visited: Record<string, number>         // lesson path ("theory/01-basic-notions") -> last visit
   done: Record<string, number>            // lesson path -> marked as done
+  review: Record<string, number>          // lesson path -> marked "to review"
 }
 
-const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {} })
+/** A flashcard's schedule. `due`, `ivl` (days) and `ease` came later: cards saved before have only `box` and `seen` (see `cardState`). */
+export interface Card { box: number; seen: number; due?: number; ivl?: number; ease?: number }
+/** Self-rating after revealing a card: 1 again, 2 hard, 3 good, 4 easy. */
+export type Grade = 1 | 2 | 3 | 4
+
+const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {} })
 export const progress = reactive<Progress>(empty())
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const times = (v: unknown): Record<string, number> =>
   isRecord(v) ? Object.fromEntries(Object.entries(v).filter(([, t]) => typeof t === 'number' && Number.isFinite(t))) as Record<string, number> : {}
-const cards = (v: unknown): Progress['cards'] =>
-  isRecord(v) ? Object.fromEntries(Object.entries(v).filter(([, c]) => isRecord(c) && Number.isFinite(c.box) && Number.isFinite(c.seen))) as Progress['cards'] : {}
+const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+const cards = (v: unknown): Progress['cards'] => {
+  if (!isRecord(v)) return {}
+  const out: Progress['cards'] = {}
+  for (const [id, c] of Object.entries(v)) {
+    if (!isRecord(c) || !num(c.box) || !num(c.seen)) continue
+    const card: Card = { box: c.box as number, seen: c.seen as number }
+    for (const k of ['due', 'ivl', 'ease'] as const) if (num(c[k])) card[k] = c[k] as number
+    out[id] = card
+  }
+  return out
+}
 
 /** Keep only well-formed entries, so a hand-edited or old storage value cannot break the pages (S9). The storage key carries the version. */
 export function normalizeProgress(o: unknown): Progress {
   const r = isRecord(o) ? o : {}
-  return { solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done) }
+  return { solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done), review: times(r.review) }
 }
 let loaded = false
 
@@ -54,11 +70,51 @@ export function markAttempted(id: string) {
   save()
 }
 
-export function rateCard(id: string, known: boolean) {
+const DAY = 86_400_000
+const BOX_DAYS = [0, 1, 3, 7, 14]   // the old Leitner boxes as intervals, for cards saved before scheduling
+const MAX_IVL = 60                  // days; a course is revised within weeks, longer gaps never come up
+
+/** The full schedule of a saved card; an old Leitner card gets the interval of its box, counted from when it was last seen. */
+export function cardState(c: Card): Required<Card> {
+  const ivl = c.ivl ?? BOX_DAYS[Math.max(0, Math.min(4, Math.round(c.box)))]
+  return { box: c.box, seen: c.seen, ivl, ease: c.ease ?? 2.5, due: c.due ?? c.seen + ivl * DAY }
+}
+
+const boxOf = (ivl: number) => (ivl <= 0 ? 0 : ivl < 3 ? 1 : ivl < 7 ? 2 : ivl < 21 ? 3 : 4)
+
+/** SM-2-like step: "again" restarts the card today, "hard" grows the interval slowly, "good" by the ease, "easy" faster; ease stays in [1.3, 3]. */
+export function schedule(c: Card | undefined, grade: Grade, now: number): Card {
+  const { ivl, ease } = c ? cardState(c) : { ivl: 0, ease: 2.5 }
+  let next: number, e = ease
+  if (grade === 1) { next = 0; e -= 0.2 }
+  else if (grade === 2) { next = Math.max(1, Math.round(ivl * 1.2)); e -= 0.15 }
+  else if (grade === 3) next = ivl < 1 ? 1 : ivl < 3 ? 3 : Math.round(ivl * ease)
+  else { next = ivl < 1 ? 3 : Math.round(ivl * ease * 1.3); e += 0.15 }
+  next = Math.min(next, MAX_IVL)
+  e = Math.round(Math.min(3, Math.max(1.3, e)) * 100) / 100
+  return { box: boxOf(next), seen: now, due: now + next * DAY, ivl: next, ease: e }
+}
+
+export function rateCard(id: string, grade: Grade, now = Date.now()) {
   loadProgress()
-  const c = progress.cards[id] ?? { box: 0, seen: 0 }
-  progress.cards[id] = { box: known ? Math.min(c.box + 1, 4) : 0, seen: Date.now() }
+  progress.cards[id] = schedule(progress.cards[id], grade, now)
   save()
+}
+
+/** End of the local day of `now`: a card due tonight counts as due today. */
+export const endOfDay = (now: number) => new Date(now).setHours(23, 59, 59, 999)
+
+/** Seen cards whose review is due by the end of today. */
+export function dueCount(now = Date.now()): number {
+  const end = endOfDay(now)
+  return Object.values(progress.cards).filter(c => cardState(c).due <= end).length
+}
+
+/** Exercises and quick checks whose last attempt failed and that have not been solved since, newest failure first. */
+export function weakSpots(): string[] {
+  return Object.entries(progress.attempted)
+    .filter(([id, t]) => !(progress.solved[id] >= t))
+    .sort((a, b) => b[1] - a[1]).map(([id]) => id)
 }
 
 export function markVisited(path: string) {
@@ -74,19 +130,48 @@ export function toggleDone(path: string) {
   save()
 }
 
-/** The most recently visited lesson path, if any. */
-export function lastVisited(): string | undefined {
-  return Object.entries(progress.visited).sort((a, b) => b[1] - a[1])[0]?.[0]
+export function toggleReview(path: string) {
+  loadProgress()
+  if (progress.review[path]) delete progress.review[path]
+  else progress.review[path] = Date.now()
+  save()
+}
+
+/** The most recently visited lesson path, if any; `accept` limits it to some paths (one course). */
+export function lastVisited(accept: (path: string) => boolean = () => true): string | undefined {
+  return Object.entries(progress.visited).filter(([p]) => accept(p)).sort((a, b) => b[1] - a[1])[0]?.[0]
+}
+
+/** How many of `paths` are marked done. */
+export function doneCount(paths: string[]): number {
+  return paths.filter(p => progress.done[p]).length
 }
 
 export function exportProgress(): string {
   return JSON.stringify(progress, null, 2)
 }
 
+/** Union of two saves: the later timestamp wins, and for a card the later review. Nothing in either is lost. */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const later = (x: Record<string, number>, y: Record<string, number>) => {
+    const out = { ...x }
+    for (const [k, t] of Object.entries(y)) if (!(out[k] >= t)) out[k] = t
+    return out
+  }
+  const cs = { ...a.cards }
+  for (const [k, c] of Object.entries(b.cards)) if (!cs[k] || cs[k].seen < c.seen) cs[k] = c
+  return {
+    solved: later(a.solved, b.solved), attempted: later(a.attempted, b.attempted), cards: cs,
+    visited: later(a.visited, b.visited), done: later(a.done, b.done), review: later(a.review, b.review),
+  }
+}
+
+/** Merges a file from `exportProgress` into the saved progress (import on a second browser keeps what is there). */
 export function importProgress(text: string) {
+  loadProgress()
   const o = JSON.parse(text)
-  if (!o || typeof o !== 'object') throw new Error('not a progress file')
-  Object.assign(progress, normalizeProgress(o))
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('not a progress file')
+  Object.assign(progress, mergeProgress(normalizeProgress(progress), normalizeProgress(o)))
   save()
 }
 

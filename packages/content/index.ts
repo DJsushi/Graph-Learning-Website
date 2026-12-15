@@ -229,10 +229,13 @@ function scanLesson(file: string, root: string, index: ContentIndex) {
   if (fence) index.problems.push({ lesson, line: fence.start, message: 'unclosed code fence' })
 }
 
+/** `[[target]]` or `[[target|label]]`: group 1 the target, group 2 the label. A label may hold `]` inside `$math$` ($G[A]$). */
+export const REF_PATTERN = String.raw`\[\[([^\]|]+)(?:\|((?:\$[^$\n]*\$|[^\]])*?))?\]\]`
+
 function scanRefs(text: string, lesson: Lesson, line: number, index: ContentIndex) {
-  const re = /\[\[([^\]|]+)(\|[^\]]*)?\]\]/g
+  const re = new RegExp(REF_PATTERN, 'g')
   let m: RegExpExecArray | null
-  while ((m = re.exec(text))) index.refs.push({ target: m[1].trim(), lesson, line, text: m[2]?.slice(1) })
+  while ((m = re.exec(text))) index.refs.push({ target: m[1].trim(), lesson, line, text: m[2] })
 }
 
 /** `fig:<figure id>#<mark>` (CONTENT_CONVENTIONS.md 6.1): a link that spotlights a mark of a figure. */
@@ -274,6 +277,7 @@ export function sourceTag(source: string): string | undefined {
   if (!parts.length || parts.includes(null)) return undefined
   return parts.map(m => {
     const [, course, doc, pages] = m!
-    return `${course === 'theory' ? 'Lecture' : 'Slides'} ${doc}, ${/[–,]/.test(pages) ? 'pp.' : 'p.'} ${pages.replace(/p/g, '')}`
+    const label = doc.startsWith('supplementary/') ? `Suppl. ${doc.slice(14)}` : `${course === 'theory' ? 'Lecture' : 'Slides'} ${doc}`
+    return `${label}, ${/[–,]/.test(pages) ? 'pp.' : 'p.'} ${pages.replace(/p/g, '')}`
   }).join('; ')
 }

@@ -13,3 +13,10 @@ it('renders a mark link [[fig:id#mark|text]] as a mark button, with math in the 
   expect(html).toMatch(/edges<\/button> now\.$/)
   expect(html).not.toContain('[[')
 })
+
+it('renders a mark link whose text holds ] inside math, and emphasis in the text', () => {
+  const html = renderRich('[[fig:a01-x#AX|$G[A \\cup X]$]] and [[fig:a01-x#B|*B*(*T*)]]')
+  expect(html).not.toMatch(/\[\[|\]\]|\*/)
+  expect(html).toContain('data-mark="AX" aria-pressed="false"><span class="katex">')
+  expect(html).toContain('data-mark="B" aria-pressed="false"><em>B</em>(<em>T</em>)</button>')
+})

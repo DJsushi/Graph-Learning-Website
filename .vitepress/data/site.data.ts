@@ -20,8 +20,10 @@ export default defineLoader({
   load(): SiteData {
     const ix = loadContent(path.resolve(__dirname, '../..'))
     const lessons = lectureLessons(ix).map(l => {
-      const cs = ix.containers.filter(c => c.lesson === l)
-      const figs = ix.figures.filter(f => f.lesson === l)
+      // entries now live on the concept pages that come from this lecture
+      const mine = (x: { lesson: typeof l }) => x.lesson === l || (x.lesson.kind === 'concept' && x.lesson.course === l.course && x.lesson.lectures.includes(l.slug))
+      const cs = ix.containers.filter(mine)
+      const figs = ix.figures.filter(mine)
       return {
         path: l.path, course: l.course, lecture: l.lecture, slug: l.slug, title: l.title, summary: l.summary,
         counts: {
@@ -33,13 +35,15 @@ export default defineLoader({
         exercises: [...figs.filter(f => f.info.widget === 'exercise').map(f => f.id), ...cs.filter(c => c.type === 'quiz' && c.id).map(c => c.id!)],
       }
     })
-    const sum = (k: keyof LessonSummary['counts']) => lessons.reduce((z, l) => z + l.counts[k], 0)
+    // over the index, not the lectures: a concept page from two lectures counts once
+    const cnt = (types: string[]) => ix.containers.filter(c => types.includes(c.type)).length
+    const exerciseIds = new Set(lessons.flatMap(l => l.exercises))
     const topics = loadTopics(path.resolve(__dirname, '../..')).map(({ slug, title, intro }) => ({ slug, title, intro }))
     const concept = ix.lessons.filter(l => l.kind === 'concept')
     const pages = concept.map(l => ({ path: l.path, course: l.course, chapter: l.chapter!, order: l.order ?? 0, title: l.title, goal: String(l.frontmatter.goal ?? ''), lectures: l.lectures }))
     const moved: Record<string, string> = {}
     for (const c of ix.containers) if (c.id && c.lesson.kind === 'concept') moved[anchorId(c.id)] = c.lesson.path
     for (const f of ix.figures) if (f.id && f.lesson.kind === 'concept') moved[`fig-${anchorId(f.id)}`] = f.lesson.path
-    return { lessons, pages, moved, topics, totals: { definitions: sum('definitions'), statements: sum('statements'), algorithms: sum('algorithms'), figures: sum('figures'), exercises: lessons.reduce((z, l) => z + l.exercises.length, 0) } }
+    return { lessons, pages, moved, topics, totals: { definitions: cnt(['definition']), statements: cnt(['theorem', 'lemma', 'proposition', 'corollary', 'observation']), algorithms: cnt(['algorithm']), figures: ix.figures.length, exercises: exerciseIds.size } }
   },
 })

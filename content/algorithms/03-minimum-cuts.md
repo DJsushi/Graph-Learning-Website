@@ -72,6 +72,18 @@ a @(0, 0); b @(1.5, 1); c @(1.5, -0.2); d @(3, 0.4); e @(1.5, -1.4)
 a -- b [c=3]; a -- c [c=1]; a -- e [c=2]; b -- c [c=4]; b -- d [c=2]; c -- d [c=5]; d -- e [c=1]; c -- e [c=3]
 ```
 
+```graph id=a03-ex-stoer-wagner-simulate widget=exercise
+task: simulate
+algo: stoer-wagner
+params: start=a
+prompt: Run the whole [[alg:stoer-wagner|Stoer–Wagner algorithm]]; every phase starts from the vertex that contains $a$. In each phase, click the vertices in the order in which they are added to $U$. After a phase the graph shows $G_{st}$: the last two vertices are merged, and parallel edges are joined with their capacities added.
+hint: As in a single phase, add the vertex with the largest total capacity of edges into the current $U$ ([[def:tightly-connected]]). For a merged vertex, add up the capacities of all its edges into $U$.
+solution: Phase 1: $a, c, d, b$ with keys $3, 7, 6$. The cut of the phase $\delta(b)$ has capacity $6$, so $M = 6$; merge $d$ and $b$. Phase 2: $a, \set{b, d}, c$ with keys $4, 11$. The cut $\delta(c)$ has capacity $11 \ge M$; merge $\set{b, d}$ and $c$. Phase 3: only $\set{b, c, d}$ is left, with key $7 \ge M$. So $\lambda(G) = 6$, and $\delta(\set{b})$ is a minimum cut.
+layout: fixed
+a @(0, 0); b @(1.5, 1.4); c @(3, 0); d @(1.5, 0.5)
+a -- b [c=2]; a -- c [c=3]; a -- d [c=2]; b -- c [c=3]; b -- d [c=1]; c -- d [c=5]
+```
+
 :::: exercise {#exr:a03-distinct-values title="Few distinct values" difficulty=1}
 Show that among the $\binom{n}{2}$ values $f_G(s, t)$, $s \ne t$, of an [[def:undirected-cut|undirected network]] there are at most $n - 1$ different ones.
 

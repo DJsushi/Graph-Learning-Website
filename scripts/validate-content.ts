@@ -3,14 +3,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadContent, loadTopics, resolveTarget, sourceTag, parseMarkRef } from '../packages/content/index'
+import { loadContent, loadTopics, resolveTarget, sourceTag, parseMarkRef, REF_PATTERN } from '../packages/content/index'
 import { markRefErrors } from '../packages/content/marks'
 import { REFERENCE_KINDS } from '../packages/content/pages'
 import { entryHashes, lockErrors } from '../packages/content/lock'
 import { structureChecks } from '../packages/content/structure'
 import { budgetChecks } from '../packages/content/budget'
-import { parseGraph, parseCall } from '../packages/graph-core/src/dsl/parser'
-import { ALGORITHMS } from '../packages/graph-core/src/algorithms'
+import { loadProcedures, lookupProcedure, procedureCalls } from '../packages/content/procedures'
+import { parseGraph, parseCall, parseKV } from '../packages/graph-core/src/dsl/parser'
+import { ALGORITHMS, pseudocodeId } from '../packages/graph-core/src/algorithms'
 import { PREDICATES } from '../packages/graph-core/src/predicates'
 import { PROPERTIES } from '../packages/graph-core/src/properties'
 import { positioned } from '../packages/graph-vue/src/positions'
@@ -43,9 +44,31 @@ for (const c of index.containers) {
     errors.push(`${where(c.lesson.file, c.line)} source="${c.attrs.source}" should be "<theory|algorithms>/<document> p<page>", e.g. theory/2026-09-29 p1–2`)
 }
 
+// Procedure registry (content/procedures.yaml): every ref resolves; every procedure called in pseudocode has an entry.
+const procedures = loadProcedures(root)
+for (const p of procedures) {
+  for (const [alg, info] of [['', p], ...Object.entries(p.in ?? {})] as const) {
+    const at = `content/procedures.yaml ${p.name}${alg ? ` in ${alg}` : ''}:`
+    if (!resolveTarget(index, info.ref)) errors.push(`${at} unknown ref ${info.ref}`)
+    if (alg && index.byId.get(alg)?.type !== 'algorithm') errors.push(`${at} ${alg} is not an algorithm container`)
+    if (!info.description || info.description.split(/\s+/).length > 20) errors.push(`${at} description must be one line of at most 20 words`)
+  }
+}
+for (const [alg, code] of index.pseudocode) {
+  for (const name of new Set(procedureCalls(code)))
+    if (!lookupProcedure(procedures, name, alg)) warnings.push(`${where(index.byId.get(alg)!.lesson.file, index.byId.get(alg)!.line)} [${alg}] procedure ${name} has no entry in content/procedures.yaml`)
+}
+
 for (const r of index.refs) {
   if (!parseMarkRef(r.target) && !resolveTarget(index, r.target)) errors.push(`${where(r.lesson.file, r.line)} broken reference [[${r.target}]]`)
 }
+
+// A [[ that is not a whole ref (a stray ], a newline in the label) reaches the page as raw text; so does a heading {#id} (attrs are off).
+// A ref may wrap onto the next line, so refs are cut out of the whole source (newlines kept for the line numbers).
+for (const l of index.lessons) l.source.replace(new RegExp(REF_PATTERN, 'g'), r => r.replace(/[^\n]/g, ' ')).split('\n').forEach((line, i) => {
+  if (/\[\[|\]\]/.test(line)) errors.push(`${where(l.file, i + 1)} [[ or ]] outside a whole [[ref]] renders as raw text`)
+  if (/^#{1,6} .*\{#[\w-]+\}\s*$/.test(line)) errors.push(`${where(l.file, i + 1)} heading {#id} is not supported and renders as raw text`)
+})
 
 const resolveFigure = (id: string, panel?: number) => {
   const f = index.figureById.get(id)
@@ -84,7 +107,7 @@ for (const f of index.figures) {
   const algo = doc.directives.algo?.[0]
   if (algo && !ALGORITHMS[algo]) errors.push(`${where(f.lesson.file, f.line)} [${f.id}] unknown algorithm ${algo}`)
   if (algo && ALGORITHMS[algo]) {
-    const code = index.pseudocode.get(ALGORITHMS[algo].pseudocode ?? `alg:${algo}`)
+    const code = index.pseudocode.get(pseudocodeId(ALGORITHMS[algo], parseKV(doc.directives.params?.[0] ?? '')))
     for (const label of ALGORITHMS[algo].labels ?? []) {
       if (code && !code.includes(`@${label}`)) errors.push(`${where(f.lesson.file, f.line)} [${f.id}] pseudocode of ${algo} lacks @${label}`)
     }

@@ -14,13 +14,19 @@ export interface Settings {
   animSpeed: number
   /** easing curve of every figure transition */
   easing: Bezier
+  /** auto-play speed of every step player (not the play state) */
+  playSpeed: number
+  /** concept pages: statements, definitions and proofs are hidden until clicked */
+  recall: boolean
 }
+
+export const PLAY_SPEEDS = [0.5, 1, 2, 4]
 
 export const SPEEDS = { min: 0.25, max: 2, step: 0.05 }
 /** one step of a figure takes this long at speed 1 */
 export const BASE_MS = 900
 
-export const settings = reactive<Settings>({ animations: true, animSpeed: 1, easing: [...DEFAULT_EASING] })
+export const settings = reactive<Settings>({ animations: true, animSpeed: 1, easing: [...DEFAULT_EASING], playSpeed: 1, recall: false })
 let loaded = false
 
 export function loadSettings() {
@@ -32,6 +38,8 @@ export function loadSettings() {
       const s = JSON.parse(raw)
       if (typeof s.animations === 'boolean') settings.animations = s.animations
       if (typeof s.animSpeed === 'number') settings.animSpeed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, s.animSpeed))
+      if (typeof s.recall === 'boolean') settings.recall = s.recall
+      if (PLAY_SPEEDS.includes(s.playSpeed)) settings.playSpeed = s.playSpeed
       if (Array.isArray(s.easing) && s.easing.length === 4 && s.easing.every((n: unknown) => typeof n === 'number' && Number.isFinite(n))) {
         settings.easing = clampBezier(s.easing as Bezier)
       }
