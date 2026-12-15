@@ -22,6 +22,22 @@ the cut $(\set{s, b}, \set{a, c, d, t})$ has capacity $c(s, a) + c(b, d) = 10 + 
 It is a cut in the sense of [[def:cut]] (a vertex partition) with the extra condition that $s$ and $t$ lie on different sides.
 :::
 
+```graph id=a02-cut-capacity widget=figure
+caption: Two $s$–$t$ cuts of the lecture network. Left: $S = \set{s}$, capacity $10 + 10 = 20$. Right: $S = \set{s, b}$, capacity $c(s, a) + c(b, d) = 10 + 9 = 19$; the arc $(a, b)$ (dashed) goes from $T$ to $S$ and does not count.
+intent: New figure for def:flow-cut, the examples of the intuition on a02-network (same positions). Arcs from S to T are cut edges.
+type: directed
+layout: fixed
+layout-sync: true
+panel: $S = \set{s}$
+s [class=source] @(0, 0); a @(1.5, 1); b @(1.5, 0); c @(3, 1); d @(3, 0); t [class=sink] @(4.5, 0)
+s -> a [c=10 class=cut]; s -> b [c=10 class=cut]; a -> b [c=2]; a -> c [c=4]; a -> d [c=8]; b -> d [c=9]; d -> c [c=9]; c -> t [c=10]; d -> t [c=10]
+group S: s [label="$S$"]
+panel: $S = \set{s, b}$
+s [class=source] @(0, 0); a @(1.5, 1); b @(1.5, 0); c @(3, 1); d @(3, 0); t [class=sink] @(4.5, 0)
+s -> a [c=10 class=cut]; s -> b [c=10]; a -> b [c=2 class=dashed]; a -> c [c=4]; a -> d [c=8]; b -> d [c=9 class=cut]; d -> c [c=9]; c -> t [c=10]; d -> t [c=10]
+group S: s b [label="$S$"]
+```
+
 Only edges from $S$ to $T$ count in the capacity; edges from $T$ back to $S$ do not. These cuts are partitions of the vertex set,
 while the edge cuts of [[def:st-cut]] are sets of edges; the edges from $S$ to $T$ of an $s$–$t$ cut form an edge cut.
 

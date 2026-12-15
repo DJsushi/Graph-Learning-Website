@@ -44,6 +44,20 @@ capacity $4 + 2 + 2 + 3 + 2 = 13 = f_G(f, e)$. Non-example: for the non-adjacent
 gives $\delta_G(\set{a})$ of capacity $18$, which is not a minimum $a$–$e$ cut ($f_G(a, e) = 13$).
 :::
 
+```graph id=a03-tree-edge-cut widget=figure
+caption: Removing the edge $fe$ ($13$) from the Gomory–Hu tree $T$ (right) leaves $\set{a, b, f}$ and $\set{c, d, e}$. In $G$ (left) the edges between these sets, $bc$, $be$, $cf$, $fe$ and $fd$, have capacity $4 + 2 + 2 + 3 + 2 = 13 = f_G(f, e)$.
+intent: New figure for obs:gomory-hu-edge, the example of its intuition, on a03-network (same positions in both panels). The tree edge and the edges of the cut it defines are cut edges; the two components are groups.
+layout: fixed
+panel: network $G$
+a @(0, 0); b @(1.5, 1); c @(3.5, 1); d @(5, 0); e @(3.5, -1); f @(1.5, -1)
+a -- b [c=10]; a -- f [c=8]; b -- c [c=4 class=cut]; b -- f [c=3]; b -- e [c=2 class=cut]; c -- f [c=2 class=cut]; c -- e [c=4]; c -- d [c=5]; f -- e [c=3 class=cut]; f -- d [c=2 class=cut]; e -- d [c=7]
+group U: c d e [label="$U$"]
+panel: Gomory–Hu tree $T$
+a @(0, 0); b @(1.3, 0); f @(2.6, 0); e @(3.9, 0); c @(5.2, 0); d @(3.9, 1)
+a -- b [w=18]; b -- f [w=17]; f -- e [w=13 class="cut dashed"]; e -- c [w=15]; e -- d [w=14]
+group U: c d e [label="$U$"]
+```
+
 ::: proposition {#prop:gomory-hu-path title="Minimum cuts from the tree" source="algorithms/03 p6"}
 Let $T$ be a [[def:gomory-hu-tree|Gomory–Hu tree]] for $G$. Then for all $s \ne t \in V(G)$, $f_G(s, t)$ is the minimum of $w(e)$ over the edges
 $e$ of the unique $s$–$t$ path in $T$.

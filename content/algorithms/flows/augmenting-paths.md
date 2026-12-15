@@ -38,6 +38,21 @@ Example: step 4 of [[ex:ford-fulkerson-demo]] goes $s \to b \to a \to c \to t$; 
 replaced by $2$ units from $s$, and at $a$ those $2$ units now go to $c$ instead of $b$.
 :::
 
+```graph id=a02-augment-example widget=figure
+caption: Augmenting the flow of value $8$. Left: the augmenting path $s \to a \to b \to d \to t$ in $G_f$, with residual capacities $2, 2, 9, 2$, so $\delta = 2$. Right: the new flow $f'$ in $G$ (labels $f'/c$), of value $10$.
+intent: New figure for def:augmenting-path and lem:augment, the example of the definition's intuition (step 2 of ex:ford-fulkerson-demo). Left panel is the residual panel of a02-residual-example with the path marked.
+type: directed
+layout: fixed
+layout-sync: true
+panel: residual network $G_f$
+edge-label: "{c}"
+s [class=source] @(0, 0); a @(1.5, 1); b @(1.5, 0); c @(3, 1); d @(3, 0); t [class=sink] @(4.5, 0)
+s -> a [c=2 class=path]; a -> s [c=8 class=back bend=0.3]; s -> b [c=10]; a -> b [c=2 class=path]; a -> c [c=4]; d -> a [c=8 class=back]; b -> d [c=9 class=path]; d -> c [c=9]; c -> t [c=10]; d -> t [c=2 class=path]; t -> d [c=8 class=back bend=0.3]
+panel: network $G$ with $f'$
+s [class=source] @(0, 0); a @(1.5, 1); b @(1.5, 0); c @(3, 1); d @(3, 0); t [class=sink] @(4.5, 0)
+s -> a [f=10 c=10 class="path saturated"]; s -> b [f=0 c=10]; a -> b [f=2 c=2 class="path saturated"]; a -> c [f=0 c=4]; a -> d [f=8 c=8 class=saturated]; b -> d [f=2 c=9 class=path]; d -> c [f=0 c=9]; c -> t [f=0 c=10]; d -> t [f=10 c=10 class="path saturated"]
+```
+
 The lecture states this without proof.
 
 ::: algorithm {#alg:augment title="AUGMENT" source="algorithms/02 p13"}

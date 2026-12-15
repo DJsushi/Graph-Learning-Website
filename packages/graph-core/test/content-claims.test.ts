@@ -6230,3 +6230,168 @@ describe('Fredman–Tarjan phase figure (a01-fredman-tarjan-phase)', () => {
     expect(last.edges.map(e => num(e.data.w))).toEqual([9])
   })
 })
+
+describe('figures for pages that had none', () => {
+  const stepsOf = (id: string) => { const f = index.figureById.get(id)!; return parseGraph(f.source, f.info).panels[0].steps }
+  const cls = (g: GraphData, c: string) => new Set(g.edges.filter(e => e.classes.includes(c)).map(e => name(g, e.id)))
+  const crossing = (g: GraphData, S: Set<string>) => new Set(g.edges.filter(e => S.has(e.tail[0]) !== S.has(e.head[0])).map(e => name(g, e.id)))
+  const out = (g: GraphData, S: Set<string>) => g.edges.filter(e => S.has(e.tail[0]) && !S.has(e.head[0]))
+  const group = (g: GraphData, id = 'S') => new Set(g.groups.find(x => x.id === id)!.members)
+  const val = (g: GraphData, n: string, k: string) => num(g.edges.find(e => name(g, e.id) === n)!.data[k])
+  const asc = (xs: number[]) => [...xs].sort((p, q) => p - q)
+  const reach = (g: GraphData, s: string) => {
+    const seen = new Set([s]), todo = [s]
+    for (let v = todo.pop(); v !== undefined; v = todo.pop())
+      for (const e of g.edges) if (e.tail[0] === v && !seen.has(e.head[0])) { seen.add(e.head[0]); todo.push(e.head[0]) }
+    return seen
+  }
+  const residual = (g: GraphData) => g.edges.flatMap(e => {
+    const f = num(e.data.f), c = num(e.data.c), r: string[] = []
+    if (c - f > 0) r.push(`${e.tail[0]}${e.head[0]}:${c - f}`)
+    if (f > 0) r.push(`${e.head[0]}${e.tail[0]}:${f}`)
+    return r
+  }).sort()
+  const arcs = (g: GraphData) => g.edges.map(e => `${name(g, e.id)}:${num(e.data.c)}`).sort()
+
+  it('packets: sorted packets, four heads in the heap, then 1, 2, 3 extracted and the heaviest never entered', () => {
+    const steps = stepsOf('a01-packets'), g = steps[0].graph
+    const packets = [0, 1, 2, 3].map(i => asc(g.edges.slice(3 * i, 3 * i + 3).map(e => num(e.data.w))))
+    expect(packets).toEqual([[2, 9, 14], [4, 6, 11], [1, 8, 12], [3, 5, 10]])
+    for (let i = 0; i < 4; i++) expect(steps.at(-1)!.graph.groups.find(x => x.id === `P${i + 1}`)!.members).toEqual(g.edges.slice(3 * i, 3 * i + 3).map(e => e.head[0]))
+    const next = [0, 0, 0, 0], heap = () => packets.map((p, i) => p[next[i]]).filter(x => x !== undefined)
+    const ws = (s: number, c: string) => asc(steps[s].graph.edges.filter(e => e.classes.includes(c)).map(e => num(e.data.w)))
+    expect(ws(0, 'frontier')).toHaveLength(12)
+    expect(ws(2, 'frontier')).toEqual(asc(heap()))
+    const extracted: number[] = []
+    for (let k = 0; k < 3; k++) {
+      const m = Math.min(...heap())
+      extracted.push(m)
+      next[packets.findIndex((p, i) => p[next[i]] === m)]++
+      expect(ws(3 + k, 'tree')).toEqual(asc(extracted))
+      expect(ws(3 + k, 'frontier')).toEqual(asc(heap()))
+    }
+    expect(extracted).toEqual([1, 2, 3])
+    expect(asc(heap())).toEqual([4, 5, 8, 9])
+    expect(packets.map(p => p[2]).every(x => ws(5, 'muted').includes(x))).toBe(true)
+  })
+
+  it('cuts: the crossing edges of S = {a, b, c} and of S = {d}', () => {
+    for (const [p, want] of [[0, ['bd', 'ce', 'cf']], [1, ['bd', 'de', 'dg']]] as const) {
+      const g = fig('a01-cuts', p)
+      expect(cls(g, 'cut')).toEqual(new Set(want))
+      expect(crossing(g, group(g))).toEqual(new Set(want))
+    }
+  })
+
+  it('certificates: ac is the lightest edge across the cut of M - ac, ce the heaviest on its cycle with M', () => {
+    const g = fig('a01-certificates', 0), M = new Set([...mstEdges(g)].map(id => name(g, id)))
+    expect(cls(g, 'tree')).toEqual(M)
+    const S = new Set(['a']), tree = [...M].filter(x => x !== 'ac')
+    for (let k = 0; k < 8; k++) for (const x of tree) if (S.has(x[0]) !== S.has(x[1])) { S.add(x[0]); S.add(x[1]) }
+    expect(group(g)).toEqual(S)
+    expect(cls(g, 'cut')).toEqual(crossing(g, S))
+    expect([...crossing(g, S)].sort((p, q) => val(g, p, 'w') - val(g, q, 'w'))[0]).toBe('ac')
+    const h = fig('a01-certificates', 1)
+    expect(cls(h, 'tree')).toEqual(M)
+    expect(cls(h, 'cycle')).toEqual(new Set(['ce', 'cf', 'ef']))
+    expect(M.has('cf') && M.has('ef') && !M.has('ce')).toBe(true)
+    expect(val(h, 'ce', 'w')).toBeGreaterThan(Math.max(val(h, 'cf', 'w'), val(h, 'ef', 'w')))
+  })
+
+  it('blue and red rules: every step obeys its rule and the blue edges are the MST of weight 12', () => {
+    const steps = stepsOf('a01-blue-red-rules'), g0 = steps[0].graph
+    const blue = new Set<string>(), red = new Set<string>(), w = (n: string) => val(g0, n, 'w')
+    const uncoloured = (n: string) => !blue.has(n) && !red.has(n)
+    for (const { graph: g } of steps.slice(1)) {
+      const nb = [...cls(g, 'tree')].filter(x => !blue.has(x)), nr = [...cls(g, 'rejected')].filter(x => !red.has(x))
+      expect(nb.length + nr.length).toBeLessThanOrEqual(1)
+      if (nb.length) {
+        const S = new Set(g.vertices.filter(v => v.classes.includes('highlight')).map(v => v.id)), X = crossing(g, S)
+        expect(cls(g, 'cut')).toEqual(X)
+        expect([...X].some(x => blue.has(x))).toBe(false)
+        expect(nb[0]).toBe([...X].filter(uncoloured).sort((p, q) => w(p) - w(q))[0])
+        blue.add(nb[0])
+      }
+      if (nr.length) {
+        const C = [...cls(g, 'cycle')], deg = new Map<string, number>()
+        for (const x of C) for (const v of x) deg.set(v, (deg.get(v) ?? 0) + 1)
+        expect([...deg.values()].every(d => d === 2) && deg.size === C.length).toBe(true)
+        expect(C.some(x => red.has(x))).toBe(false)
+        expect(nr[0]).toBe(C.filter(uncoloured).sort((p, q) => w(q) - w(p))[0])
+        red.add(nr[0])
+      }
+    }
+    expect(blue).toEqual(new Set([...mstEdges(g0)].map(id => name(g0, id))))
+    expect(blue.size + red.size).toBe(g0.edges.length)
+    expect(weight(g0, mstEdges(g0))).toBe(12)
+  })
+
+  it('Jarník demo adds ab, ac, cf, fh, ef, de, dg', () => {
+    const g = fig('a01-jarnik-demo'), r = collect(ALGORITHMS.jarnik, g, { source: 'a' })
+    expect(r.steps.filter(s => s.action).map(s => name(g, s.action!.id))).toEqual(['ab', 'ac', 'cf', 'fh', 'ef', 'de', 'dg'])
+    expect((r.result as any).weight).toBe(29)
+  })
+
+  it('flow cuts: capacities 20 and 19, the arc ab goes back from T to S', () => {
+    for (const [p, cap] of [[0, 20], [1, 19]] as const) {
+      const g = fig('a02-cut-capacity', p), S = group(g)
+      expect(cls(g, 'cut')).toEqual(new Set(out(g, S).map(e => name(g, e.id))))
+      expect(out(g, S).reduce((z, e) => z + num(e.data.c), 0)).toBe(cap)
+    }
+    const g = fig('a02-cut-capacity', 1)
+    expect(cls(g, 'dashed')).toEqual(new Set(out(g, new Set(g.vertices.map(v => v.id).filter(v => !group(g).has(v)))).map(e => name(g, e.id))))
+    expect(arcs(g)).toEqual(arcs(fig('a02-network')))
+  })
+
+  it('max-flow min-cut: the demo flow is a maximum flow of value 19, the cut {s, b} has capacity 19 and is saturated', () => {
+    const g = fig('a02-max-flow-min-cut'), S = group(g)
+    expect(arcs(g)).toEqual(arcs(fig('a02-network')))
+    for (const v of ['a', 'b', 'c', 'd']) expect(g.edges.filter(e => e.head[0] === v).reduce((z, e) => z + num(e.data.f), 0)).toBe(g.edges.filter(e => e.tail[0] === v).reduce((z, e) => z + num(e.data.f), 0))
+    expect(g.edges.every(e => num(e.data.f) >= 0 && num(e.data.f) <= num(e.data.c))).toBe(true)
+    const value = g.edges.filter(e => e.tail[0] === 's').reduce((z, e) => z + num(e.data.f), 0)
+    expect(value).toBe(19)
+    expect(maxFlowValue(g, 's', 't').value).toBe(19)
+    expect(out(g, S).reduce((z, e) => z + num(e.data.c), 0)).toBe(19)
+    expect(cls(g, 'cut')).toEqual(new Set(out(g, S).map(e => name(g, e.id))))
+    expect(out(g, S).every(e => num(e.data.f) === num(e.data.c))).toBe(true)
+    expect(g.edges.filter(e => !S.has(e.tail[0]) && S.has(e.head[0])).every(e => num(e.data.f) === 0)).toBe(true)
+    expect(cls(g, 'saturated')).toEqual(new Set(g.edges.filter(e => num(e.data.f) === num(e.data.c)).map(e => name(g, e.id))))
+  })
+
+  it('residual of the maximum flow: drawn correctly, only s and b reachable', () => {
+    const r = fig('a02-residual-maximum'), flow = fig('a02-max-flow-min-cut')
+    expect(r.edges.map(e => `${e.tail[0]}${e.head[0]}:${num(e.data.c)}`).sort()).toEqual(residual(flow))
+    expect(cls(r, 'back')).toEqual(new Set(flow.edges.filter(e => num(e.data.f) > 0).map(e => e.head[0] + e.tail[0])))
+    expect(reach(r, 's')).toEqual(new Set(['s', 'b']))
+    expect(group(r)).toEqual(new Set(['s', 'b']))
+  })
+
+  it('augmenting path: s a b d t in G_f with bottleneck 2 gives the flow of value 10', () => {
+    const before = fig('a02-residual-example', 0), rf = fig('a02-augment-example', 0), after = fig('a02-augment-example', 1)
+    expect(rf.edges.map(e => `${e.tail[0]}${e.head[0]}:${num(e.data.c)}`).sort()).toEqual(residual(before))
+    const P = ['sa', 'ab', 'bd', 'dt']
+    expect(cls(rf, 'path')).toEqual(new Set(P))
+    expect(P.map(x => val(rf, x, 'c'))).toEqual([2, 2, 9, 2])
+    const delta = Math.min(...P.map(x => val(rf, x, 'c')))
+    expect(delta).toBe(2)
+    expect(arcs(after)).toEqual(arcs(before))
+    for (const e of before.edges) expect(val(after, name(before, e.id), 'f')).toBe(num(e.data.f) + (P.includes(name(before, e.id)) ? delta : 0))
+    expect(after.edges.filter(e => e.tail[0] === 's').reduce((z, e) => z + num(e.data.f), 0)).toBe(10)
+    expect(cls(after, 'saturated')).toEqual(new Set(after.edges.filter(e => num(e.data.f) === num(e.data.c)).map(e => name(after, e.id))))
+  })
+
+  it('Gomory–Hu tree edge fe: its components give the cut of capacity 13 = f_G(f, e)', () => {
+    const g = fig('a03-tree-edge-cut', 0), t = fig('a03-tree-edge-cut', 1), net = fig('a03-network', 0), gh = fig('a03-network', 1)
+    expect(arcs(g)).toEqual(arcs(net))
+    expect(t.edges.map(e => `${name(t, e.id)}:${num(e.data.w)}`).sort()).toEqual(gh.edges.map(e => `${name(gh, e.id)}:${num(e.data.w)}`).sort())
+    const U = new Set(['e'])
+    for (let k = 0; k < 6; k++) for (const e of t.edges) if (name(t, e.id) !== 'fe' && U.has(e.tail[0]) !== U.has(e.head[0])) { U.add(e.tail[0]); U.add(e.head[0]) }
+    expect(group(g, 'U')).toEqual(U)
+    expect(group(t, 'U')).toEqual(U)
+    expect(cls(t, 'cut')).toEqual(new Set(['fe']))
+    expect(cls(g, 'cut')).toEqual(crossing(g, U))
+    expect([...crossing(g, U)].reduce((z, x) => z + val(g, x, 'c'), 0)).toBe(13)
+    expect(minSTCut(g, 'f', 'e').value).toBe(13)
+    expect(val(t, 'fe', 'w')).toBe(13)
+  })
+})

@@ -22,6 +22,24 @@ $s$–$t$ cut ([[def:flow-cut]]) is a cut with $s \in S$ and $t \notin S$; in an
 form an $s$–$t$ edge cut ([[def:st-cut]]).
 :::
 
+```graph id=a01-cuts widget=figure
+caption: Two cuts of the running example. Left: $S = \set{a, b, c}$, crossed by $bd$, $ce$ and $cf$. Right: $S = \set{d}$, crossed exactly by the three edges at $d$.
+intent: New figure for def:cut on the running example (positions of a01-example-graph): a cut is a vertex partition, the crossing edges are what goes across. Weights left out, the cut property comes later.
+layout: fixed
+layout-sync: true
+edge-label: none
+panel: $S = \set{a, b, c}$
+a @(0, 0.5); b @(1, 1.6); c @(1, -0.6); d @(2.6, 1.6); e @(2.6, 0.3); f @(2.1, -1.1); g @(4.1, 1.3); h @(3.7, -1.1)
+a -- b; a -- c; b -- c; b -- d [class=cut]; c -- e [class=cut]; c -- f [class=cut]
+d -- e; d -- g; e -- f; e -- g; f -- h; g -- h
+group S: a b c [label="$S$"]
+panel: $S = \set{d}$
+a @(0, 0.5); b @(1, 1.6); c @(1, -0.6); d @(2.6, 1.6); e @(2.6, 0.3); f @(2.1, -1.1); g @(4.1, 1.3); h @(3.7, -1.1)
+a -- b; a -- c; b -- c; b -- d [class=cut]; c -- e; c -- f
+d -- e [class=cut]; d -- g [class=cut]; e -- f; e -- g; f -- h; g -- h
+group S: d [label="$S$"]
+```
+
 ::: pitfall
 Here a cut is a partition of the **vertices**, and what crosses it are edges. This is not the vertex cut (separator) of
 [[def:minimal-cut]], which is a set of vertices whose deletion disconnects the graph.

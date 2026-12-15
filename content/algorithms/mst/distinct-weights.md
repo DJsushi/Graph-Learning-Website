@@ -27,6 +27,22 @@ closes the cycle $c\,f\,e$ with $M$, on which $ce$ ($7$) is heavier than $cf$ ($
 certificates for all non-tree edges at once is MST verification ([[cor:mst-verification]]).
 :::
 
+```graph id=a01-certificates widget=figure
+caption: Certificates on the running example; the MST $M$ is drawn as tree edges. Left: $M - ac$ splits off $S = \set{a, b}$, and $ac$ ($8$) is the lightest of the crossing edges $ac$, $bd$, $bc$, so $ac \in M$. Right: $ce$ closes the cycle $c\,f\,e$ with $M$ and is its heaviest edge ($7 > 5 > 1$), so $ce \notin M$.
+intent: New figure for thm:strong-cut-cycle, the two examples of the intuition: a cut certificate for an MST edge and a cycle certificate for a non-tree edge. Positions and weights of a01-example-graph.
+layout: fixed
+layout-sync: true
+panel: $ac \in M$: a cut
+a @(0, 0.5); b @(1, 1.6); c @(1, -0.6); d @(2.6, 1.6); e @(2.6, 0.3); f @(2.1, -1.1); g @(4.1, 1.3); h @(3.7, -1.1)
+a -- b [w=4 class=tree]; a -- c [w=8 class="tree cut highlight"]; b -- c [w=11 class=cut]; b -- d [w=9 class=cut]; c -- e [w=7]; c -- f [w=1 class=tree]
+d -- e [w=2 class=tree]; d -- g [w=6 class=tree]; e -- f [w=5 class=tree]; e -- g [w=12]; f -- h [w=3 class=tree]; g -- h [w=10]
+group S: a b [label="$S$"]
+panel: $ce \notin M$: a cycle
+a @(0, 0.5); b @(1, 1.6); c @(1, -0.6); d @(2.6, 1.6); e @(2.6, 0.3); f @(2.1, -1.1); g @(4.1, 1.3); h @(3.7, -1.1)
+a -- b [w=4 class=tree]; a -- c [w=8 class=tree]; b -- c [w=11]; b -- d [w=9]; c -- e [w=7 class="cycle highlight"]; c -- f [w=1 class="tree cycle"]
+d -- e [w=2 class=tree]; d -- g [w=6 class=tree]; e -- f [w=5 class="tree cycle"]; e -- g [w=12]; f -- h [w=3 class=tree]; g -- h [w=10]
+```
+
 ::: pitfall
 The directions "$\Rightarrow$" need distinct weights. In a triangle with all weights $1$, an MST edge is not the strictly lightest
 edge across any cut, and a non-tree edge is not the strictly heaviest edge on any cycle.
