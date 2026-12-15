@@ -5,6 +5,11 @@
   --vp-font-family-base: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ga-font-text: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
   --vp-font-family-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* our Plex Mono subsets have no arrows, set symbols or Greek (fonts.css unicode-range), so ← ∈ ∅ ≤ Δ come from KaTeX's
+     own fonts, already loaded for the math and matching it; the few glyphs KaTeX also lacks (≠ ∉ ⁺) fall to a system mono */
+  --ga-font-pseudo: 'IBM Plex Mono', KaTeX_Main, KaTeX_Math, ui-monospace, 'SFMono-Regular', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+  /* inline code in ink, not a second link-blue */
+  --vp-code-color: var(--vp-c-text-1);
 
   /* paper and ink; text-3 stays >= 4.5:1 on bg and bg-soft */
   --vp-c-bg: #fdfcfa;
@@ -132,6 +137,12 @@
 .vp-doc h3 { font-family: var(--ga-font-text); font-size: 1.25rem; line-height: 1.35; font-weight: 600; margin: 2em 0 0.5em; letter-spacing: 0; }
 .vp-doc h1 { font-family: var(--ga-font-text); font-size: 2.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; }
 
+/* tables: hairline rows, no zebra or cell grid; text at reading size, numbers aligned */
+.vp-doc table { font-variant-numeric: tabular-nums; }
+.vp-doc tr, .vp-doc tr:nth-child(2n) { background: none; border-top: 0; }
+.vp-doc :is(th, td) { border: 0; border-bottom: 1px solid var(--vp-c-divider); padding: 0.45em 1em 0.45em 0; font-size: 0.9375em; line-height: 1.5; }
+.vp-doc th { background: none; border-bottom-color: var(--vp-c-text-3); font: 600 var(--ga-text-md)/1.4 var(--vp-font-family-base); color: var(--vp-c-text-2); vertical-align: bottom; }
+
 /* ---------- math ---------- */
 .ga-math-block { overflow-x: auto; overflow-y: hidden; margin: 1em 0; }
 .vp-doc .katex { font-size: 1.04em; }
@@ -220,7 +231,7 @@
    rules above and below, numbered lines, IDE-like token colours (markdown.ts highlightPseudo; each >= 4.5:1 on bg, box tints
    and the active line); the current player line gets the accent. */
 .ga-pseudo {
-  font-family: var(--vp-font-family-mono); font-size: var(--ga-text-md); line-height: 1.75;
+  font-family: var(--ga-font-pseudo); font-size: var(--ga-text-md); line-height: 1.75;
   background: transparent; border-top: 1px solid var(--vp-c-divider); border-bottom: 1px solid var(--vp-c-divider); border-radius: 0;
   padding: 0.75em 0; overflow-x: auto; margin: 1em 0; counter-reset: ga-line;
 }
@@ -233,7 +244,7 @@
 }
 .ga-pseudo .ga-line.ga-blank::before { content: ''; counter-increment: none; }
 .ga-pseudo .ga-line.ga-active { background: var(--gv-accent-soft); box-shadow: inset 3px 0 0 var(--gv-accent); }
-.ga-pseudo .ga-line.ga-active::before { color: var(--vp-c-text-1); font-weight: 600; }
+.ga-pseudo .ga-line.ga-active::before { color: var(--vp-c-text-1); }
 .ga-pseudo .ga-kw { color: var(--ga-pc-kw); font-weight: 600; }
 .ga-pseudo .ga-proc { color: var(--ga-pc-proc); font-weight: 600; white-space: nowrap; }
 .ga-pseudo sub { font-size: 0.75em; line-height: 0; }
@@ -847,6 +858,8 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 @media (max-width: 640px) {
   .vp-doc { font-size: 1.0625rem; }
   .vp-doc h1, .ga-lesson-title { font-size: 2rem; }
+  .vp-doc h2 { font-size: 1.4375rem; }
+  .ga-card { padding: 1rem; }
   .vp-doc > div > .ga-figure-anchor > figure.ga-graph > :first-child, .vp-doc > .ga-figure-anchor > figure.ga-graph > :first-child { margin-inline: -24px; border-radius: 0; }
 }
 
@@ -905,7 +918,7 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 /* ---- sidebar: sans 14px, small-caps group titles, the active page in ink with a brand bar ---- */
 .VPSidebar .VPSidebarItem .text { font-size: var(--ga-text-md); }
 .VPSidebar .VPSidebarItem.level-0:not(.is-link) > .item > .text { font-size: var(--ga-text-sm); font-weight: 600; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--vp-c-text-2); }
-.VPSidebar .VPSidebarItem.is-active > .item .link > .text { color: var(--vp-c-text-1); font-weight: 500; }
+.VPSidebar .VPSidebarItem.is-active > .item .link > .text { color: var(--vp-c-text-1); }
 .VPSidebar .VPSidebarItem.level-1.is-active > .item > .indicator { left: -12px; background-color: var(--vp-c-brand-1); }
 
 /* ---- motion: short colour changes only, and none at all when the reader asks for less (the player's own speed setting is separate) ---- */
