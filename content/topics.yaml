@@ -108,12 +108,13 @@
   course: algorithms
   title: Matchings
   intro: Maximum and perfect matchings in general graphs, augmenting paths, Edmonds' blossom algorithm and maximum-weight matchings.
-  ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic]
+  ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic,
+    def:alternating-tree, alg:extend, alg:matching-augment]
 - slug: tree-dp
   course: algorithms
   title: Dynamic programming on trees
   intro: Independent sets on trees and circular-arc colouring by dynamic programming.
-  ids: []
+  ids: [def:rooted-tree-notation, def:maximum-independent-set, lem:mist, alg:forest-independent-set, def:maximum-weight-independent-set, lem:mwist, def:opt-in-out, alg:tree-mwis, alg:tree-dp]
 - slug: treewidth
   course: algorithms
   title: Tree decompositions and tree-width
@@ -123,7 +124,8 @@
   course: algorithms
   title: Parameterized algorithms
   intro: Kernelization, bounded search trees and tree-width for vertex cover. Built from four readings, not from slides.
-  ids: [def:reduction-rule, def:kernel, lem:fpt-kernel, obs:kernel-fpt, prop:fpt-no-polynomial-kernel]
+  ids: [def:reduction-rule, def:kernel, lem:fpt-kernel, obs:kernel-fpt, prop:fpt-no-polynomial-kernel,
+    def:vertex-cover, def:vc-reductions, lem:vc-kernel-bound, thm:vc-quadratic-kernel, alg:buss-reduce]
 - slug: tree-isomorphism
   course: algorithms
   title: Tree isomorphism

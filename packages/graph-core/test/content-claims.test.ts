@@ -3,6 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadContent } from '../../content/index'
 import { parseGraph } from '../src/dsl/parser'
+import { forestMwis, maxWeightIndependentSetValue } from '../src/algorithms'
 import { ALGORITHMS, collect, cutCapacity, edgeOrder, globalMinCut, gomoryHuTree, maxFlowValue, minArborescenceCost, minSTCut, mstEdges } from '../src/algorithms'
 import { GraphIndex, ends, num, type GraphData } from '../src/model'
 import { PREDICATES } from '../src/predicates'
@@ -5419,5 +5420,381 @@ describe('Berge page (a04)', () => {
     expect(s[4].edges.some(e => key(e) === 'a-i')).toBe(false)
     expect(pred('is-augmenting-path', s[5], sel(s[5], P))).toBe(true)
     expect(pred('is-perfect-matching', s[7], sel(s[7], matchedKeys(s[7])))).toBe(true)
+  })
+})
+
+describe('Independent set on trees (algorithms/tree-dp/independent-set-on-trees)', () => {
+  const alpha = (g: GraphData) => maxWeightIndependentSetValue(g)
+  const isIndependent = (g: GraphData, S: string[]) =>
+    PREDICATES['is-independent-set']({ graph: g, original: g, selection: { vertices: new Set(S), edges: new Set() }, args: {} }).ok
+  const without = (g: GraphData, drop: string[]): GraphData => ({
+    ...g,
+    vertices: g.vertices.filter(v => !drop.includes(v.id)),
+    edges: g.edges.filter(e => !drop.includes(ends(e)[0]) && !drop.includes(ends(e)[1])),
+  })
+
+  it('player: leaves c, r, e, f, g, h, i; 7 vertices, maximum', () => {
+    const g = fig('a05-forest-mis-player')
+    const S = (collect(ALGORITHMS['forest-independent-set'], g, {}).result as any).set
+    expect(S).toEqual(['c', 'r', 'e', 'f', 'g', 'h', 'i'])
+    expect(alpha(g)).toBe(7)
+    expect(alpha(fig('a05-mis-opening'))).toBe(7)
+    // after deleting c and a: three pieces, e alone
+    expect(A.components(new GraphIndex(without(g, ['c', 'a']))).length).toBe(3)
+  })
+
+  it('lemma figures: {d, e, y} plus v is independent with 4; {u, d, e, y} and {v, d, e, y} are maximum (4)', () => {
+    for (const id of ['a05-mist-add', 'a05-mist-swap', 'a05-forest-mis-round']) expect(alpha(fig(id))).toBe(4)
+    const g = fig('a05-mist-add')
+    expect(isIndependent(g, ['d', 'e', 'y', 'v'])).toBe(true)
+    expect(isIndependent(g, ['u', 'd', 'e', 'y'])).toBe(true)
+    expect(isIndependent(g, ['v', 'd', 'e', 'y'])).toBe(true)
+  })
+
+  it('one round: F minus u, v has two pieces and maximum 3 = 4 - 1', () => {
+    const F1 = without(fig('a05-forest-mis-round'), ['u', 'v'])
+    expect(A.components(new GraphIndex(F1)).length).toBe(2)
+    expect(alpha(F1)).toBe(3)
+  })
+
+  it('exercise: maximum 5, {p, s, t, w, y} is one; quiz path 1..5 gives 3 rounds and |S| = 3', () => {
+    const g = fig('a05-ex-mis')
+    expect(alpha(g)).toBe(5)
+    expect(PREDICATES['is-max-weight-independent-set']({ graph: g, original: g, selection: { vertices: new Set(['p', 's', 't', 'w', 'y']), edges: new Set() }, args: {} }).ok).toBe(true)
+    const P5 = parseGraph('1 -- 2; 2 -- 3; 3 -- 4; 4 -- 5').panels[0].graph
+    const { result } = collect(ALGORITHMS['forest-independent-set'], P5, {})
+    expect((result as any).set).toEqual(['1', '3', '5'])
+    const run = fig('a05-path-run')
+    expect((collect(ALGORITHMS['forest-independent-set'], run, {}).result as any).set).toEqual(['1', '3', '5'])
+  })
+
+  it('isolated vertices: path h d i ends with i isolated; the player run ends with h then i; the path a..d has maxima {a, c} and {b, d}', () => {
+    const g = fig('a05-isolated-stuck')
+    expect((collect(ALGORITHMS['forest-independent-set'], g, {}).result as any).set).toEqual(['h', 'i'])
+    const player = (collect(ALGORITHMS['forest-independent-set'], fig('a05-forest-mis-player'), {}).result as any).set
+    expect(player.slice(5)).toEqual(['h', 'i'])
+    for (const panel of [0, 1]) {
+      const p = fig('a05-path-two-maxima', panel)
+      const S = p.vertices.filter(v => v.classes.includes('highlight')).map(v => v.id)
+      expect(S.length).toBe(alpha(p))
+      expect(isIndependent(p, S)).toBe(true)
+    }
+  })
+})
+
+describe('vertex cover kernel page (a06)', () => {
+  const steps = (id: string) => { const f = index.figureById.get(id)!; const d = parseGraph(f.source, f.info); expect(d.errors).toEqual([]); return d.panels[0].steps.map(s => s.graph) }
+  const minVC = (g: GraphData): number => {
+    const vs = g.vertices.map(v => v.id)
+    const es = g.edges.map(ends)
+    for (let s = 0; s <= vs.length; s++) {
+      const pick = (from: number, chosen: string[]): boolean => chosen.length === s
+        ? es.every(([u, v]) => chosen.includes(u) || chosen.includes(v))
+        : vs.slice(from).some((v, i) => pick(from + i + 1, [...chosen, v]))
+      if (pick(0, [])) return s
+    }
+    return vs.length
+  }
+  const covers = (g: GraphData, S: string[]) => g.edges.map(ends).every(([u, v]) => S.includes(u) || S.includes(v))
+  const deg = (g: GraphData, v: string) => g.edges.filter(e => ends(e).includes(v)).length
+  const degs = (g: GraphData) => g.vertices.map(v => deg(g, v.id))
+  const vc = (g: GraphData, S: string[], k: string) => PREDICATES['is-vertex-cover']({ graph: g, original: g, selection: { vertices: new Set(S), edges: new Set() }, args: { k } } as any).ok
+  const fits = (g: GraphData) => {
+    const b = computeBox(g.vertices.map(v => toScreen(v.x!, v.y!)), { hasVertices: true, labelsInside: true, hasLoops: false, hasGroups: false, hasBadges: false })
+    expect(Math.min(314 / b.w, 195 / b.h)).toBeGreaterThanOrEqual(1)
+  }
+
+  it('opening: C5, every degree 2, 5 edges > k^2 = 4, smallest cover 3 > 2', () => {
+    const g = fig('a06-vc-opening')
+    expect(degs(g)).toEqual([2, 2, 2, 2, 2])
+    expect(g.edges.length).toBe(5)
+    expect(2 * 2).toBe(4)
+    expect(minVC(g)).toBe(3)
+  })
+
+  it('definition figure: {c, x} covers and the rest is independent; {c} leaves x-y uncovered', () => {
+    const g = fig('a06-vc-definition', 0)
+    expect(covers(g, ['c', 'x'])).toBe(true)
+    expect(g.edges.map(ends).some(([u, v]) => !['c', 'x'].includes(u) && !['c', 'x'].includes(v))).toBe(false)
+    const h = fig('a06-vc-definition', 1)
+    expect(covers(h, ['c'])).toBe(false)
+    expect(h.edges.map(ends).filter(([u, v]) => u !== 'c' && v !== 'c')).toEqual([['x', 'y']])
+  })
+
+  it('rules walkthrough: 7 steps; z isolated; deg c = 4 >= 3; a cover avoiding c contains a b d e; G - c has min cover 1 via {x}; ends with x-y, 2 vertices <= 2, 1 edge <= 1', () => {
+    const s = steps('a06-vc-rules')
+    expect(s.length).toBe(7)
+    s.forEach(fits)
+    const g = s[0]
+    expect(deg(g, 'z')).toBe(0)
+    expect(minVC(s[1])).toBe(minVC(g))
+    expect(minVC(g)).toBe(2)
+    expect(deg(s[2], 'c')).toBe(4)
+    for (const l of ['a', 'b', 'd', 'e']) expect(covers(g, ['a', 'b', 'd', 'e', 'x', 'y'].filter(v => v !== l))).toBe(false)
+    expect(s[4].vertices.some(v => v.id === 'c')).toBe(false)
+    expect(minVC(s[4])).toBe(1)
+    expect(covers(s[4], ['x'])).toBe(true)
+    expect(covers(s[5], ['c', 'x'])).toBe(true)
+    const last = s[6]
+    expect(last.vertices.map(v => v.id).sort()).toEqual(['x', 'y'])
+    expect(degs(last)).toEqual([1, 1])
+    expect([last.vertices.length, last.edges.length]).toEqual([1 * 1 + 1, 1 * 1])
+  })
+
+  it('counting walkthrough: 8 steps; S = {s, t} covers; degrees 1 or 2; 4 outside <= 2*2; 6 vertices = k^2 + k; 4 edges = k^2; with bc 5 edges, min cover 3', () => {
+    const s = steps('a06-vc-counting')
+    expect(s.length).toBe(8)
+    s.forEach(fits)
+    const g = s[0]
+    const k = 2
+    expect(covers(g, ['s', 't'])).toBe(true)
+    expect(degs(g).every(d => d >= 1 && d <= k)).toBe(true)
+    expect(g.vertices.length - 2).toBe(4)
+    expect(g.vertices.length).toBe(k * k + k)
+    expect(g.edges.length).toBe(k * k)
+    expect(deg(g, 's')).toBe(2)
+    const h = s[7]
+    expect(h.edges.length).toBe(5)
+    expect(degs(h).every(d => d >= 1 && d <= k)).toBe(true)
+    expect(minVC(h)).toBe(3)
+  })
+
+  it('kernel walkthrough: 5 steps; z isolated; after VC.1 all degrees 2 = k; 5 edges > 4; with budget 3 degrees 2 < 4, 5 <= 12 vertices, 5 <= 9 edges', () => {
+    const s = steps('a06-vc-kernel')
+    expect(s.length).toBe(5)
+    s.forEach(fits)
+    expect(deg(s[0], 'z')).toBe(0)
+    expect(degs(s[1])).toEqual([2, 2, 2, 2, 2])
+    expect(s[2].edges.length).toBeGreaterThan(2 * 2)
+    const g = s[4], k = 3
+    expect(degs(g).every(d => d >= 1 && d < k + 1)).toBe(true)
+    expect([g.vertices.length, k * k + k, g.edges.length, k * k]).toEqual([5, 12, 5, 9])
+  })
+
+  it('Grohe example: one edge uv plus isolated z, budget 3: the only cover of exactly 3 vertices is {u, v, z}; without z none', () => {
+    const g = parseGraph('u -- v; z', {}).panels[0].graph
+    const ids = g.vertices.map(v => v.id)
+    const covers3 = (h: GraphData) => { const n = h.vertices.map(v => v.id); const out: string[] = []; for (let i = 0; i < n.length; i++) for (let j = i + 1; j < n.length; j++) for (let l = j + 1; l < n.length; l++) if (covers(h, [n[i], n[j], n[l]])) out.push([n[i], n[j], n[l]].sort().join('')); return out }
+    expect(ids.sort()).toEqual(['u', 'v', 'z'])
+    expect(covers3(g)).toEqual(['uvz'])
+    expect(covers3(parseGraph('u -- v', {}).panels[0].graph)).toEqual([])
+  })
+
+  it('exam answer: brute force on the kernel, and Grohe vertex bound 2k^2 >= k^2 + k for k >= 1', () => {
+    for (let k = 1; k <= 10; k++) expect(2 * k * k).toBeGreaterThanOrEqual(k * k + k)
+  })
+
+  it('exercise: covers of size <= 2 exist and all contain c ({c, x} or {c, y})', () => {
+    const f = index.figureById.get('a06-vc-select')!
+    const g = parseGraph(f.source, f.info).panels[0].graph
+    expect(minVC(g)).toBe(2)
+    const ids = g.vertices.map(v => v.id)
+    const good: string[] = []
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (vc(g, [ids[i], ids[j]], '2')) good.push([ids[i], ids[j]].sort().join(''))
+    expect(good.sort()).toEqual(['cx', 'cy'])
+  })
+
+  it('quizzes: 12 <= 3^2 + 3 but 11 > 3^2 = 9; budget 5 - 2 = 3 allows 9 edges', () => {
+    expect(12 <= 3 * 3 + 3).toBe(true)
+    expect(11 > 3 * 3).toBe(true)
+    expect((5 - 2) ** 2).toBe(9)
+  })
+})
+
+describe('Alternating trees page (a04)', () => {
+  const key = (e: { tail: string[], head: string[] }) => [e.tail[0], e.head[0]].sort().join('-')
+  const sel = (g: GraphData, ks: string[]) => new Set(g.edges.filter(e => ks.includes(key(e))).map(e => e.id))
+  const pred = (p: string, g: GraphData, edges: Set<string>) => PREDICATES[p]({ graph: g, original: g, selection: { vertices: new Set(), edges }, args: {} } as any).ok
+  const has = (x: { classes: string[] }, c: string) => x.classes.includes(c)
+  const matchedKeys = (g: GraphData) => g.edges.filter(e => has(e, 'matched')).map(key).sort()
+  const stepsOf = (id: string) => { const f = index.figureById.get(id)!; return parseGraph(f.source, f.info).panels[0].steps.map(x => x.graph) }
+  const vs = (g: GraphData, c: string) => g.vertices.filter(v => has(v, c)).map(v => v.id).sort()
+  // tree edges: dashed edges and unmuted matched edges with both ends filled (color1 = B(T), color2 = A(T))
+  const treeKeys = (g: GraphData) => {
+    const filled = new Set([...vs(g, 'color1'), ...vs(g, 'color2')])
+    return g.edges.filter(e => has(e, 'dashed') || (has(e, 'matched') && !has(e, 'muted') && ends(e).every(x => filled.has(x)))).map(key)
+  }
+  /** Checks that the edges ks form an M-alternating tree with root r (04 p14); returns A(T) and B(T). */
+  const altTree = (g: GraphData, r: string, ks: string[]) => {
+    const M = new Set(matchedKeys(g))
+    const depth = new Map([[r, 0]]), queue = [r]
+    let ok = true
+    while (queue.length) {
+      const x = queue.shift()!
+      for (const k of ks) {
+        const [a, b] = k.split('-')
+        const y = a === x ? b : b === x ? a : undefined
+        if (y === undefined || depth.has(y)) continue
+        depth.set(y, depth.get(x)! + 1)
+        // (b): the edge into a vertex at odd depth is outside M, into one at even depth in M; (a) follows
+        if (M.has(k) !== (depth.get(y)! % 2 === 0)) ok = false
+        queue.push(y)
+      }
+    }
+    const V = [...depth.keys()]
+    ok &&= ks.length === V.length - 1
+    // (a): every vertex but r lies on a tree edge of M
+    ok &&= V.every(v => v === r || ks.some(k => M.has(k) && k.split('-').includes(v)))
+    return { ok, A: V.filter(v => depth.get(v)! % 2 === 1).sort(), B: V.filter(v => depth.get(v)! % 2 === 0).sort() }
+  }
+
+  it('lecture tree (slide 14): M-alternating, |A(T)| = 8 odd vertices with one child each, |B(T)| = 9 = 8 + 1; the second panel breaks (a)', () => {
+    const g0 = fig('a04-alt-tree-opening'), g = fig('a04-alt-tree-ab')
+    expect(g.edges.map(key).sort()).toEqual(g0.edges.map(key).sort())
+    expect(matchedKeys(g)).toEqual(matchedKeys(g0))
+    const t = altTree(g, 'r', g.edges.map(key))
+    expect(t.ok).toBe(true)
+    expect(t.A).toEqual(vs(g, 'color2'))
+    expect(t.B).toEqual(vs(g, 'color1'))
+    expect([t.A.length, t.B.length]).toEqual([8, 9])
+    expect(t.A.every(v => Number(v) % 2 === 1)).toBe(true)
+    const deg = (v: string) => g.edges.filter(e => ends(e).includes(v)).length
+    expect(t.A.every(v => deg(v) === 2)).toBe(true)
+    expect(deg('8')).toBe(4)
+    // the path from r to 16 alternates: dashed, thick, dashed, thick, dashed, thick
+    expect(['1-r', '1-2', '2-7', '7-8', '15-8', '15-16'].map(k => matchedKeys(g).includes(k))).toEqual([false, true, false, true, false, true])
+    const bad = fig('a04-alt-tree-ab', 1)
+    expect(altTree(bad, 'r', bad.edges.map(key)).ok).toBe(false)
+  })
+
+  it('two cases: tree from a with A = b d f, B = a c e h; hg leads to g covered by gj, hi to the exposed i; a d e f h i is M-augmenting', () => {
+    const g = fig('a04-alt-tree-cases')
+    expect(g.edges.map(key).sort()).toEqual(fig('a04-matching-example').edges.map(key).sort())
+    expect(matchedKeys(g)).toEqual(['b-c', 'd-e', 'f-h', 'g-j'])
+    const t = altTree(g, 'a', treeKeys(g))
+    expect(t).toEqual({ ok: true, A: ['b', 'd', 'f'], B: ['a', 'c', 'e', 'h'] })
+    expect(t.A).toEqual(vs(g, 'color2'))
+    expect(t.B).toEqual(vs(g, 'color1'))
+    expect(pred('is-augmenting-path', g, sel(g, ['a-d', 'd-e', 'e-f', 'f-h', 'h-i']))).toBe(true)
+  })
+
+  it('EXTEND(ef): 4 steps; z = h; A, B go from b d / a c e (2, 3) to b d f / a c e h (3, 4)', () => {
+    const s = stepsOf('a04-extend-step')
+    expect(s.length).toBe(4)
+    expect(altTree(s[0], 'a', treeKeys(s[0]))).toEqual({ ok: true, A: ['b', 'd'], B: ['a', 'c', 'e'] })
+    expect(s[0].edges.filter(e => has(e, 'matched') && ends(e).includes('f')).map(key)).toEqual(['f-h'])
+    const t = altTree(s[3], 'a', treeKeys(s[3]))
+    expect(t).toEqual({ ok: true, A: ['b', 'd', 'f'], B: ['a', 'c', 'e', 'h'] })
+    expect([vs(s[3], 'color2'), vs(s[3], 'color1')]).toEqual([t.A, t.B])
+  })
+
+  it('AUGMENT(hi): 4 steps; P = a d e f h i has 5 edges, 2 in M; the swap gives ad bc ef gj hi, perfect (4 - 2 + 3 = 5); old tree fails (a) at h', () => {
+    const s = stepsOf('a04-augment-step')
+    expect(s.length).toBe(4)
+    expect(altTree(s[0], 'a', treeKeys(s[0]))).toEqual({ ok: true, A: ['b', 'd', 'f'], B: ['a', 'c', 'e', 'h'] })
+    const P = ['a-d', 'd-e', 'e-f', 'f-h', 'h-i']
+    expect(pred('is-augmenting-path', s[0], sel(s[0], P))).toBe(true)
+    expect(P.filter(k => matchedKeys(s[0]).includes(k)).length).toBe(2)
+    expect(matchedKeys(s[2])).toEqual(['a-d', 'b-c', 'e-f', 'g-j', 'h-i'])
+    expect(pred('is-perfect-matching', s[2], sel(s[2], matchedKeys(s[2])))).toBe(true)
+    expect(4 - 2 + 3).toBe(5)
+    // the old tree a b c d e f h with the new M: h is covered only by hi, not a tree edge
+    const old = ['a-b', 'b-c', 'a-d', 'd-e', 'e-f', 'f-h']
+    expect(old.some(k => matchedKeys(s[2]).includes(k) && k.split('-').includes('h'))).toBe(false)
+  })
+
+  it('whole run: 5 steps, A/B sizes 0/1, 1/2, 2/3, 3/4, then M has 5 edges and is perfect', () => {
+    const s = stepsOf('a04-alt-tree-run')
+    expect(s.length).toBe(5)
+    expect(s.slice(0, 4).map(g => { const t = altTree(g, 'a', treeKeys(g)); expect(t.ok).toBe(true); expect([vs(g, 'color2'), vs(g, 'color1')]).toEqual([t.A, t.B]); return [t.A.length, t.B.length] }))
+      .toEqual([[0, 1], [1, 2], [2, 3], [3, 4]])
+    expect(matchedKeys(s[4])).toEqual(['a-d', 'b-c', 'e-f', 'g-j', 'h-i'])
+    expect(pred('is-perfect-matching', s[4], sel(s[4], matchedKeys(s[4])))).toBe(true)
+  })
+
+  it('quizzes: |A| = 3 gives |B| = 4, after EXTEND 4 and 5; distance 4 gives 5 edges, 2 in M, 3 outside', () => {
+    expect([3 + 1, 4 + 1]).toEqual([4, 5])
+    expect([4 + 1, 4 / 2, 4 / 2 + 1]).toEqual([5, 2, 3])
+  })
+})
+
+describe('weighted independent set on trees (a05)', () => {
+  const wsum = (g: GraphData, S: string[]) => S.reduce((z, v) => z + num(g.vertices.find(x => x.id === v)!.data.w, 1), 0)
+  const indep = (g: GraphData, S: string[]) => g.edges.every(e => !(S.includes(ends(e)[0]) && S.includes(ends(e)[1])))
+  const drop = (g: GraphData, out: string[]): GraphData => ({
+    ...g,
+    vertices: g.vertices.filter(v => !out.includes(v.id)),
+    edges: g.edges.filter(e => !out.includes(ends(e)[0]) && !out.includes(ends(e)[1])),
+  })
+
+  it('opening and player: optimum 46 = {r, c, e, f, g, h, i}; best with j is 8 + 35 = 43; filled table', () => {
+    const g = fig('a05-mwis-opening')
+    expect(maxWeightIndependentSetValue(g)).toBe(46)
+    expect(8 + maxWeightIndependentSetValue(drop(g, ['j', 'g']))).toBe(43)
+    const p = fig('a05-mwis-player')
+    const r = forestMwis(p, 'r')
+    expect(r.value).toBe(46)
+    expect(new Set(r.set)).toEqual(new Set(['r', 'c', 'e', 'f', 'g', 'h', 'i']))
+    expect(wsum(p, ['r', 'c', 'e', 'f', 'g', 'h', 'i'])).toBe(46)
+    expect(r.order).toEqual(['c', 'h', 'i', 'd', 'e', 'a', 'f', 'j', 'g', 'b', 'r'])
+    expect(r.order.map(v => r.Min.get(v))).toEqual([4, 2, 7, 4, 9, 14, 3, 8, 11, 16, 46])
+    expect(r.order.map(v => r.Mout.get(v))).toEqual([0, 0, 0, 9, 0, 22, 0, 0, 8, 14, 38])
+    expect((collect(ALGORITHMS['tree-mwis'], p, {}).result as any).value).toBe(46)
+  })
+
+  it('MwISt walkthrough: S = {p, v, h, i} weighs 23, plus x is independent and weighs 32 (the optimum)', () => {
+    const g = fig('a05-mwist-add')
+    expect(indep(g, ['p', 'v', 'h', 'i'])).toBe(true)
+    expect(wsum(g, ['p', 'v', 'h', 'i'])).toBe(23)
+    expect(indep(g, ['p', 'v', 'h', 'i', 'x'])).toBe(true)
+    expect(wsum(g, ['p', 'v', 'h', 'i', 'x'])).toBe(32)
+    expect(maxWeightIndependentSetValue(g)).toBe(32)
+  })
+
+  it('recurrence walkthrough: T_a has in-value 5+0+9+0 = 14, out-value 4+9+9 = 22; leaf c has 4 and 0', () => {
+    const g = fig('a05-mwis-recurrence')
+    const r = forestMwis(g, 'a')
+    expect([r.Min.get('a'), r.Mout.get('a')]).toEqual([14, 22])
+    expect([r.Min.get('c'), r.Mout.get('c'), r.Min.get('d'), r.Mout.get('d'), r.Min.get('e'), r.Mout.get('e')]).toEqual([4, 0, 4, 9, 9, 0])
+    expect(A.components(new GraphIndex(drop(g, ['a']))).length).toBe(3)
+  })
+
+  it('exercise: optimum 11 = {p, y, z}; q has 10 and 11, p 6 and 2, x 2 and 5; quiz: b has 16 and 14, g 11 and 8', () => {
+    const g = fig('a05-ex-mwis')
+    const r = forestMwis(g, 'q')
+    expect(r.value).toBe(11)
+    expect(new Set(r.set)).toEqual(new Set(['p', 'y', 'z']))
+    expect([r.Min.get('q'), r.Mout.get('q'), r.Min.get('p'), r.Mout.get('p'), r.Min.get('x'), r.Mout.get('x')]).toEqual([10, 11, 6, 2, 2, 5])
+    expect(PREDICATES['is-max-weight-independent-set']({ graph: g, original: g, selection: { vertices: new Set(['p', 'y', 'z']), edges: new Set() }, args: {} }).ok).toBe(true)
+    const t = forestMwis(fig('a05-mwis-opening'), 'r')
+    expect([t.Min.get('b'), t.Mout.get('b'), t.Min.get('g'), t.Mout.get('g')]).toEqual([16, 14, 11, 8])
+  })
+})
+
+describe('Alternating trees page, More (a04)', () => {
+  const key = (e: { tail: string[], head: string[] }) => [e.tail[0], e.head[0]].sort().join('-')
+  const sel = (g: GraphData, ks: string[]) => new Set(g.edges.filter(e => ks.includes(key(e))).map(e => e.id))
+  const pred = (p: string, g: GraphData, edges: Set<string>) => PREDICATES[p]({ graph: g, original: g, selection: { vertices: new Set(), edges }, args: {} } as any).ok
+  const vs = (g: GraphData, c: string) => g.vertices.filter(v => v.classes.includes(c)).map(v => v.id).sort()
+
+  it('edge ce inside B(T) closes the odd cycle a b c e d (5 edges)', () => {
+    const g = fig('a04-bb-edge')
+    expect(vs(g, 'color1')).toEqual(['a', 'c', 'e'])
+    expect(vs(g, 'color2')).toEqual(['b', 'd'])
+    const C = ['a-b', 'b-c', 'c-e', 'd-e', 'a-d']
+    expect(C.every(k => g.edges.some(e => key(e) === k))).toBe(true)
+    // every vertex of C has degree 2 in C: a cycle, of odd length 5
+    expect(['a', 'b', 'c', 'd', 'e'].every(v => C.filter(k => k.split('-').includes(v)).length === 2)).toBe(true)
+  })
+
+  it('stuck tree: A = a c, B = r b d; no edge from B(T) leaves the tree; xa bd rc is a perfect matching; bd is inside B(T)', () => {
+    const g = fig('a04-stuck-tree')
+    const A = vs(g, 'color2'), B = vs(g, 'color1')
+    expect([A, B]).toEqual([['a', 'c'], ['b', 'd', 'r']])
+    const T = new Set([...A, ...B])
+    expect(g.edges.some(e => { const [x, y] = ends(e); return (B.includes(x) && !T.has(y)) || (B.includes(y) && !T.has(x)) })).toBe(false)
+    expect(pred('is-perfect-matching', g, sel(g, ['a-x', 'b-d', 'c-r']))).toBe(true)
+    expect(B.includes('b') && B.includes('d')).toBe(true)
+  })
+})
+
+describe('dominating-set states figure (a05)', () => {
+  it('S = {a, f} dominates the tree; r and b are dominated by a child; c and e only by their parent a', () => {
+    const g = fig('a05-domset-states')
+    const ix = new GraphIndex(g)
+    const S = new Set(['a', 'f'])
+    for (const v of ix.vertexIds) expect(S.has(v) || ix.neighbors(v).some(w => S.has(w))).toBe(true)
+    expect(ix.neighbors('r').includes('a') && ix.neighbors('b').includes('f')).toBe(true)
+    for (const v of ['c', 'e']) expect(ix.neighbors(v)).toEqual(['a'])
   })
 })
