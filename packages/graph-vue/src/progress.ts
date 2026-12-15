@@ -10,6 +10,9 @@ export interface Progress {
   visited: Record<string, number>         // lesson path ("theory/01-basic-notions") -> last visit
   done: Record<string, number>            // lesson path -> marked as done
   review: Record<string, number>          // lesson path -> marked "to review"
+  time: Record<string, number>            // lesson path -> active study seconds before it was marked done (activity.ts)
+  days: Record<string, number>            // local date "2026-12-15" -> active study seconds that day
+  exam: string                            // exam date "2027-01-20" set on the progress page, or ""
 }
 
 /** A flashcard's schedule. `due`, `ivl` (days) and `ease` came later: cards saved before have only `box` and `seen` (see `cardState`). */
@@ -17,7 +20,7 @@ export interface Card { box: number; seen: number; due?: number; ivl?: number; e
 /** Self-rating after revealing a card: 1 again, 2 hard, 3 good, 4 easy. */
 export type Grade = 1 | 2 | 3 | 4
 
-const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {} })
+const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {}, time: {}, days: {}, exam: '' })
 export const progress = reactive<Progress>(empty())
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -39,7 +42,10 @@ const cards = (v: unknown): Progress['cards'] => {
 /** Keep only well-formed entries, so a hand-edited or old storage value cannot break the pages (S9). The storage key carries the version. */
 export function normalizeProgress(o: unknown): Progress {
   const r = isRecord(o) ? o : {}
-  return { solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done), review: times(r.review) }
+  return {
+    solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done), review: times(r.review),
+    time: times(r.time), days: times(r.days), exam: typeof r.exam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.exam) ? r.exam : '',
+  }
 }
 let loaded = false
 
@@ -137,6 +143,29 @@ export function toggleReview(path: string) {
   save()
 }
 
+/** Local calendar day of `now`, "2026-12-15". */
+export const dayKey = (now: number) => {
+  const d = new Date(now)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Adds active study time on a lesson. Time on a page already marked done is review, not first study, and is not counted. */
+export function addStudyTime(path: string, seconds: number, now = Date.now()) {
+  loadProgress()
+  if (!path || !(seconds > 0) || progress.done[path]) return
+  const day = dayKey(now)
+  progress.time[path] = (progress.time[path] ?? 0) + seconds
+  progress.days[day] = (progress.days[day] ?? 0) + seconds
+  save()
+}
+
+/** "" clears the exam date. */
+export function setExam(date: string) {
+  loadProgress()
+  progress.exam = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''
+  save()
+}
+
 /** The most recently visited lesson path, if any; `accept` limits it to some paths (one course). */
 export function lastVisited(accept: (path: string) => boolean = () => true): string | undefined {
   return Object.entries(progress.visited).filter(([p]) => accept(p)).sort((a, b) => b[1] - a[1])[0]?.[0]
@@ -151,7 +180,7 @@ export function exportProgress(): string {
   return JSON.stringify(progress, null, 2)
 }
 
-/** Union of two saves: the later timestamp wins, and for a card the later review. Nothing in either is lost. */
+/** Union of two saves: the later timestamp wins, and for a card the later review; the exam date of `a` wins. Nothing in either is lost. */
 export function mergeProgress(a: Progress, b: Progress): Progress {
   const later = (x: Record<string, number>, y: Record<string, number>) => {
     const out = { ...x }
@@ -163,6 +192,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   return {
     solved: later(a.solved, b.solved), attempted: later(a.attempted, b.attempted), cards: cs,
     visited: later(a.visited, b.visited), done: later(a.done, b.done), review: later(a.review, b.review),
+    // the larger count wins, so importing the same file twice does not count the time twice
+    time: later(a.time, b.time), days: later(a.days, b.days), exam: a.exam || b.exam,
   }
 }
 

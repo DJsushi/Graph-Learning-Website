@@ -1,12 +1,30 @@
 <script setup lang="ts">
-// How far the reader is: pages marked as done, weighted by each page's estimated study time (reading.ts), per course and chapter.
+// How far the reader is: pages marked as done, weighted by each page's estimated study time (reading.ts), per course and chapter;
+// and when they will finish, from their measured speed and pace (forecast.ts).
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { data, type PageSummary } from '../../data/site.data'
 import { formatMinutes } from '../../../packages/content/reading'
-import { loadProgress, progress } from '@gv/progress'
+import { loadProgress, progress, setExam } from '@gv/progress'
+import { dailyPace, daysUntil, finishDate, fitSpeed, KINDS, MIN_SAMPLES, predictSeconds, type Kind } from '@gv/forecast'
 
 onMounted(loadProgress)
+
+// forecast: pages done with tracked time teach the speed; time already spent on an open page is taken off its prediction
+const now = Date.now()
+const studied = computed(() => data.pages.filter(p => progress.done[p.path] && progress.time[p.path]).map(p => ({ parts: p.parts, seconds: progress.time[p.path] })))
+const model = computed(() => fitSpeed(studied.value))
+const open = computed(() => data.pages.filter(p => !progress.done[p.path]))
+const leftS = computed(() => open.value.reduce((s, p) => s + Math.max(0, predictSeconds(p.parts, model.value) - (progress.time[p.path] ?? 0)), 0))
+const pace = computed(() => dailyPace(progress.days, now))
+const finish = computed(() => finishDate(leftS.value, pace.value, now))
+const examDays = computed(() => (progress.exam ? daysUntil(progress.exam, now) : undefined))
+const needed = computed(() => (examDays.value && examDays.value > 0 ? leftS.value / examDays.value : undefined))
+const KIND_NAMES: Record<Kind, string> = { prose: 'prose', walkthrough: 'walkthroughs', statement: 'definitions and statements', proof: 'proofs', figure: 'figures', exercise: 'exercises and quizzes' }
+// only the kinds the studied pages contain: the others say nothing about the reader
+const speeds = computed(() => KINDS.filter(k => studied.value.some(s => s.parts[k] > 0)).map(k => ({ k, name: KIND_NAMES[k], f: model.value.factors[k] })))
+const min = (s: number) => formatMinutes(s / 60)
+const day = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
 type Tally = { pages: number; done: number; minutes: number; doneMinutes: number }
 const tally = (ps: PageSummary[]): Tally => ps.reduce((t, p) => {
   const d = !!progress.done[p.path]
@@ -40,6 +58,31 @@ const all = computed(() => tally(data.pages))
       </p>
     </section>
 
+    <section class="ps-forecast" aria-labelledby="ps-forecast">
+      <h2 id="ps-forecast" class="ps-h">Forecast</h2>
+      <p class="ps-line ps-strong">
+        ≈ {{ min(leftS) }} of study left for you<template v-if="model.n >= MIN_SAMPLES"> (the estimate says {{ formatMinutes(all.minutes - all.doneMinutes) }})</template>
+        <template v-if="pace > 0"> · at your pace of {{ min(pace) }} a day, done around <strong>{{ finish ? day(finish) : '–' }}</strong></template>
+      </p>
+      <p v-if="model.n < MIN_SAMPLES" class="ps-line">
+        Not enough data yet: the forecast uses the estimates until you have studied {{ MIN_SAMPLES - model.n }} more
+        {{ MIN_SAMPLES - model.n === 1 ? 'page' : 'pages' }} here and marked {{ MIN_SAMPLES - model.n === 1 ? 'it' : 'them' }} as done.
+      </p>
+      <p v-else class="ps-line">
+        Your time against the estimates, from {{ model.n }} pages:
+        <span v-for="(s, i) in speeds" :key="s.k">{{ i ? ' · ' : '' }}{{ s.name }} ×{{ s.f.toFixed(1) }}</span>
+      </p>
+      <p v-if="pace === 0" class="ps-line">No study time tracked in the last two weeks, so no finish date yet.</p>
+      <p class="ps-line">
+        <label>Exam date <input type="date" class="ps-date" :value="progress.exam" @change="setExam(($event.target as HTMLInputElement).value)"></label>
+        <template v-if="examDays !== undefined && examDays <= 0"> · the exam date has passed</template>
+        <template v-else-if="needed !== undefined">
+          · {{ examDays }} {{ examDays === 1 ? 'day' : 'days' }} left, you need {{ min(needed) }} a day
+          <span :class="pace >= needed ? 'ps-ok' : 'ps-behind'">({{ pace >= needed ? 'on track' : `${min(needed - pace)} a day more than your pace` }})</span>
+        </template>
+      </p>
+    </section>
+
     <section v-for="c in courses" :key="c.course" class="ps-course" :aria-labelledby="`ps-${c.course}`">
       <h2 :id="`ps-${c.course}`" class="ps-h">
         <a :href="withBase(`/${c.course}/`)">{{ c.name }}</a>
@@ -67,7 +110,9 @@ const all = computed(() => tally(data.pages))
     <p class="ps-note">
       A page counts when you press <em>Mark as done</em> on it. Times are estimates of careful study, not skimming: proofs and
       definitions are read slower than prose, each figure and stepper step takes a few seconds, and each exercise and quiz the time to
-      try it. Progress is stored in this browser only.
+      try it. The forecast measures your own time: a lesson counts while its tab is visible and focused and you scrolled, moved the
+      mouse, clicked or typed in the last 90 seconds, until you mark it as done. Your pace is your average study time a day over the
+      last two weeks. Progress is stored in this browser only.
     </p>
   </div>
 </template>
@@ -94,6 +139,10 @@ const all = computed(() => tally(data.pages))
 .vp-doc .ps-table td:nth-child(2) { width: 30%; }
 .vp-doc .ps-table .num { text-align: right; white-space: nowrap; }
 .vp-doc .ps-table tr.complete td.num:nth-child(3) { color: var(--ga-ok, var(--vp-c-green-1)); }
+.vp-doc .ps-strong { color: var(--vp-c-text-1); font-size: 0.95em; }
+.ps-date { margin-left: 0.4em; padding: 0.1em 0.3em; border: 1px solid var(--vp-c-divider); border-radius: 4px; font: inherit; color: var(--vp-c-text-1); background: var(--vp-c-bg); }
+.ps-ok { color: var(--ga-ok, var(--vp-c-green-1)); }
+.ps-behind { color: var(--vp-c-warning-1); }
 .vp-doc .ps-note { margin-top: 2rem; font-size: 0.8em; color: var(--vp-c-text-3); }
 @media (prefers-reduced-motion: reduce) { .ps-bar > span { transition: none; } }
 @media (max-width: 640px) { .vp-doc .ps-table td:nth-child(2) { display: none; } .vp-doc .ps-table thead th:nth-child(2) { display: none; } }

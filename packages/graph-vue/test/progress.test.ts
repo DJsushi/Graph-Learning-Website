@@ -22,8 +22,8 @@ describe('progress', () => {
   })
   it('drops malformed entries', () => {
     expect(normalizeProgress({ done: { a: 5, b: 'x' }, cards: { c: { box: 1, seen: 2 }, d: 3 }, visited: [1], solved: null }))
-      .toEqual({ solved: {}, attempted: {}, cards: { c: { box: 1, seen: 2 } }, visited: {}, done: { a: 5 }, review: {} })
-    expect(normalizeProgress('junk')).toEqual({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {} })
+      .toEqual({ solved: {}, attempted: {}, cards: { c: { box: 1, seen: 2 } }, visited: {}, done: { a: 5 }, review: {}, time: {}, days: {}, exam: '' })
+    expect(normalizeProgress('junk')).toEqual({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {}, time: {}, days: {}, exam: '' })
   })
   it('marks pages for review, counts done pages, filters the last visit, loads old data', async () => {
     resetProgress()

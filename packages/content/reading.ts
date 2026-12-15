@@ -29,10 +29,20 @@ function words(line: string): number {
   return n + rest.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length
 }
 
+/** Study time by kind of content: a figure's caption counts as figure, pseudocode as the text around it. */
+export interface StudyParts { prose: number; walkthrough: number; statement: number; proof: number; figure: number; exercise: number }
+export const STUDY_KINDS = ['prose', 'walkthrough', 'statement', 'proof', 'figure', 'exercise'] as const
+
 /** Estimated study time in seconds. */
 export function studySeconds(md: string): number {
+  const p = studyParts(md)
+  return STUDY_KINDS.reduce((s, k) => s + p[k], 0)
+}
+
+/** Estimated study time in seconds, by kind of content. */
+export function studyParts(md: string): StudyParts {
   const lines = md.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!--[\s\S]*?-->/g, ' ').split('\n')
-  let s = 0
+  const parts: StudyParts = { prose: 0, walkthrough: 0, statement: 0, proof: 0, figure: 0, exercise: 0 }
   const stack: { colons: number; type: string }[] = []
   const inside = (t: string) => stack.some(c => c.type === t)
   let fence: { widget: string; steps: number; pseudo: boolean; counted: boolean } | undefined
@@ -42,12 +52,12 @@ export function studySeconds(md: string): number {
     const attempt = inside('exercise') || inside('quiz')
     if (fence) {
       if (/^```\s*$/.test(line)) {
-        if (fence.counted) s += fence.pseudo ? 0 : (FIGURE_S[fence.widget] ?? FIGURE_S.figure) + (fence.widget === 'stepper' ? fence.steps * STEP_S : 0)
+        if (fence.counted) parts.figure += fence.pseudo ? 0 : (FIGURE_S[fence.widget] ?? FIGURE_S.figure) + (fence.widget === 'stepper' ? fence.steps * STEP_S : 0)
         fence = undefined
       } else if (fence.counted) {
-        if (fence.pseudo) { if (line.trim()) s += PSEUDO_LINE_S }
+        if (fence.pseudo) { if (line.trim()) parts[kind()] += PSEUDO_LINE_S }
         else if (/^step:/.test(line)) fence.steps++
-        else if (/^caption:/.test(line)) s += (words(line.slice(8)) / WPM.prose) * 60
+        else if (/^caption:/.test(line)) parts.figure +=(words(line.slice(8)) / WPM.prose) * 60
       }
       continue
     }
@@ -57,18 +67,18 @@ export function studySeconds(md: string): number {
       continue
     }
     if (display !== undefined) {
-      if (line.includes('$$')) { if (!attempt) s += (mathWords(display + line, true) / rate()) * 60; display = undefined }
+      if (line.includes('$$')) { if (!attempt) parts[kind()] += (mathWords(display + line, true) / WPM[kind()]) * 60; display = undefined }
       else display += line
       continue
     }
     const c = line.match(/^(:{3,})\s*(\w*)(.*)$/)
     if (c) {
       if (c[2]) {
-        if (c[2] === 'exercise') s += (EXERCISE_MIN[c[3].match(/difficulty=(\d)/)?.[1] ?? ''] ?? EXERCISE_DEFAULT_MIN) * 60
-        else if (c[2] === 'quiz') s += QUIZ_MIN * 60
+        if (c[2] === 'exercise') parts.exercise += (EXERCISE_MIN[c[3].match(/difficulty=(\d)/)?.[1] ?? ''] ?? EXERCISE_DEFAULT_MIN) * 60
+        else if (c[2] === 'quiz') parts.exercise += QUIZ_MIN * 60
         stack.push({ colons: c[1].length, type: c[2] })
         const title = c[3].match(/title="([^"]*)"/)?.[1]
-        if (title && !attempt) s += (words(title) / WPM.statement) * 60
+        if (title && !attempt) parts.statement += (words(title) / WPM.statement) * 60
       } else {
         const i = stack.map(x => x.colons).lastIndexOf(c[1].length)
         if (i >= 0) stack.length = i
@@ -77,16 +87,16 @@ export function studySeconds(md: string): number {
     }
     if (attempt) continue
     if (/^\s*\$\$/.test(line) && !/\$\$.*\$\$/.test(line)) { display = line.replace('$$', ''); continue }
-    s += (words(line) / rate()) * 60
+    parts[kind()] += (words(line) / WPM[kind()]) * 60
   }
-  return s
+  return parts
 
-  function rate(): number {
+  function kind(): keyof typeof WPM {
     const types = stack.map(c => c.type)
-    if (types.includes('proof')) return WPM.proof
-    if (types.some(t => STATEMENTS.has(t))) return WPM.statement
-    if (types.includes('walkthrough')) return WPM.walkthrough
-    return WPM.prose
+    if (types.includes('proof')) return 'proof'
+    if (types.some(t => STATEMENTS.has(t))) return 'statement'
+    if (types.includes('walkthrough')) return 'walkthrough'
+    return 'prose'
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readingMinutes, studySeconds } from '../reading'
+import { readingMinutes, studyParts, studySeconds } from '../reading'
 
 describe('readingMinutes', () => {
   it('is at least one minute', () => {
@@ -29,5 +29,18 @@ describe('readingMinutes', () => {
   it('counts a formula as a few words, not as its TeX', () => {
     expect(readingMinutes(`$$${'\\sum_{i} '.repeat(2000)}$$`)).toBe(1)
     expect(readingMinutes(`$$\n${'\\sum_{i} '.repeat(2000)}\n$$`)).toBe(1)
+  })
+})
+
+describe('studyParts', () => {
+  it('splits the estimate by kind and sums to studySeconds', () => {
+    const md = `Intro ${'w '.repeat(130)}\n::: theorem\n${'w '.repeat(70)}\n:::\n::: proof\n${'w '.repeat(60)}\n:::\n\`\`\`graph id=f widget=figure\na -- b\n\`\`\`\n:::: quiz {#q:x}\nq\n::::`
+    const p = studyParts(md)
+    expect(p.prose).toBeCloseTo(60.5, 0)
+    expect(p.statement).toBeCloseTo(60)
+    expect(p.proof).toBeCloseTo(60)
+    expect(p.figure).toBe(20)
+    expect(p.exercise).toBe(90)
+    expect(studySeconds(md)).toBeCloseTo(Object.values(p).reduce((a, b) => a + b, 0))
   })
 })

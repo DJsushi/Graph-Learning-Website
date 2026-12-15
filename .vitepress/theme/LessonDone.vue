@@ -1,17 +1,21 @@
 <script setup lang="ts">
-// "Mark as done" toggle for the current lesson; also records the visit for "Continue where you left off".
-import { computed, onMounted, watch } from 'vue'
+// "Mark as done" toggle for the current lesson; also records the visit for "Continue where you left off" and the active study time (activity.ts).
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useData } from 'vitepress'
-import { loadProgress, markVisited, progress, toggleDone, toggleReview } from '@gv/progress'
+import { addStudyTime, loadProgress, markVisited, progress, toggleDone, toggleReview } from '@gv/progress'
+import { trackActivity } from '@gv/activity'
 
 const props = defineProps<{ record?: boolean; footer?: boolean }>()
 const { page, frontmatter } = useData()
 const path = computed(() => page.value.relativePath.replace(/\.md$/, ''))
 const review = computed(() => !!progress.review[path.value])
 const done = computed(() => !!progress.done[path.value])
+let stop: (() => void) | undefined
+onUnmounted(() => stop?.())
 onMounted(() => {
   loadProgress()
   if (props.record) watch(path, p => frontmatter.value.course && markVisited(p), { immediate: true })
+  if (props.record) stop = trackActivity(s => frontmatter.value.course && addStudyTime(path.value, s))
 })
 </script>
 
