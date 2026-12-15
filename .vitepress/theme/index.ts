@@ -18,6 +18,7 @@ import RefPreview from './RefPreview.vue'
 import ProcTip from './ProcTip.vue'
 import ReadingAids from './ReadingAids.vue'
 import ShortcutHelp from './ShortcutHelp.vue'
+import PagerKeys from './PagerKeys.vue'
 import { h } from 'vue'
 import HomePage from './components/HomePage.vue'
 import CourseIndex from './components/CourseIndex.vue'
@@ -38,7 +39,7 @@ export default {
     'doc-before': () => h(LessonHeader),
     'doc-footer-before': () => [h(LessonDone, { footer: true }), h(SiteCredit)],
     'sidebar-nav-after': () => h(SidebarMarks),
-    'layout-bottom': () => [h(RefPreview), h(ProcTip), h(ReadingAids), h(ShortcutHelp)],
+    'layout-bottom': () => [h(RefPreview), h(ProcTip), h(ReadingAids), h(ShortcutHelp), h(PagerKeys)],
   }),
   enhanceApp({ app }) {
     // copy-link buttons (markdown.ts) work on every page: one listener for the whole app

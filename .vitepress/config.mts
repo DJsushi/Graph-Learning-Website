@@ -44,6 +44,14 @@ function courseSidebar(course: Course): DefaultTheme.SidebarItem[] {
   ]
 }
 
+// Previous/next in reading order within one course: concept pages by chapter, lecture pages by number. Neither runs into the other.
+const pager = new Map<string, ReturnType<typeof pagerLinks>>()
+for (const c of ['theory', 'algorithms'] as Course[]) {
+  const concept: PagerItem[] = courseChapters(index, topics, c).flatMap(({ topic, pages }) => pages.map(p => ({ path: p.path, title: p.title, group: topic.title })))
+  const lectures: PagerItem[] = lectureLessons(index, c).map(l => ({ path: l.path, title: `Lecture ${l.lecture}. ${l.title}`, group: 'Lectures' }))
+  for (const list of [concept, lectures]) for (const p of list) pager.set(p.path, pagerLinks(list, p.path))
+}
+
 export default defineConfig({
   title: 'Graph Atlas',
   description: 'Graph theory and graph algorithms: full courses, a reference of every definition and theorem, practice, and an interactive graph playground.',
@@ -59,6 +67,8 @@ export default defineConfig({
   // concept pages are short: no right-hand outline
   transformPageData(page, { siteConfig }) {
     if (page.frontmatter.chapter) page.frontmatter.aside = false
+    const pn = pager.get(page.relativePath.replace(/\.md$/, ''))
+    if (pn) { page.frontmatter.prev ??= pn.prev; page.frontmatter.next ??= pn.next }
     // lesson header shows "N min read"
     if (page.frontmatter.course && (page.frontmatter.chapter || page.frontmatter.lecture)) {
       try { page.frontmatter.readingTime = readingMinutes(fs.readFileSync(path.join(siteConfig.srcDir, page.filePath), 'utf8')) } catch { /* no estimate */ }
@@ -147,7 +157,7 @@ export default defineConfig({
       message: 'Unofficial student resource based on the lectures <em>Graph Theory</em> (P. Hliněný) and <em>MA015 Graph Algorithms</em> (Jan Obdržálek), Faculty of Informatics, Masaryk University.',
       copyright: 'Errors are ours, not the lecturers\'.',
     },
-    docFooter: { prev: 'Previous', next: 'Next' },
+    docFooter: { prev: 'Previous <kbd class="ga-key" aria-hidden="true">[</kbd>', next: 'Next <kbd class="ga-key" aria-hidden="true">]</kbd>' },
   },
   vite: {
     plugins: [{
