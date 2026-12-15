@@ -29,7 +29,10 @@ it('scrolls a step into the band: not at all when it is in it, centred, or top-a
   expect(scrollDelta({ top: -300, bottom: 400 }, 372, 844)).toBe(-300 - 372)
 })
 
-it('the drawing gets the figure box minus the rest, but never less than the minimum', () => {
+it('the drawing gets the figure box minus the rest; the minimum may overrun the box by a quarter, beyond that the figure cannot stick', () => {
   expect(figureHeight(341, 150)).toBe(191)
-  expect(figureHeight(341, 400)).toBe(120)
+  expect(figureHeight(341, 221)).toBe(120)
+  expect(figureHeight(288, 220)).toBe(120)   // 340 px box, within 1.25 * 288 = 360
+  expect(figureHeight(288, 241)).toBeNull()  // 361 px
+  expect(figureHeight(176, 155)).toBeNull()  // a phone held sideways
 })

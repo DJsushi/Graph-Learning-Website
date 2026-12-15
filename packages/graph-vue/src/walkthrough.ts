@@ -29,7 +29,14 @@ export function scrollDelta(b: Box, top: number, bottom: number): number {
   return b.bottom - b.top > bottom - top ? b.top - top : (b.top + b.bottom) / 2 - (top + bottom) / 2
 }
 
-/** The height for the drawing in a sticky figure of at most `maxH` px: what is left after the controls, caption and padding (`other` px), never under `min`. */
-export function figureHeight(maxH: number, other: number, min = 120): number {
-  return Math.max(min, Math.floor(maxH - other))
+/** The smallest drawing of a figure in a walkthrough, in px. */
+export const FIGURE_MIN = 120
+
+/** The height for the drawing in a sticky figure of about `maxH` px: what is left after the controls, caption and padding (`other` px).
+ *  When less than `min` is left the drawing gets `min` and the box may grow a quarter past `maxH`;
+ *  beyond that null: the figure cannot stick without hiding the steps. */
+export function figureHeight(maxH: number, other: number, min = FIGURE_MIN): number | null {
+  const h = Math.floor(maxH - other)
+  if (h >= min) return h
+  return other + min <= maxH * 1.25 ? min : null
 }

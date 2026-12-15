@@ -894,12 +894,16 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 .ga-walkthrough { --ga-wt-top: 48px; container-type: inline-size; margin: 1.6em 0; }
 @media (min-width: 960px) { .ga-walkthrough { --ga-wt-top: calc(var(--vp-nav-height) + 48px); } }
 @media (min-width: 1280px) { .ga-walkthrough { --ga-wt-top: var(--vp-nav-height); } }
-/* one column: the figure sticks at the top, at most 45% of the viewport high */
-.ga-wt-body { --ga-fig-h: calc(45vh - 7.5em); }
+/* one column: the figure sticks at the top, about 45% of the viewport high (Walkthrough.vue fit() sizes the drawing to that budget).
+   The box is never a scroll box of its own: a wheel or a swipe over the figure would scroll the drawing away instead of the page.
+   A figure that does not fit even with the smallest drawing (a phone held sideways) scrolls with the text (data-loose). */
+@property --ga-wt-fig-max { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ga-wt-body { --ga-fig-h: calc(45vh - 7.5em); --ga-wt-fig-max: 45vh; }
 .ga-wt-body > .ga-figure-anchor {
-  position: sticky; top: var(--ga-wt-top); z-index: 1; max-height: 45vh; overflow-y: auto;
+  position: sticky; top: var(--ga-wt-top); z-index: 1;
   background: var(--vp-c-bg); padding-bottom: 0.4em;
 }
+.ga-wt-body[data-loose] > .ga-figure-anchor { position: relative; }
 .ga-wt-body > .ga-figure-anchor figure.ga-graph { margin: 0; }
 /* the step text is beside the figure; the stepper's own caption stays for screen readers */
 .ga-wt-body .ga-graph-frame .ga-step-message {
@@ -912,8 +916,8 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
   .ga-wt-body .ga-enlarge { top: auto; bottom: 10px; }
 }
 @container (min-width: 960px) {
-  .ga-wt-body { --ga-fig-h: calc(100vh - var(--ga-wt-top) - 8em); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 2em; align-items: start; }
-  .ga-wt-body > .ga-figure-anchor { grid-column: 2; grid-row: 1; max-height: none; overflow: visible; padding-top: 0.5em; }
+  .ga-wt-body { --ga-fig-h: calc(100vh - var(--ga-wt-top) - 8em); --ga-wt-fig-max: 0px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 2em; align-items: start; }
+  .ga-wt-body > .ga-figure-anchor { grid-column: 2; grid-row: 1; padding-top: 0.5em; }
   .ga-wt-body > .ga-wt-steps { grid-column: 1; grid-row: 1; }
 }
 .vp-doc .ga-wt-steps { margin: 0.8em 0; padding-left: 1.8em; }
