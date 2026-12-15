@@ -4,8 +4,8 @@ import { KATEX_MACROS } from './katexMacros'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-// [[fig:<id>#<mark>|text]] (CONTENT_CONVENTIONS.md 6.1); RichText.vue makes it spotlight the mark
-const MARK = /\[\[fig:([^#\]|\s]+)#([A-Za-z0-9_-]+)\|([^\]]+)\]\]/g
+// [[fig:<id>#<mark>|text]] (CONTENT_CONVENTIONS.md 6.1); RichText.vue makes it spotlight the mark. The text may hold ] in $math$.
+const MARK = /\[\[fig:([^#\]|\s]+)#([A-Za-z0-9_-]+)\|((?:\$[^$\n]*\$|[^\]])+?)\]\]/g
 
 export function renderRich(text: string, linkBase = ''): string {
   let out = '', last = 0

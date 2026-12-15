@@ -127,3 +127,43 @@ it('gives a pseudo fence the procedure tooltips of its enclosing algorithm', asy
   const flows = md.render(fence.join('\n'), {})
   expect(flows).toContain('href="/algorithms/flows/augmenting-paths#alg-augment"')
 }, 30_000)
+
+it('renders the label of a link as Markdown, and a label may hold ] inside math', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const html = md.render('In [[fig:a01-x#B|*B*(*T*)]] and [[fig:a01-x#AX|$G[A \\cup X]$]] and [[def:graph|a *graph*]].', {})
+  expect(html).toContain('<MarkLink fig="a01-x" mark="B"><em>B</em>(<em>T</em>)</MarkLink>')
+  expect(html).toContain('<MarkLink fig="a01-x" mark="AX"><span v-pre><span class="katex">')
+  expect(html).toContain('>a <em>graph</em></a>')
+  expect(html).not.toMatch(/\[\[|\]\]|\*/)
+}, 30_000)
+
+it('keeps mark links in graph source for the runtime renderer', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const html = md.render(['```graph id=a01-x', 'caption: Fills of [[fig:a01-x#A|A(T)]], see [[def:graph]].', 'a -- b', '```'].join('\n'), {})
+  const source = JSON.parse(Buffer.from(/data="([^"]+)"/.exec(html)![1], 'base64').toString()).source
+  expect(source).toContain('[[fig:a01-x#A|A(T)]]')
+  expect(source).toMatch(/see \[Definition[^\]]*\]\(\//)
+}, 30_000)
+
+it('drops HTML comments, so text after one on its line is still Markdown and a paragraph stays whole', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const html = md.render(['First line', '<!-- REVIEW: a -->', '<!-- REVIEW: b --> runs in $n$, *fast*.', 'Kept. <!-- c -->', 'Last.'].join('\n'), {})
+  expect(html).toContain('Kept.')
+  expect(html).not.toContain('REVIEW')
+  expect(html).not.toContain('$')
+  expect(html).toContain('<em>fast</em>')
+  expect(html.match(/<p>/g)).toHaveLength(1)
+}, 30_000)
+
+it('typesets $$…$$ inside a line as display-style math in the paragraph', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const html = md.render('Adding up gives $$l \\le m.$$ As $t$ is reachable.', {})
+  expect(html).not.toContain('$')
+  expect(html).toMatch(/^<p>Adding up gives <span v-pre><span class="katex">/)
+}, 30_000)
+
+it('wraps the text of a quiz choice in a paragraph, so spaces around math survive the flex layout', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const html = md.render(['::: quiz {#q:x}', 'Which?', '', '- [x] so $G$ has none', '- [ ] other', ':::'].join('\n'), {})
+  expect(html).toMatch(/<li data-correct="true" class="ga-choice">\n<p>so <span v-pre>/)
+}, 30_000)

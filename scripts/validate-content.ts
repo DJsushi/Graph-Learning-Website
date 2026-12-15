@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadContent, loadTopics, resolveTarget, sourceTag, parseMarkRef } from '../packages/content/index'
+import { loadContent, loadTopics, resolveTarget, sourceTag, parseMarkRef, REF_PATTERN } from '../packages/content/index'
 import { markRefErrors } from '../packages/content/marks'
 import { REFERENCE_KINDS } from '../packages/content/pages'
 import { entryHashes, lockErrors } from '../packages/content/lock'
@@ -62,6 +62,13 @@ for (const [alg, code] of index.pseudocode) {
 for (const r of index.refs) {
   if (!parseMarkRef(r.target) && !resolveTarget(index, r.target)) errors.push(`${where(r.lesson.file, r.line)} broken reference [[${r.target}]]`)
 }
+
+// A [[ that is not a whole ref (a stray ], a newline in the label) reaches the page as raw text; so does a heading {#id} (attrs are off).
+// A ref may wrap onto the next line, so refs are cut out of the whole source (newlines kept for the line numbers).
+for (const l of index.lessons) l.source.replace(new RegExp(REF_PATTERN, 'g'), r => r.replace(/[^\n]/g, ' ')).split('\n').forEach((line, i) => {
+  if (/\[\[|\]\]/.test(line)) errors.push(`${where(l.file, i + 1)} [[ or ]] outside a whole [[ref]] renders as raw text`)
+  if (/^#{1,6} .*\{#[\w-]+\}\s*$/.test(line)) errors.push(`${where(l.file, i + 1)} heading {#id} is not supported and renders as raw text`)
+})
 
 const resolveFigure = (id: string, panel?: number) => {
   const f = index.figureById.get(id)

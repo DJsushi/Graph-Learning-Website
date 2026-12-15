@@ -5,7 +5,7 @@ import container from 'markdown-it-container'
 import { tex } from '@mdit/plugin-tex'
 import type { MarkdownRenderer as MarkdownIt } from 'vitepress'
 import {
-  loadContent, parseContainerInfo, resolveTarget, parseMarkRef, anchorId, KIND_NAMES, CONTAINER_TYPES, STATEMENT_TYPES, sourceTag,
+  loadContent, REF_PATTERN, parseContainerInfo, resolveTarget, parseMarkRef, anchorId, KIND_NAMES, CONTAINER_TYPES, STATEMENT_TYPES, sourceTag,
   type ContentIndex,
 } from '../packages/content/index'
 import { loadProcedures, lookupProcedure } from '../packages/content/procedures'
@@ -54,9 +54,10 @@ function contentFor(env: any): ContentIndex {
   return ix
 }
 
-/** Replace [[target]] by markdown links, for text that is rendered at runtime (graph block captions etc.). */
-function linkRefs(index: ContentIndex, text: string): string {
-  return text.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, t: string, label?: string) => {
+/** Replace [[target]] by markdown links, for text that is rendered at runtime (graph block captions etc.). Mark links stay: rich.ts renders them. */
+export function linkRefs(index: ContentIndex, text: string): string {
+  return text.replace(new RegExp(REF_PATTERN, 'g'), (all, t: string, label?: string) => {
+    if (parseMarkRef(t.trim())) return all
     const r = resolveTarget(index, t.trim())
     return r ? `[${label ?? r.label}](${r.href})` : `[[${t}]]`
   })
@@ -139,6 +140,22 @@ export function setupMarkdown(md: MarkdownIt) {
     render: (content: string, displayMode: boolean, env: any) => renderTex(content, displayMode, env?.relativePath),
   })
 
+  // $$…$$ inside a line (the plugin only takes it on lines of its own): display-style math that stays in the paragraph
+  md.inline.ruler.before('math_inline_dollar', 'ga_inline_display', (state, silent) => {
+    const m = /^\$\$([^$\n]+)\$\$/.exec(state.src.slice(state.pos))
+    if (!m) return false
+    if (!silent) state.push('html_inline', '', 0).content = renderTex(`\\displaystyle ${m[1]}`, false, state.env?.relativePath)
+    state.pos += m[0].length
+    return true
+  })
+
+  // HTML comments (<!-- REVIEW: … -->) are notes for authors. At the start of a line one opens a raw HTML block, so the rest of
+  // that line rendered unparsed and a comment line split its paragraph: drop them before parsing, with their line when alone on it.
+  md.core.ruler.after('normalize', 'ga_comments', state => {
+    // (?!-->) keeps a match inside one comment: a lazy [\s\S]*? would run on to the -->\n of a later one
+    state.src = state.src.replace(/^[ \t]*<!--(?:(?!-->)[\s\S])*-->[ \t]*\n/gm, '').replace(/<!--[\s\S]*?-->/g, '')
+  })
+
   // containers open at the current token (the container rules below push and pop)
   const opened: { type: string; id?: string }[] = []
 
@@ -169,7 +186,7 @@ export function setupMarkdown(md: MarkdownIt) {
   // ---- [[refs]] ----
   md.inline.ruler.before('link', 'ga_ref', (state, silent) => {
     const src = state.src.slice(state.pos)
-    const m = /^\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/.exec(src)
+    const m = new RegExp('^' + REF_PATTERN).exec(src)
     if (!m) return false
     if (!silent) {
       const index = contentFor(state.env)
@@ -178,12 +195,13 @@ export function setupMarkdown(md: MarkdownIt) {
       if (mark && m[2]) {
         // a mark link spotlights part of a figure (MarkLink.vue); the validator checks figure, mark and page
         const t = state.push('html_inline', '', 0)
-        t.content = `<MarkLink fig="${escapeHtml(mark.fig)}" mark="${escapeHtml(mark.mark)}">${inlineMath(m[2])}</MarkLink>`
+        t.content = `<MarkLink fig="${escapeHtml(mark.fig)}" mark="${escapeHtml(mark.mark)}">${state.md.renderInline(m[2], state.env)}</MarkLink>`
       } else if (r) {
         const open = state.push('link_open', 'a', 1)
         open.attrs = [['href', r.href], ['class', `ga-ref${refKindClass(index.byId.get(m[1].trim())?.type)}`]]
         const t = state.push('html_inline', '', 0)
-        t.content = m[2] ? inlineMath(m[2]) : inlineMath(r.label)
+        // a custom label is Markdown (*B*(*T*), $k$); a default label is a title with $math$ only
+        t.content = m[2] ? state.md.renderInline(m[2], state.env) : inlineMath(r.label)
         state.push('link_close', 'a', -1)
       } else {
         const t = state.push('html_inline', '', 0)
@@ -272,6 +290,8 @@ export function setupMarkdown(md: MarkdownIt) {
           toks[i - 2].attrSet('data-correct', m[1] === ' ' ? 'false' : 'true')
           toks[i - 2].attrJoin('class', 'ga-choice')
           t.content = t.content.slice(m[0].length)
+          // the choice is a flex box (custom.css): without its <p>, the spaces between words and math collapse ("so$G$has")
+          if (toks[i - 1]?.type === 'paragraph_open') toks[i - 1].hidden = toks[i + 1].hidden = false
           const first = t.children?.[0]
           if (first?.type === 'text') first.content = first.content.replace(/^\[( |x|X)\]\s+/, '')
         }
@@ -298,7 +318,7 @@ export function proofOnConceptPage(lines: number, walkthrough: boolean): { close
 /** The entries a proof links to ([[refs]]), except the statement it proves and claims it states itself: links for "This proof uses". */
 export function proofUses(index: ContentIndex, proof: string, proves?: string): string[] {
   const own = new Set([...proof.matchAll(/\{[^}]*#([\w:.\-']+)/g)].map(m => m[1]))
-  const ids = new Set([...proof.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m => m[1].trim()))
+  const ids = new Set([...proof.matchAll(new RegExp(REF_PATTERN, 'g'))].map(m => m[1].trim()))
   return [...ids].filter(id => id !== proves && !own.has(id) && index.byId.has(id)).map(id => {
     const r = resolveTarget(index, id)!
     return `<a class="ga-ref${refKindClass(index.byId.get(id)!.type)}" href="${BASE}${r.href.slice(1)}">${inlineMath(r.label)}</a>`
