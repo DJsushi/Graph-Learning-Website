@@ -110,7 +110,8 @@
   intro: Maximum and perfect matchings in general graphs, augmenting paths, Edmonds' blossom algorithm and maximum-weight matchings.
   ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic,
     def:alternating-tree, alg:extend, alg:matching-augment, alg:perfect-bipartite, def:frustrated-tree,
-    lem:frustrated-bipartite, thm:perfect-bipartite-time, def:cycle-contraction, lem:matching-lemma-a, cor:lemma-a, def:tight-cycle]
+    lem:frustrated-bipartite, thm:perfect-bipartite-time, def:cycle-contraction, lem:matching-lemma-a, cor:lemma-a, def:tight-cycle,
+    def:blossom, alg:contract-blossom, lem:matching-lemma-b]
 - slug: tree-dp
   course: algorithms
   title: Dynamic programming on trees
@@ -120,7 +121,8 @@
   course: algorithms
   title: Tree decompositions and tree-width
   intro: Tree decompositions, tree-width, nice decompositions and dynamic programming over them.
-  ids: [def:tree-decomposition, obs:tree-property-3a]
+  ids: [def:tree-decomposition, obs:tree-property-3a, def:tree-width, obs:tree-width-of-classes, def:path-decomposition,
+    obs:tw-at-most-pw, obs:path-width-facts]
 - slug: parameterized
   course: algorithms
   title: Parameterized algorithms
@@ -135,9 +137,10 @@
   ids: [def:graph-isomorphism-problem, thm:subgraph-isomorphism-np-complete, thm:gi-complexity-status,
     thm:gi-polynomial-classes, def:rooted-tree-isomorphism, def:knuth-code, alg:compute-canonical,
     alg:naive-rooted-tree-iso, alg:ahu, thm:ahu-linear, def:graph-centre, thm:jordan-centre,
-    lem:centre-lemma-f, alg:find-centre]
+    lem:centre-lemma-f, alg:find-centre, alg:tree-isomorphism, thm:tree-isomorphism-linear]
 - slug: colour-refinement
   course: algorithms
   title: Colour refinement
   intro: Colour refinement and its fast implementation, Weisfeiler–Lehman and individualisation refinement.
-  ids: [def:colour-refinement-relation, obs:colour-refinement-relation-properties, alg:colour-refinement-naive]
+  ids: [def:colour-refinement-relation, obs:colour-refinement-relation-properties, alg:colour-refinement-naive,
+    def:cr-distinguishes, thm:cr-identifies-forests, thm:cr-identifies-almost-all, obs:cr-regular-graphs]
