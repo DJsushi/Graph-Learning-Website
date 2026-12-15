@@ -150,7 +150,7 @@ watch(() => route.path, () => { schedule(); offerResume() })
   box-shadow: var(--ga-shadow-float, 0 4px 14px rgba(0, 0, 0, 0.12)); animation: ga-resume-in 0.25s ease-out;
 }
 .ga-resume button { font: inherit; background: none; border: 0; cursor: pointer; color: var(--vp-c-text-1); }
-.ga-resume-go { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 8px 6px 8px 14px; text-align: left; border-radius: 10px 0 0 10px; }
+.ga-resume-go { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 8px 6px 8px 14px; text-align: left; border-radius: 10px 0 0 10px; }
 .ga-resume-k { font-size: 0.85rem; font-weight: 600; color: var(--vp-c-brand-1); }
 .ga-resume-at { font-size: 0.8rem; color: var(--vp-c-text-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ga-resume-go:hover .ga-resume-k { text-decoration: underline; }
