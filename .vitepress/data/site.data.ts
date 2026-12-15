@@ -9,8 +9,9 @@ export interface LessonSummary {
   counts: { definitions: number; statements: number; algorithms: number; figures: number }
   exercises: string[]   // ids of interactive exercises and quizzes (for progress)
 }
-/** `minutes`: estimated study time (reading.ts), the same number as in the page header; `parts`: the estimate in seconds by kind of content */
-export interface PageSummary { path: string; course: 'theory' | 'algorithms'; chapter: string; order: number; title: string; goal: string; lectures: string[]; minutes: number; parts: StudyParts }
+export type Priority = 'must' | 'should' | 'nice'
+/** `minutes`: estimated study time (reading.ts), the same number as in the page header; `parts`: the estimate in seconds by kind of content; `priority`: how important for the exam (algorithms pages) */
+export interface PageSummary { path: string; course: 'theory' | 'algorithms'; chapter: string; order: number; title: string; goal: string; lectures: string[]; minutes: number; parts: StudyParts; priority?: Priority }
 /** `lessons` are the lecture pages only; concept pages are in `pages`. `moved`: anchor id -> concept page that now holds the entry or figure. */
 export interface SiteData { lessons: LessonSummary[]; pages: PageSummary[]; moved: Record<string, string>; topics: { slug: string; title: string; intro: string }[]; totals: { definitions: number; statements: number; algorithms: number; figures: number; exercises: number } }
 
@@ -42,7 +43,7 @@ export default defineLoader({
     const exerciseIds = new Set(lessons.flatMap(l => l.exercises))
     const topics = loadTopics(path.resolve(__dirname, '../..')).map(({ slug, title, intro }) => ({ slug, title, intro }))
     const concept = ix.lessons.filter(l => l.kind === 'concept')
-    const pages = concept.map(l => ({ path: l.path, course: l.course, chapter: l.chapter!, order: l.order ?? 0, title: l.title, goal: String(l.frontmatter.goal ?? ''), lectures: l.lectures, minutes: readingMinutes(l.source), parts: roundParts(studyParts(l.source)) }))
+    const pages = concept.map(l => ({ path: l.path, course: l.course, chapter: l.chapter!, order: l.order ?? 0, title: l.title, goal: String(l.frontmatter.goal ?? ''), lectures: l.lectures, minutes: readingMinutes(l.source), parts: roundParts(studyParts(l.source)), priority: l.frontmatter.priority as Priority | undefined }))
     const moved: Record<string, string> = {}
     for (const c of ix.containers) if (c.id && c.lesson.kind === 'concept') moved[anchorId(c.id)] = c.lesson.path
     for (const f of ix.figures) if (f.id && f.lesson.kind === 'concept') moved[`fig-${anchorId(f.id)}`] = f.lesson.path

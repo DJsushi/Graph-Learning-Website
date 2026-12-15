@@ -6,6 +6,7 @@ order: 1
 lectures: [a06]
 goal: Define reduction rules and kernels, and prove that every fixed-parameter tractable problem has a kernel.
 stage: taught
+priority: must
 long: true # one page for the whole framework of the readings: two definitions, the kernel lemma with its walkthrough, and the two stated results
 status: reviewed
 ---

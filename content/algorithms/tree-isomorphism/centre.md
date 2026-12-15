@@ -7,6 +7,7 @@ lectures: [a07]
 goal: Define eccentricity and centre, state Jordan's theorem and Lemma F, and find the centre of a tree by removing leaves.
 needs: [algorithms/tree-isomorphism/ahu]
 stage: taught
+priority: nice
 long: true # definition, two stated results, FindCentre with its correctness, its complexity and the second method on one page
 status: reviewed
 ---

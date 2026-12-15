@@ -5,6 +5,7 @@ chapter: flows
 order: 10
 lectures: [a02]
 stage: split
+priority: should
 status: draft
 ---
 

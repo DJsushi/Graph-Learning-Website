@@ -5,6 +5,7 @@ chapter: fast-flows
 order: 6
 lectures: [a02]
 stage: split
+priority: should
 status: reviewed
 ---
 

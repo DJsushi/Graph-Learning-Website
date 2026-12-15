@@ -5,6 +5,7 @@ chapter: global-min-cut
 order: 5
 lectures: [a03]
 stage: split
+priority: should
 status: reviewed
 ---
 

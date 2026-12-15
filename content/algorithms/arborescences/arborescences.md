@@ -5,6 +5,7 @@ chapter: arborescences
 order: 1
 lectures: [a01]
 stage: split
+priority: should
 status: draft
 ---
 

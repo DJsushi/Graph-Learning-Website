@@ -7,6 +7,7 @@ lectures: [a04]
 goal: Explain why an odd cycle stops the tree search, define G/C, state Lemma A and its corollary, and decide whether a cycle is tight.
 needs: [algorithms/matchings/perfect-bipartite, algorithms/mst/contractions]
 stage: taught
+priority: must
 long: true # two definitions, a lemma and a corollary, each with an example figure
 status: reviewed
 ---

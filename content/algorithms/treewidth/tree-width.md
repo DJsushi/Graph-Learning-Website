@@ -7,6 +7,7 @@ lectures: [a05]
 goal: Compute the width of a given decomposition, recall the tree-width of the standard graph classes, and relate tree-width to path-width.
 needs: [algorithms/treewidth/tree-decompositions]
 stage: taught
+priority: should
 status: reviewed
 ---
 

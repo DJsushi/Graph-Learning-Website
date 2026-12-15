@@ -3,7 +3,8 @@
 // and when they will finish, from their measured speed and pace (forecast.ts).
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
-import { data, type PageSummary } from '../../data/site.data'
+import { data, type PageSummary, type Priority } from '../../data/site.data'
+import { PRIORITY_NAMES } from '../priority'
 import { formatMinutes, formatMinutesRange } from '../../../packages/content/reading'
 import { loadProgress, progress, setExam } from '@gv/progress'
 import { dailyPace, daysUntil, finishDate, KINDS, predictSeconds, totalRange, type Kind } from '@gv/forecast'
@@ -43,7 +44,11 @@ const courses = computed(() => (['theory', 'algorithms'] as const).map(course =>
     .filter(c => c.pages.length)
     .map((c, i) => ({ ...c, colour: `var(--ga-ch-${i % 8})`, t: tally(c.pages) }))
   const next = chapters.flatMap(c => c.pages).find(p => !progress.done[p.path])
-  return { course, name: NAMES[course], chapters, t: tally(pages), next }
+  // by exam priority (algorithms pages), each with its first page not done in reading order
+  const priorities = (Object.keys(PRIORITY_NAMES) as Priority[])
+    .map(k => ({ k, name: PRIORITY_NAMES[k], t: tally(pages.filter(p => p.priority === k)), next: chapters.flatMap(c => c.pages).find(p => p.priority === k && !progress.done[p.path]) }))
+    .filter(x => x.t.pages)
+  return { course, name: NAMES[course], chapters, t: tally(pages), next, priorities }
 }))
 const all = computed(() => tally(data.pages))
 </script>
@@ -108,6 +113,19 @@ const all = computed(() => tally(data.pages))
           </tr>
         </tbody>
       </table>
+      <table v-if="c.priorities.length" class="ps-table ps-prio">
+        <thead><tr><th scope="col">Importance</th><th scope="col">Progress</th><th scope="col" class="num">Pages</th><th scope="col" class="num">Time done</th><th scope="col" class="num">Left</th><th scope="col">Next</th></tr></thead>
+        <tbody>
+          <tr v-for="x in c.priorities" :key="x.k" :class="{ complete: x.t.done === x.t.pages }">
+            <th scope="row"><span class="ga-prio" :class="`is-${x.k}`" aria-hidden="true">{{ x.k }}</span> {{ x.name }}</th>
+            <td><span class="ps-bar small" role="progressbar" :aria-label="`${x.name}: study time done`" :aria-valuenow="pct(x.t)" aria-valuemin="0" aria-valuemax="100"><span :style="{ transform: `scaleX(${pct(x.t) / 100})` }" /></span></td>
+            <td class="num">{{ x.t.done }}/{{ x.t.pages }}</td>
+            <td class="num">{{ formatMinutes(x.t.doneMinutes) }} / {{ formatMinutes(x.t.minutes) }}</td>
+            <td class="num">{{ x.t.minutes - x.t.doneMinutes ? formatMinutes(x.t.minutes - x.t.doneMinutes) : '–' }}</td>
+            <td><a v-if="x.next" :href="withBase(`/${x.next.path}`)">{{ x.next.title }}</a><template v-else>all done</template></td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <p class="ps-note">
@@ -142,6 +160,10 @@ const all = computed(() => tally(data.pages))
 .vp-doc .ps-table td:nth-child(2) { width: 30%; }
 .vp-doc .ps-table .num { text-align: right; white-space: nowrap; }
 .vp-doc .ps-table tr.complete td.num:nth-child(3) { color: var(--ga-ok, var(--vp-c-green-1)); }
+.vp-doc .ps-prio { margin-top: 1rem; }
+.vp-doc .ps-prio tbody th { border-left: 0; white-space: nowrap; }
+.vp-doc .ps-prio td:nth-child(2) { width: 20%; }
+.vp-doc .ps-prio .ga-prio { font-size: 0.75em; margin-right: 0.3em; }
 .vp-doc .ps-strong { color: var(--vp-c-text-1); font-size: 0.95em; }
 .ps-date { margin-left: 0.4em; padding: 0.1em 0.3em; border: 1px solid var(--vp-c-divider); border-radius: 4px; font: inherit; color: var(--vp-c-text-1); background: var(--vp-c-bg); }
 .ps-ok { color: var(--ga-ok, var(--vp-c-green-1)); }

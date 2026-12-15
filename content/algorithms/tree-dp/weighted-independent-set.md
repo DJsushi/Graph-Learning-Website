@@ -7,6 +7,7 @@ lectures: [a05]
 goal: Solve maximum-weight independent set on a tree with two values per vertex in post-order, explain why it works, and reuse the method.
 needs: [algorithms/tree-dp/independent-set-on-trees, theory/trees/leaves]
 stage: taught
+priority: must
 long: true # two walkthroughs (Lemma MwISt and the recurrences), the worked table and the reusable recipe
 status: reviewed
 ---
