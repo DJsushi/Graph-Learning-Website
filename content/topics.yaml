@@ -110,7 +110,7 @@
   intro: Maximum and perfect matchings in general graphs, augmenting paths, Edmonds' blossom algorithm and maximum-weight matchings.
   ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic,
     def:alternating-tree, alg:extend, alg:matching-augment, alg:perfect-bipartite, def:frustrated-tree,
-    lem:frustrated-bipartite, thm:perfect-bipartite-time]
+    lem:frustrated-bipartite, thm:perfect-bipartite-time, def:cycle-contraction, lem:matching-lemma-a, cor:lemma-a, def:tight-cycle]
 - slug: tree-dp
   course: algorithms
   title: Dynamic programming on trees
@@ -120,7 +120,7 @@
   course: algorithms
   title: Tree decompositions and tree-width
   intro: Tree decompositions, tree-width, nice decompositions and dynamic programming over them.
-  ids: []
+  ids: [def:tree-decomposition, obs:tree-property-3a]
 - slug: parameterized
   course: algorithms
   title: Parameterized algorithms
@@ -134,9 +134,10 @@
   intro: The graph isomorphism problem, canonical names of rooted trees, the AHU algorithm and centres of unrooted trees.
   ids: [def:graph-isomorphism-problem, thm:subgraph-isomorphism-np-complete, thm:gi-complexity-status,
     thm:gi-polynomial-classes, def:rooted-tree-isomorphism, def:knuth-code, alg:compute-canonical,
-    alg:naive-rooted-tree-iso, alg:ahu, thm:ahu-linear]
+    alg:naive-rooted-tree-iso, alg:ahu, thm:ahu-linear, def:graph-centre, thm:jordan-centre,
+    lem:centre-lemma-f, alg:find-centre]
 - slug: colour-refinement
   course: algorithms
   title: Colour refinement
   intro: Colour refinement and its fast implementation, Weisfeiler–Lehman and individualisation refinement.
-  ids: []
+  ids: [def:colour-refinement-relation, obs:colour-refinement-relation-properties, alg:colour-refinement-naive]
