@@ -25,6 +25,10 @@ const GROUPS = (mod: string): [string, [string, string][]][] => [
   ['Concept pages', [
     ['Enter or Space', 'Reveal a hidden statement in recall mode'],
   ]],
+  ['Quizzes (focus inside the question)', [
+    ['1 … 9', 'Pick that choice'],
+    ['↑ ↓', 'Move between choices'],
+  ]],
   ['Reference', [
     ['/', 'Jump to the reference search box'],
   ]],
@@ -70,7 +74,7 @@ onBeforeUnmount(() => {
         <h3>{{ title }}</h3>
         <dl class="ga-shortcuts">
           <template v-for="[k, v] in keys" :key="k + v">
-            <dt><template v-for="(part, i) in k.split(' ')" :key="i"><kbd v-if="!/^(·|or)$/.test(part)">{{ part }}</kbd><span v-else class="ga-keys-sep"> {{ part }} </span></template></dt>
+            <dt><template v-for="(part, i) in k.split(' ')" :key="i"><kbd v-if="!/^(·|or|…)$/.test(part)">{{ part }}</kbd><span v-else class="ga-keys-sep"> {{ part }} </span></template></dt>
             <dd>{{ v }}</dd>
           </template>
         </dl>
