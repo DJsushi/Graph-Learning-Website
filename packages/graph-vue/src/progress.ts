@@ -13,6 +13,7 @@ export interface Progress {
   time: Record<string, number>            // lesson path -> active study seconds before it was marked done (activity.ts)
   days: Record<string, number>            // local date "2026-12-15" -> active study seconds that day
   exam: string                            // exam date "2027-01-20" set on the progress page, or ""
+  untracked: Record<string, number>       // lesson path -> when tracking began, for pages opened before it: their `time` is incomplete, so the speed model skips them
 }
 
 /** A flashcard's schedule. `due`, `ivl` (days) and `ease` came later: cards saved before have only `box` and `seen` (see `cardState`). */
@@ -20,7 +21,7 @@ export interface Card { box: number; seen: number; due?: number; ivl?: number; e
 /** Self-rating after revealing a card: 1 again, 2 hard, 3 good, 4 easy. */
 export type Grade = 1 | 2 | 3 | 4
 
-const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {}, time: {}, days: {}, exam: '' })
+const empty = (): Progress => ({ solved: {}, attempted: {}, cards: {}, visited: {}, done: {}, review: {}, time: {}, days: {}, exam: '', untracked: {} })
 export const progress = reactive<Progress>(empty())
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -45,8 +46,16 @@ export function normalizeProgress(o: unknown): Progress {
   return {
     solved: times(r.solved), attempted: times(r.attempted), cards: cards(r.cards), visited: times(r.visited), done: times(r.done), review: times(r.review),
     time: times(r.time), days: times(r.days), exam: typeof r.exam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.exam) ? r.exam : '',
+    untracked: times(r.untracked),
   }
 }
+/** A save from before `untracked` existed: every lesson it had opened or marked done may have been studied without time
+ *  tracking, so all of them are untracked from `now` on. A newer save (it has the key) and no save give nothing. */
+export function untrackedBefore(o: unknown, now: number): Record<string, number> {
+  if (!isRecord(o) || 'untracked' in o) return {}
+  return Object.fromEntries(Object.keys({ ...times(o.visited), ...times(o.done) }).map(p => [p, now]))
+}
+
 let loaded = false
 
 export function loadProgress() {
@@ -54,7 +63,10 @@ export function loadProgress() {
   loaded = true
   try {
     const raw = window.localStorage.getItem(KEY)
-    if (raw) Object.assign(progress, normalizeProgress(JSON.parse(raw)))
+    if (!raw) return
+    const o = JSON.parse(raw), old = untrackedBefore(o, Date.now())
+    Object.assign(progress, normalizeProgress(o))
+    if (Object.keys(old).length) { Object.assign(progress.untracked, old); save() }
   } catch { /* storage unavailable: progress stays in memory */ }
 }
 
@@ -194,6 +206,7 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     visited: later(a.visited, b.visited), done: later(a.done, b.done), review: later(a.review, b.review),
     // the larger count wins, so importing the same file twice does not count the time twice
     time: later(a.time, b.time), days: later(a.days, b.days), exam: a.exam || b.exam,
+    untracked: later(a.untracked, b.untracked),
   }
 }
 
@@ -203,6 +216,7 @@ export function importProgress(text: string) {
   const o = JSON.parse(text)
   if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('not a progress file')
   Object.assign(progress, mergeProgress(normalizeProgress(progress), normalizeProgress(o)))
+  Object.assign(progress.untracked, { ...untrackedBefore(o, Date.now()), ...progress.untracked })
   save()
 }
 

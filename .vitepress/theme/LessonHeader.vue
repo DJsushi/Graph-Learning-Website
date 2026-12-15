@@ -6,8 +6,9 @@ import ConceptTools from './ConceptTools.vue'
 import { data } from '../data/site.data'
 import { auditTag, statusTag } from '../../packages/content/status'
 import { formatMinutes } from '../../packages/content/reading'
+import { needText, pagesNeeded, personalTime, speed } from './speed'
 
-const { frontmatter } = useData()
+const { frontmatter, page } = useData()
 const router = useRouter()
 const course = computed(() => frontmatter.value.course as string | undefined)
 const label = computed(() => (course.value === 'theory' ? 'Graph Theory' : course.value === 'algorithms' ? 'Graph Algorithms' : ''))
@@ -24,6 +25,12 @@ const conceptPages = computed(() => {
   return data.pages.filter(p => p.lectures.includes(frontmatter.value.slug))
     .sort((a, b) => chapterRank(a.chapter) - chapterRank(b.chapter) || a.order - b.order)
 })
+// study time: the reader's own 80% range once the speed model has data, else the general estimate (it says so on concept pages)
+const mine = computed(() => personalTime(page.value.relativePath.replace(/\.md$/, '')))
+const generalTitle = 'Estimated study time: reading carefully (proofs slower than prose), stepping through the figures and trying the exercises and quizzes'
+const timeTitle = computed(() => mine.value
+  ? `Your study time for this page, an 80% range from the ${speed.value.n} pages you finished. The general estimate is ~${formatMinutes(frontmatter.value.readingTime)}.`
+  : isConcept.value ? `${generalTitle}. Not enough data for your own speed yet: study ${needText(pagesNeeded.value)} and mark them as done.` : generalTitle)
 const status = computed(() => statusTag(frontmatter.value.status))
 const audit = computed(() => auditTag(frontmatter.value.audited))
 const sources = computed(() => (isLecture.value && Array.isArray(frontmatter.value.sources) ? frontmatter.value.sources : []).map((s: string) => s.split('/').pop()))
@@ -50,7 +57,10 @@ onMounted(async () => {
     <!-- one quiet meta line: lectures · reading time · review state · sources -->
     <p v-if="status || (isConcept && lectureTags.length) || sources.length || frontmatter.readingTime" :class="['ga-status', status?.status]">
       <template v-if="isConcept"><a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a></template>
-      <span v-if="frontmatter.readingTime" class="ga-read-time" title="Estimated study time: reading carefully (proofs slower than prose), stepping through the figures and trying the exercises and quizzes">~{{ formatMinutes(frontmatter.readingTime) }} to study</span>
+      <span v-if="frontmatter.readingTime" class="ga-read-time" :title="timeTitle">
+        <template v-if="mine">~{{ mine }} for you</template>
+        <template v-else>~{{ formatMinutes(frontmatter.readingTime) }} to study<template v-if="isConcept"> (general estimate; yours after {{ needText(pagesNeeded) }})</template></template>
+      </span>
       <span v-if="status" class="ga-status-tag" :title="status.note">{{ status.text }}<span v-if="status.status !== 'draft'" class="ga-sr-only">: {{ status.note }}</span></span>
       <span v-if="status?.status === 'draft'" class="ga-status-note">{{ status.note }}</span>
       <span v-if="audit" class="ga-status-tag audited" :title="audit.title">{{ audit.text }}</span>

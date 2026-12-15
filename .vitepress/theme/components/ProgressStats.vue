@@ -4,27 +4,28 @@
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { data, type PageSummary } from '../../data/site.data'
-import { formatMinutes } from '../../../packages/content/reading'
+import { formatMinutes, formatMinutesRange } from '../../../packages/content/reading'
 import { loadProgress, progress, setExam } from '@gv/progress'
-import { dailyPace, daysUntil, finishDate, fitSpeed, KINDS, MIN_SAMPLES, predictSeconds, type Kind } from '@gv/forecast'
+import { dailyPace, daysUntil, finishDate, KINDS, predictSeconds, totalRange, type Kind } from '@gv/forecast'
+import { needText, pagesNeeded, personalTime, speed as model, studied } from '../speed'
 
 onMounted(loadProgress)
 
-// forecast: pages done with tracked time teach the speed; time already spent on an open page is taken off its prediction
+// forecast (speed.ts): time already spent on an open page is taken off its prediction; an 80% range around it
 const now = Date.now()
-const studied = computed(() => data.pages.filter(p => progress.done[p.path] && progress.time[p.path]).map(p => ({ parts: p.parts, seconds: progress.time[p.path] })))
-const model = computed(() => fitSpeed(studied.value))
 const open = computed(() => data.pages.filter(p => !progress.done[p.path]))
 const leftS = computed(() => open.value.reduce((s, p) => s + Math.max(0, predictSeconds(p.parts, model.value) - (progress.time[p.path] ?? 0)), 0))
+const leftRange = computed(() => totalRange(leftS.value, open.value.length, model.value))
 const pace = computed(() => dailyPace(progress.days, now))
-const finish = computed(() => finishDate(leftS.value, pace.value, now))
+const finish = computed(() => leftRange.value.map(x => finishDate(x, pace.value, now)))
 const examDays = computed(() => (progress.exam ? daysUntil(progress.exam, now) : undefined))
 const needed = computed(() => (examDays.value && examDays.value > 0 ? leftS.value / examDays.value : undefined))
-const KIND_NAMES: Record<Kind, string> = { prose: 'prose', walkthrough: 'walkthroughs', statement: 'definitions and statements', proof: 'proofs', figure: 'figures', exercise: 'exercises and quizzes' }
+const KIND_NAMES: Record<Kind, string> = { prose: 'prose', walkthrough: 'walkthroughs', definition: 'definitions', statement: 'theorems and other statements', proof: 'proofs', figure: 'figures', exercise: 'exercises and quizzes' }
 // only the kinds the studied pages contain: the others say nothing about the reader
 const speeds = computed(() => KINDS.filter(k => studied.value.some(s => s.parts[k] > 0)).map(k => ({ k, name: KIND_NAMES[k], f: model.value.factors[k] })))
 const min = (s: number) => formatMinutes(s / 60)
 const day = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+const days = (a?: Date, b?: Date) => (!a || !b ? '–' : day(a) === day(b) ? day(a) : `between ${day(a)} and ${day(b)}`)
 type Tally = { pages: number; done: number; minutes: number; doneMinutes: number }
 const tally = (ps: PageSummary[]): Tally => ps.reduce((t, p) => {
   const d = !!progress.done[p.path]
@@ -61,15 +62,17 @@ const all = computed(() => tally(data.pages))
     <section class="ps-forecast" aria-labelledby="ps-forecast">
       <h2 id="ps-forecast" class="ps-h">Forecast</h2>
       <p class="ps-line ps-strong">
-        ≈ {{ min(leftS) }} of study left for you<template v-if="model.n >= MIN_SAMPLES"> (the estimate says {{ formatMinutes(all.minutes - all.doneMinutes) }})</template>
-        <template v-if="pace > 0"> · at your pace of {{ min(pace) }} a day, done around <strong>{{ finish ? day(finish) : '–' }}</strong></template>
+        {{ formatMinutesRange(leftRange[0] / 60, leftRange[1] / 60) }} of study left
+        <template v-if="pagesNeeded"> (general estimate, 80% range)</template>
+        <template v-else> for you (80% range; the general estimate says {{ formatMinutes(all.minutes - all.doneMinutes) }})</template>
+        <template v-if="pace > 0"> · at your pace of {{ min(pace) }} a day, done <strong>{{ days(finish[0], finish[1]) }}</strong></template>
       </p>
-      <p v-if="model.n < MIN_SAMPLES" class="ps-line">
-        Not enough data yet: the forecast uses the estimates until you have studied {{ MIN_SAMPLES - model.n }} more
-        {{ MIN_SAMPLES - model.n === 1 ? 'page' : 'pages' }} here and marked {{ MIN_SAMPLES - model.n === 1 ? 'it' : 'them' }} as done.
+      <p v-if="pagesNeeded" class="ps-line">
+        Not enough data for your own speed yet: the forecast uses the general estimates, so its range is wide. Study
+        {{ needText(pagesNeeded) }} and mark {{ pagesNeeded === 1 ? 'it' : 'them' }} as done; the range narrows as the model learns your speed.
       </p>
       <p v-else class="ps-line">
-        Your time against the estimates, from {{ model.n }} pages:
+        Your time against the estimates, from {{ model.n }} pages (a page typically within ×{{ Math.exp(1.28 * model.sigma).toFixed(1) }} of its prediction):
         <span v-for="(s, i) in speeds" :key="s.k">{{ i ? ' · ' : '' }}{{ s.name }} ×{{ s.f.toFixed(1) }}</span>
       </p>
       <p v-if="pace === 0" class="ps-line">No study time tracked in the last two weeks, so no finish date yet.</p>
@@ -91,7 +94,7 @@ const all = computed(() => tally(data.pages))
       <p class="ps-line">
         {{ formatMinutes(c.t.doneMinutes) }} of {{ formatMinutes(c.t.minutes) }} · {{ formatMinutes(c.t.minutes - c.t.doneMinutes) }} left ·
         {{ c.t.done }} of {{ c.t.pages }} pages
-        <template v-if="c.next"> · next: <a :href="withBase(`/${c.next.path}`)">{{ c.next.title }}</a> (~{{ formatMinutes(c.next.minutes) }})</template>
+        <template v-if="c.next"> · next: <a :href="withBase(`/${c.next.path}`)">{{ c.next.title }}</a> (~{{ personalTime(c.next.path) ?? formatMinutes(c.next.minutes) }})</template>
       </p>
       <table class="ps-table">
         <thead><tr><th scope="col">Chapter</th><th scope="col">Progress</th><th scope="col" class="num">Pages</th><th scope="col" class="num">Time done</th><th scope="col" class="num">Left</th></tr></thead>

@@ -38,6 +38,7 @@ describe('studyParts', () => {
     const p = studyParts(md)
     expect(p.prose).toBeCloseTo(60.5, 0)
     expect(p.statement).toBeCloseTo(60)
+    expect(studyParts(`::: definition\n${'w '.repeat(70)}\n:::`).definition).toBeCloseTo(60)
     expect(p.proof).toBeCloseTo(60)
     expect(p.figure).toBe(20)
     expect(p.exercise).toBe(90)

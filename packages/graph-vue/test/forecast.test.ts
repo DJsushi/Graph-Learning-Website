@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { dailyPace, daysUntil, finishDate, fitSpeed, KINDS, predictSeconds, type Parts, type Sample } from '@gv/forecast'
+import { dailyPace, daysUntil, finishDate, fitSpeed, KINDS, pageRange, predictSeconds, PRIOR_SIGMA, totalRange, type Parts, type Sample } from '@gv/forecast'
+import { formatMinutesRange } from '../../content/reading'
 import { IDLE_MS, isActive, tickCredit, TICK_MS } from '@gv/activity'
-import { addStudyTime, dayKey, importProgress, normalizeProgress, progress, resetProgress, toggleDone } from '@gv/progress'
+import { addStudyTime, dayKey, importProgress, normalizeProgress, progress, resetProgress, toggleDone, untrackedBefore } from '@gv/progress'
 
-const parts = (p: Partial<Parts>): Parts => ({ prose: 0, walkthrough: 0, statement: 0, proof: 0, figure: 0, exercise: 0, ...p })
+const parts = (p: Partial<Parts>): Parts => ({ prose: 0, walkthrough: 0, definition: 0, statement: 0, proof: 0, figure: 0, exercise: 0, ...p })
 let seed = 7
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
 
@@ -14,11 +15,11 @@ describe('speed model', () => {
     expect(predictSeconds(parts({ prose: 100, proof: 50 }), m)).toBe(150)
   })
   it('recovers a reader who is slow on proofs and fast on prose', () => {
-    const truth = parts({ prose: 0.7, walkthrough: 1, statement: 1, proof: 2, figure: 1, exercise: 1 })
+    const truth = parts({ prose: 0.7, walkthrough: 1, definition: 1, statement: 1, proof: 2, figure: 1, exercise: 1 })
     const samples: Sample[] = Array.from({ length: 40 }, () => {
       // real pages lean on one or two kinds
       const p = parts(Object.fromEntries(KINDS.map(k => [k, Math.round(rand() ** 3 * 600)])))
-      return { parts: p, seconds: predictSeconds(p, { n: 0, overall: 1, factors: truth }) * (0.9 + rand() * 0.2) }
+      return { parts: p, seconds: predictSeconds(p, { factors: truth }) * (0.9 + rand() * 0.2) }
     })
     const m = fitSpeed(samples)
     expect(m.factors.proof).toBeGreaterThan(1.75)
@@ -78,5 +79,57 @@ describe('activity', () => {
     expect(progress.days).toEqual({ '2026-12-15': 10 })
     expect(progress.exam).toBe('2027-01-20')
     expect(normalizeProgress({ exam: 'soon', time: { a: 'x' } })).toMatchObject({ exam: '', time: {} })
+  })
+})
+
+describe('pages opened before time tracking', () => {
+  it('an old save marks every page it opened or finished as untracked; a newer save or no save marks nothing', () => {
+    expect(untrackedBefore({ visited: { 'theory/a': 1 }, done: { 'theory/b': 2, x: 'junk' } }, 99)).toEqual({ 'theory/a': 99, 'theory/b': 99 })
+    expect(untrackedBefore({ visited: { 'theory/a': 1 }, untracked: {} }, 99)).toEqual({})
+    expect(untrackedBefore(null, 99)).toEqual({})
+  })
+  it('importing an old export keeps its pages out of the speed model, an untracked mark is never lost', () => {
+    resetProgress()
+    importProgress(JSON.stringify({ visited: { 'theory/a': 1 }, done: { 'theory/b': 2 } }))
+    expect(Object.keys(progress.untracked).sort()).toEqual(['theory/a', 'theory/b'])
+    const t = progress.untracked['theory/a']
+    importProgress(JSON.stringify({ visited: { 'theory/c': 3 }, untracked: {} }))
+    expect(progress.untracked['theory/a']).toBe(t)
+    expect(progress.untracked['theory/c']).toBeUndefined()
+  })
+})
+
+describe('uncertainty', () => {
+  const page = () => parts(Object.fromEntries(KINDS.map(k => [k, Math.round(rand() ** 3 * 600)])))
+  const truth = parts({ prose: 0.7, walkthrough: 1, definition: 1.3, statement: 1, proof: 2, figure: 1, exercise: 1 })
+  const reader = (n: number, noise: number): Sample[] => Array.from({ length: n }, () => {
+    const p = page()
+    return { parts: p, seconds: predictSeconds(p, { factors: truth }) * Math.exp(noise * (rand() * 2 - 1)) }
+  })
+  it('starts from the prior spread and narrows as a consistent reader studies more pages', () => {
+    expect(fitSpeed([]).sigma).toBe(PRIOR_SIGMA)
+    const s5 = fitSpeed(reader(5, 0.1)).sigma, s40 = fitSpeed(reader(40, 0.1)).sigma
+    expect(s5).toBeLessThan(PRIOR_SIGMA)
+    expect(s40).toBeLessThan(s5)
+    expect(s40).toBeLessThan(0.2)
+  })
+  it('stays wide for an erratic reader', () => {
+    expect(fitSpeed(reader(40, 1.2)).sigma).toBeGreaterThan(0.5)
+  })
+  it('a page range contains the prediction; a total over many pages is tighter than one page', () => {
+    const m = fitSpeed(reader(20, 0.2)), p = page(), [lo, hi] = pageRange(p, m), x = predictSeconds(p, m)
+    expect(lo).toBeLessThan(x)
+    expect(hi).toBeGreaterThan(x)
+    expect(lo * hi).toBeCloseTo(x * x)
+    const [a, b] = totalRange(1000, 50, m)
+    expect(b / a).toBeLessThan(hi / lo)
+    const [c, d] = totalRange(1000, 50, fitSpeed([]))
+    expect(d / c).toBeGreaterThan(b / a)
+  })
+  it('formats ranges in minutes and hours', () => {
+    expect(formatMinutesRange(11.6, 18.2)).toBe('12–18 min')
+    expect(formatMinutesRange(12.2, 11.8)).toBe('12 min')
+    expect(formatMinutesRange(50, 95)).toBe('50 min – 1 h 35 min')
+    expect(formatMinutesRange(1250, 1700)).toBe('21–28 h')
   })
 })
