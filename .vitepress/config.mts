@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { loadContent, loadTopics, courseChapters, lectureLessons, COURSE_NAMES, type Course } from '../packages/content/index'
 import { setupMarkdown, ROOT } from './markdown'
+import { readingMinutes } from '../packages/content/reading'
 import { topicSections } from './search'
 
 import { BASE } from './base'
@@ -55,8 +56,12 @@ export default defineConfig({
     'resources/**', 'packages/**', 'scripts/**', 'node_modules/**',
   ],
   // concept pages are short: no right-hand outline
-  transformPageData(page) {
+  transformPageData(page, { siteConfig }) {
     if (page.frontmatter.chapter) page.frontmatter.aside = false
+    // lesson header shows "N min read"
+    if (page.frontmatter.course && (page.frontmatter.chapter || page.frontmatter.lecture)) {
+      try { page.frontmatter.readingTime = readingMinutes(fs.readFileSync(path.join(siteConfig.srcDir, page.filePath), 'utf8')) } catch { /* no estimate */ }
+    }
   },
   rewrites: {
     'content/:course/:page': ':course/:page',

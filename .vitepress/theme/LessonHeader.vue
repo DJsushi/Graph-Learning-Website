@@ -46,9 +46,10 @@ onMounted(async () => {
     <h1 class="ga-lesson-title">{{ frontmatter.title }}</h1>
     <p v-if="isConcept && frontmatter.goal" class="ga-lesson-summary ga-goal"><span class="ga-goal-label">You will learn</span>{{ frontmatter.goal }}</p>
     <p v-else-if="frontmatter.summary" class="ga-lesson-summary">{{ frontmatter.summary }}</p>
-    <!-- one quiet meta line: lectures · review state · sources -->
-    <p v-if="status || (isConcept && lectureTags.length) || sources.length" :class="['ga-status', status?.status]">
+    <!-- one quiet meta line: lectures · reading time · review state · sources -->
+    <p v-if="status || (isConcept && lectureTags.length) || sources.length || frontmatter.readingTime" :class="['ga-status', status?.status]">
       <template v-if="isConcept"><a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a></template>
+      <span v-if="frontmatter.readingTime" class="ga-read-time" title="Estimated reading time, figures included">{{ frontmatter.readingTime }} min read</span>
       <span v-if="status" class="ga-status-tag" :title="status.note">{{ status.text }}<span v-if="status.status !== 'draft'" class="ga-sr-only">: {{ status.note }}</span></span>
       <span v-if="status?.status === 'draft'" class="ga-status-note">{{ status.note }}</span>
       <span v-if="audit" class="ga-status-tag audited" :title="audit.title">{{ audit.text }}</span>
