@@ -29,7 +29,7 @@
   --gv-paper: var(--vp-c-bg);
   --gv-faint: #848a94;
   --gv-label-bg: var(--vp-c-bg);
-  --gv-accent: #b9510f;
+  --gv-accent: #a3470c; /* also the text colour of marks: >= 4.5:1 on bg, bg-soft and its own soft tint */
   --gv-accent-soft: #fbe3d1;
   --gv-tree: #2463a6;
   --gv-path: #17804f;
@@ -58,7 +58,7 @@
   /* pseudocode tokens */
   --ga-pc-kw: #a2286c; --ga-pc-proc: #1d5fa8; --ga-pc-ds: #0c6b60; --ga-pc-var: #7a4a00; --ga-pc-const: #a8321b; --ga-pc-op: #5b3e9e;
   --ga-box-bg: #f5f3ef;
-  --ga-ok: #17804f;
+  --ga-ok: #137346; /* text on bg-soft and on tints, so darker than --gv-path */
   --ga-no: #b8322a;
   --ga-radius: 6px;
 }
@@ -381,8 +381,8 @@
 /* the link in the text: a focusable button that looks like a dotted link in the accent colour */
 .vp-doc .ga-mark { all: unset; cursor: pointer; color: var(--gv-accent); text-decoration: underline dotted 1px; text-underline-offset: 0.18em; font-weight: 500; }
 .vp-doc .ga-mark:hover, .vp-doc .ga-mark[aria-pressed="true"] { background: color-mix(in srgb, var(--gv-accent) 14%, transparent); }
-/* same weight as a live mark: a step change must not re-wrap the text and shift the steps */
-.vp-doc .ga-mark.ga-mark-inert { color: var(--vp-c-text-3); text-decoration-color: var(--vp-c-divider); cursor: default; }
+/* text-2, not text-3: it sits on the active step's accent tint; same weight as a live mark: a step change must not re-wrap the text and shift the steps */
+.vp-doc .ga-mark.ga-mark-inert { color: var(--vp-c-text-2); text-decoration-color: var(--vp-c-divider); cursor: default; }
 .vp-doc .ga-mark.ga-mark-inert:hover { background: none; }
 .vp-doc .ga-mark:focus-visible { outline: 2px solid var(--gv-accent); outline-offset: 2px; border-radius: 2px; }
 
