@@ -633,7 +633,7 @@ fonts, colour per kind of entry, coloured keywords, IDE-style pseudocode, wider 
 lecture progress, continue link, mark for review, copy links, open all proofs, recall mode,
 print styles, procedure tooltips from `content/procedures.yaml`), fixes from a headed browser
 QA (`fix(qa)` commits), Phases 8, 8b (lecture 06 written from the supplementary readings,
-owner-approved), 9 planned above; 9 new pages committed (Done cells).
+owner-approved), 9 planned above; 12 new pages and the MA015 exam page committed (Done cells).
 
 Open when this session ended:
 - Everything written is committed and checked (last: 4e2a99c, incl. `site/exam/ma015.md`).
