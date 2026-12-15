@@ -70,7 +70,7 @@ export default defineConfig({
     if (page.frontmatter.chapter) page.frontmatter.aside = false
     const pn = pager.get(page.relativePath.replace(/\.md$/, ''))
     if (pn) { page.frontmatter.prev ??= pn.prev; page.frontmatter.next ??= pn.next }
-    // lesson header shows "N min read"
+    // lesson header shows "~N min to study"
     if (page.frontmatter.course && (page.frontmatter.chapter || page.frontmatter.lecture)) {
       try { page.frontmatter.readingTime = readingMinutes(fs.readFileSync(path.join(siteConfig.srcDir, page.filePath), 'utf8')) } catch { /* no estimate */ }
     }
@@ -102,6 +102,7 @@ export default defineConfig({
       { text: 'Practice', link: '/practice/', activeMatch: '^/practice/' },
       { text: 'Exam prep', link: '/exam/', activeMatch: '^/exam/' },
       { text: 'Playground', link: '/playground', activeMatch: '^/playground' },
+      { text: 'Progress', link: '/progress', activeMatch: '^/progress' },
       { text: 'Settings', link: '/settings', activeMatch: '^/settings' },
     ],
     sidebar: {

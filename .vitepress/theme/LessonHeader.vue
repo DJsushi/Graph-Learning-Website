@@ -5,6 +5,7 @@ import LessonDone from './LessonDone.vue'
 import ConceptTools from './ConceptTools.vue'
 import { data } from '../data/site.data'
 import { auditTag, statusTag } from '../../packages/content/status'
+import { formatMinutes } from '../../packages/content/reading'
 
 const { frontmatter } = useData()
 const router = useRouter()
@@ -49,7 +50,7 @@ onMounted(async () => {
     <!-- one quiet meta line: lectures · reading time · review state · sources -->
     <p v-if="status || (isConcept && lectureTags.length) || sources.length || frontmatter.readingTime" :class="['ga-status', status?.status]">
       <template v-if="isConcept"><a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a></template>
-      <span v-if="frontmatter.readingTime" class="ga-read-time" title="Estimated reading time, figures included">{{ frontmatter.readingTime }} min read</span>
+      <span v-if="frontmatter.readingTime" class="ga-read-time" title="Estimated study time: reading carefully (proofs slower than prose), stepping through the figures and trying the exercises and quizzes">~{{ formatMinutes(frontmatter.readingTime) }} to study</span>
       <span v-if="status" class="ga-status-tag" :title="status.note">{{ status.text }}<span v-if="status.status !== 'draft'" class="ga-sr-only">: {{ status.note }}</span></span>
       <span v-if="status?.status === 'draft'" class="ga-status-note">{{ status.note }}</span>
       <span v-if="audit" class="ga-status-tag audited" :title="audit.title">{{ audit.text }}</span>

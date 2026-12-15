@@ -33,6 +33,7 @@ import MockExam from './components/MockExam.vue'
 import Playground from './components/Playground.vue'
 import ReferenceSearch from './components/ReferenceSearch.vue'
 import Settings from './components/Settings.vue'
+import ProgressStats from './components/ProgressStats.vue'
 
 export default {
   extends: DefaultTheme,
@@ -59,6 +60,6 @@ export default {
     app.component('MarkLink', MarkLink)
     app.component('Walkthrough', Walkthrough)
     app.component('WalkthroughStep', WalkthroughStep)
-    for (const [name, c] of Object.entries({ HomePage, CourseIndex, PracticeOverview, ExamRevision, FlashcardDeck, Flashcard, RandomDrills, QuizSession, MockExam, Playground, ReferenceSearch, Settings })) app.component(name, c)
+    for (const [name, c] of Object.entries({ HomePage, CourseIndex, PracticeOverview, ExamRevision, FlashcardDeck, Flashcard, RandomDrills, QuizSession, MockExam, Playground, ReferenceSearch, Settings, ProgressStats })) app.component(name, c)
   },
 } satisfies Theme
