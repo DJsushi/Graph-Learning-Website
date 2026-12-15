@@ -746,6 +746,24 @@ a.ga-lesson-tag:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-
 @media (prefers-reduced-motion: no-preference) { .ga-ref-preview { animation: ga-pop 0.12s ease-out; } }
 @keyframes ga-pop { from { opacity: 0; } }
 
+/* procedure tooltips in pseudocode (ProcTip.vue) */
+.ga-pseudo a.ga-proc { text-decoration: none; border-radius: 2px; }
+.ga-pseudo a.ga-proc.ga-ds { text-decoration: underline dotted 1px; text-underline-offset: 0.3em; }
+.ga-pseudo a.ga-proc:hover, .ga-pseudo a.ga-proc:focus-visible { text-decoration: underline solid 1px; text-underline-offset: 0.3em; }
+.ga-pseudo a.ga-proc:focus-visible { outline: 2px solid var(--ga-alg); outline-offset: 1px; }
+.ga-proc-tip {
+  position: fixed; z-index: 210; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 8px 12px;
+  border: 1px solid var(--vp-c-divider); border-left: 3px solid var(--ga-alg); border-radius: 8px; background: var(--vp-c-bg); color: var(--vp-c-text-1);
+  box-shadow: var(--ga-shadow-float); font-family: var(--vp-font-family-base); font-size: 0.875rem; line-height: 1.5;
+}
+.ga-proc-tip p { margin: 2px 0; }
+.ga-proc-tip a { color: var(--ga-alg); text-decoration: none; }
+.ga-proc-tip a:hover, .ga-proc-tip a:focus-visible { text-decoration: underline; }
+.ga-proc-tip-name { font-family: var(--vp-font-family-mono); font-weight: 600; }
+.ga-proc-tip-cost { color: var(--vp-c-text-2); }
+.ga-proc-tip-go { display: inline-block; margin-top: 2px; font-size: 0.8rem; }
+@media (prefers-reduced-motion: no-preference) { .ga-proc-tip { animation: ga-pop 0.12s ease-out; } }
+
 /* reference search (/reference) */
 .ga-refsearch { margin: 1rem 0 1.5rem; }
 .ga-refsearch .ga-field { margin-bottom: 0.25rem; }

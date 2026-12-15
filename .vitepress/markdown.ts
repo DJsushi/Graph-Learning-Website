@@ -8,6 +8,7 @@ import {
   loadContent, parseContainerInfo, resolveTarget, parseMarkRef, anchorId, KIND_NAMES, CONTAINER_TYPES, STATEMENT_TYPES, sourceTag,
   type ContentIndex,
 } from '../packages/content/index'
+import { loadProcedures, lookupProcedure } from '../packages/content/procedures'
 import { ALGORITHMS, pseudocodeId } from '../packages/graph-core/src/algorithms'
 import { parseKV } from '../packages/graph-core/src/dsl/parser'
 import { KATEX_MACROS } from '../packages/graph-vue/src/katexMacros'
@@ -78,7 +79,21 @@ const DS_OPS: Record<string, string> = {
   'INIT': 'priority queue', 'INSERT': 'priority queue', 'EXTRACT-MIN': 'priority queue', 'DECREASE-KEY': 'priority queue', 'IS-EMPTY': 'priority queue',
 }
 
-export function highlightPseudo(html: string): string {
+/** What a procedure name links to and shows in its tooltip (ProcTip.vue). */
+export type ProcTip = { description: string; cost?: string; href: string }
+export type ProcLookup = (name: string) => ProcTip | undefined
+
+/** Procedure tooltips for the pseudocode of algorithm container `alg` (content/procedures.yaml). */
+export function procLookup(index: ContentIndex, alg?: string): ProcLookup {
+  const procs = loadProcedures(ROOT)
+  return name => {
+    const p = lookupProcedure(procs, name, alg)
+    const r = p && resolveTarget(index, p.ref)
+    return p && r ? { description: p.description, cost: p.cost, href: BASE + r.href.slice(1) } : undefined
+  }
+}
+
+export function highlightPseudo(html: string, proc?: ProcLookup): string {
   return html.replace(PSEUDO_TOKENS, (word, kw?: string, name?: string, lit?: string, sym?: string, v?: string, op?: string, at = 0) => {
     if (kw) return `<span class="ga-kw">${kw}</span>`
     if (lit || sym) return `<span class="ga-const">${word}</span>`
@@ -87,7 +102,9 @@ export function highlightPseudo(html: string): string {
     if (name!.length < 3) return `<span class="ga-var">${name}</span>`
     const call = html[at + name!.length] === '('
     const ds = call ? DS_OPS[name!] : undefined
-    // data-proc: a stable hook for procedure tooltips
+    // data-proc: a stable hook for procedure tooltips; a registered procedure becomes a link to its definition with the tooltip text in data-*
+    const tip = call ? proc?.(name!) : undefined
+    if (tip) return `<a class="ga-proc${ds ? ' ga-ds' : ''}" data-proc="${name}" href="${escapeHtml(tip.href)}" data-tip="${escapeHtml(tip.description)}"${tip.cost ? ` data-cost="${escapeHtml(tip.cost)}"` : ''}>${name}</a>`
     if (ds) return `<span class="ga-proc ga-ds" data-proc="${name}" title="${ds} operation">${name}</span>`
     if (call) return `<span class="ga-proc" data-proc="${name}">${name}</span>`
     // an all-caps word that is not called: a constant or a named result (NOT GRAPHIC, MST)
@@ -95,7 +112,7 @@ export function highlightPseudo(html: string): string {
   })
 }
 
-export function renderPseudo(code: string): string {
+export function renderPseudo(code: string, proc?: ProcLookup): string {
   const lines = code.replace(/\s+$/, '').split('\n').map(line => {
     let label = ''
     const m = /^(.*?)(\/\/.*?)?@([\w-]+)\s*$/.exec(line)
@@ -106,7 +123,7 @@ export function renderPseudo(code: string): string {
       text = m[1].replace(/\s+$/, '') + (comment ? `   // ${comment}` : '')
     }
     const [codePart, ...commentParts] = text.split('//')
-    let html = highlightPseudo(escapeHtml(codePart))
+    let html = highlightPseudo(escapeHtml(codePart), proc)
     if (commentParts.length) html += `<span class="ga-pseudo-comment">//${escapeHtml(commentParts.join('//'))}</span>`
     // the player marks the current line by replacing exactly `<span class="ga-line" data-label="…">` (PlayerWidget.vue)
     if (!label && !html.trim()) return '<span class="ga-line ga-blank"> </span>'
@@ -122,6 +139,9 @@ export function setupMarkdown(md: MarkdownIt) {
     render: (content: string, displayMode: boolean, env: any) => renderTex(content, displayMode, env?.relativePath),
   })
 
+  // containers open at the current token (the container rules below push and pop)
+  const opened: { type: string; id?: string }[] = []
+
   // ---- fences: graph and pseudo ----
   const fence = md.renderer.rules.fence!
   md.renderer.rules.fence = (tokens, idx, options, env, self) => {
@@ -136,12 +156,13 @@ export function setupMarkdown(md: MarkdownIt) {
       const pseudo = pseudoId ? index.pseudocode.get(pseudoId) : undefined
       const payload = {
         id: kv.id, info: kv, source: linkRefs(index, token.content),
-        pseudocode: pseudo ? { id: pseudoId, html: renderPseudo(pseudo).replace(' v-pre', '') } : undefined,
+        pseudocode: pseudo ? { id: pseudoId, html: renderPseudo(pseudo, procLookup(index, pseudoId)).replace(' v-pre', '') } : undefined,
       }
       const anchor = kv.id ? ` id="fig-${anchorId(kv.id)}"` : ''
       return `<div class="ga-figure-anchor"${anchor}><GraphBlock data="${b64(JSON.stringify(payload))}" /></div>\n`
     }
-    if (/^pseudo(\s|$)/.test(info)) return renderPseudo(token.content)
+    // the tooltips follow the meaning of a procedure name in the enclosing algorithm
+    if (/^pseudo(\s|$)/.test(info)) return renderPseudo(token.content, procLookup(contentFor(env), opened.findLast(o => o.type === 'algorithm')?.id))
     return fence(tokens, idx, options, env, self)
   }
 
@@ -174,7 +195,6 @@ export function setupMarkdown(md: MarkdownIt) {
   })
 
   // ---- containers ----
-  const opened: { type: string }[] = []
   for (const type of CONTAINER_TYPES) {
     // markdown-it-container's types target a different markdown-it version than VitePress bundles
     md.use(container as any, type, {
@@ -182,7 +202,7 @@ export function setupMarkdown(md: MarkdownIt) {
       render: (tokens: any[], idx: number, _o: any, env: any) => {
         const tok = tokens[idx]
         if (tok.nesting === 1) {
-          opened.push({ type })
+          opened.push({ type, id: parseContainerInfo(tok.info.trim().slice(type.length)).id })
           return openContainer(type, tok.info.trim().slice(type.length), env, tok)
         }
         opened.pop()

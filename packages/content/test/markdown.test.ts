@@ -118,3 +118,12 @@ it('tints ref links by kind and marks the first top-level theorem or algorithm o
   expect(html).toMatch(/class="ga-box ga-theorem ga-statement ga-key" id="thm-b"/)
   expect(md.render(src, { frontmatter: { course: 'theory', lecture: 1 } })).not.toContain('ga-key')
 }, 30_000)
+
+it('gives a pseudo fence the procedure tooltips of its enclosing algorithm', async () => {
+  const md = await createMarkdownRenderer(process.cwd(), { attrs: { disable: true }, config: m => setupMarkdown(m) })
+  const fence = ['```pseudo', 'AUGMENT(vw)', '```']
+  const matching = md.render(['::: algorithm {#alg:matching-augment}', ...fence, ':::'].join('\n'), {})
+  expect(matching).toMatch(/<a class="ga-proc" data-proc="AUGMENT" href="\/algorithms\/matchings\/alternating-trees#alg-matching-augment" data-tip="Swaps M[^"]*" data-cost="O\(n\)">/)
+  const flows = md.render(fence.join('\n'), {})
+  expect(flows).toContain('href="/algorithms/flows/augmenting-paths#alg-augment"')
+}, 30_000)

@@ -9,6 +9,7 @@ import { REFERENCE_KINDS } from '../packages/content/pages'
 import { entryHashes, lockErrors } from '../packages/content/lock'
 import { structureChecks } from '../packages/content/structure'
 import { budgetChecks } from '../packages/content/budget'
+import { loadProcedures, lookupProcedure, procedureCalls } from '../packages/content/procedures'
 import { parseGraph, parseCall, parseKV } from '../packages/graph-core/src/dsl/parser'
 import { ALGORITHMS, pseudocodeId } from '../packages/graph-core/src/algorithms'
 import { PREDICATES } from '../packages/graph-core/src/predicates'
@@ -41,6 +42,21 @@ warnings.push(...budget.warnings)
 for (const c of index.containers) {
   if (c.attrs.source && !sourceTag(c.attrs.source))
     errors.push(`${where(c.lesson.file, c.line)} source="${c.attrs.source}" should be "<theory|algorithms>/<document> p<page>", e.g. theory/2026-09-29 p1–2`)
+}
+
+// Procedure registry (content/procedures.yaml): every ref resolves; every procedure called in pseudocode has an entry.
+const procedures = loadProcedures(root)
+for (const p of procedures) {
+  for (const [alg, info] of [['', p], ...Object.entries(p.in ?? {})] as const) {
+    const at = `content/procedures.yaml ${p.name}${alg ? ` in ${alg}` : ''}:`
+    if (!resolveTarget(index, info.ref)) errors.push(`${at} unknown ref ${info.ref}`)
+    if (alg && index.byId.get(alg)?.type !== 'algorithm') errors.push(`${at} ${alg} is not an algorithm container`)
+    if (!info.description || info.description.split(/\s+/).length > 20) errors.push(`${at} description must be one line of at most 20 words`)
+  }
+}
+for (const [alg, code] of index.pseudocode) {
+  for (const name of new Set(procedureCalls(code)))
+    if (!lookupProcedure(procedures, name, alg)) warnings.push(`${where(index.byId.get(alg)!.lesson.file, index.byId.get(alg)!.line)} [${alg}] procedure ${name} has no entry in content/procedures.yaml`)
 }
 
 for (const r of index.refs) {
