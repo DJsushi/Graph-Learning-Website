@@ -26,6 +26,7 @@ function applyRecall() {
     else { el.removeAttribute('tabindex'); el.removeAttribute('role'); el.removeAttribute('aria-label') }
   })
 }
+const openShortcuts = () => dispatchEvent(new Event('ga:shortcuts'))
 function toggleRecall() { settings.recall = !settings.recall; saveSettings(); applyRecall() }
 
 function reveal(el: HTMLElement) {
@@ -67,6 +68,7 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
   <div class="ga-tools" role="group" aria-label="Page tools">
     <button v-if="hasProofs" type="button" class="ga-tool" @click="toggleProofs">{{ allOpen ? 'Close all proofs' : 'Open all proofs' }}</button>
     <button v-if="hasRecall" type="button" class="ga-tool" :aria-pressed="settings.recall" @click="toggleRecall">Recall mode: {{ settings.recall ? 'on' : 'off' }}</button>
+    <button type="button" class="ga-tool" aria-keyshortcuts="Shift+?" title="Keyboard shortcuts (?)" @click="openShortcuts">Shortcuts <kbd class="ga-tool-key">?</kbd></button>
     <details class="ga-legend">
       <summary class="ga-tool">Colour key</summary>
       <span class="ga-legend-items"><span v-for="[k, t] in LEGEND" :key="k" class="ga-legend-item"><i :style="{ background: `var(--ga-${k})` }" aria-hidden="true"></i>{{ t }}</span></span>
@@ -81,6 +83,8 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
 .ga-tool:hover { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
 .ga-tool[aria-pressed="true"] { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
 .ga-tool:focus-visible, html.ga-recall :is(.ga-box-body, .ga-proof-body):focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.ga-tool-key { font: inherit; font-size: 0.85em; opacity: 0.7; }
+@media (hover: none) { .ga-tool-key { display: none; } }
 .ga-tools-note { color: var(--vp-c-text-2); }
 .ga-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 .ga-legend-items { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
