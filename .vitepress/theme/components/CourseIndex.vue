@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from '../../data/site.data'
+import ReviewList from './ReviewList.vue'
 import { doneCount, lastVisited, loadProgress, progress } from '@gv/progress'
 
 const props = defineProps<{ course: 'theory' | 'algorithms' }>()
@@ -18,15 +19,11 @@ const resume = computed(() => {
   const l = p && [...lessons.value, ...pages.value].find(x => x.path === p)
   return l ? { path: l.path, title: l.title } : undefined
 })
-const review = computed(() => pages.value.concat(lessons.value as any).filter(l => progress.review[l.path]))
 </script>
 
 <template>
   <p v-if="resume" class="ga-course-resume"><a class="ga-btn ga-btn-primary" :href="withBase(`/${resume.path}`)">Continue where you left off: {{ resume.title }}</a></p>
-  <section v-if="review.length" class="ga-course-review">
-    <h2 id="to-review">To review</h2>
-    <ul><li v-for="l in review" :key="l.path"><a :href="withBase(`/${l.path}`)">{{ l.title }}</a></li></ul>
-  </section>
+  <ReviewList :course="course" />
   <ol class="ga-lesson-list">
     <li v-for="l in lessons" :key="l.path" class="ga-lesson-card">
       <a :href="withBase(`/${l.path}`)" class="ga-lesson-link" :class="{ 'is-done': progress.done[l.path] }">
@@ -51,5 +48,4 @@ const review = computed(() => pages.value.concat(lessons.value as any).filter(l 
 .ga-lecture-bar { display: block; height: 3px; margin-top: 0.4rem; border-radius: 2px; background: var(--vp-c-divider); overflow: hidden; }
 .ga-lecture-bar > span { display: block; height: 100%; background: var(--ga-ok); }
 .ga-course-resume { margin: 0 0 1rem; }
-.ga-course-review h2 { margin-top: 0; }
 </style>

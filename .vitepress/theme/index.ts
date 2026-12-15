@@ -19,6 +19,7 @@ import { h } from 'vue'
 import HomePage from './components/HomePage.vue'
 import CourseIndex from './components/CourseIndex.vue'
 import PracticeOverview from './components/PracticeOverview.vue'
+import ExamRevision from './components/ExamRevision.vue'
 import FlashcardDeck from './components/FlashcardDeck.vue'
 import Flashcard from './components/Flashcard.vue'
 import RandomDrills from './components/RandomDrills.vue'
@@ -40,16 +41,17 @@ export default {
     if (typeof document !== 'undefined') document.addEventListener('click', e => {
       const btn = (e.target as HTMLElement).closest?.<HTMLButtonElement>('.ga-copy-link')
       if (!btn) return
-      navigator.clipboard?.writeText(`${location.origin}${location.pathname}#${btn.dataset.copy}`).then(() => {
-        btn.textContent = 'Copied'
-        setTimeout(() => { btn.textContent = 'Link' }, 1500)
-      }).catch(() => { location.hash = btn.dataset.copy! })
+      const flash = (t: string) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Link' }, 1500) }
+      btn.setAttribute('aria-live', 'polite')
+      if (!navigator.clipboard) { location.hash = btn.dataset.copy!; return flash('Link in address bar') }
+      navigator.clipboard.writeText(`${location.origin}${location.pathname}#${btn.dataset.copy}`).then(() => flash('Copied'))
+        .catch(() => { location.hash = btn.dataset.copy!; flash('Copy failed') })
     })
     app.component('GraphBlock', GraphBlock)
     app.component('QuizBlock', QuizBlock)
     app.component('MarkLink', MarkLink)
     app.component('Walkthrough', Walkthrough)
     app.component('WalkthroughStep', WalkthroughStep)
-    for (const [name, c] of Object.entries({ HomePage, CourseIndex, PracticeOverview, FlashcardDeck, Flashcard, RandomDrills, QuizSession, Playground, ReferenceSearch, Settings })) app.component(name, c)
+    for (const [name, c] of Object.entries({ HomePage, CourseIndex, PracticeOverview, ExamRevision, FlashcardDeck, Flashcard, RandomDrills, QuizSession, Playground, ReferenceSearch, Settings })) app.component(name, c)
   },
 } satisfies Theme

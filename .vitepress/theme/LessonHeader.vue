@@ -49,7 +49,8 @@ onMounted(async () => {
     <!-- one quiet meta line: lectures · review state · sources -->
     <p v-if="status || (isConcept && lectureTags.length) || sources.length" :class="['ga-status', status?.status]">
       <template v-if="isConcept"><a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a></template>
-      <span v-if="status" class="ga-status-tag" :title="status.note">{{ status.text }}<span class="ga-sr-only">: {{ status.note }}</span></span>
+      <span v-if="status" class="ga-status-tag" :title="status.note">{{ status.text }}<span v-if="status.status !== 'draft'" class="ga-sr-only">: {{ status.note }}</span></span>
+      <span v-if="status?.status === 'draft'" class="ga-status-note">{{ status.note }}</span>
       <span v-if="audit" class="ga-status-tag audited" :title="audit.title">{{ audit.text }}</span>
       <span v-if="sources.length">Sources: {{ sources.join(', ') }}</span>
     </p>
@@ -62,3 +63,8 @@ onMounted(async () => {
     </nav>
   </header>
 </template>
+
+<style>
+/* a draft is not an error: neutral colour, explanation visible without hover (beats custom.css .ga-status.draft) */
+.ga-status.draft .ga-status-tag:not(.audited) { color: var(--vp-c-text-2); }
+</style>

@@ -7,7 +7,7 @@ import { exportProgress, importProgress, loadProgress, progress, resetProgress }
 onMounted(loadProgress)
 const solved = (ids: string[]) => ids.filter(id => progress.solved[id]).length
 const total = computed(() => data.totals.exercises)
-const totalSolved = computed(() => data.lessons.reduce((z, l) => z + solved(l.exercises), 0))
+const totalSolved = computed(() => solved([...new Set(data.lessons.flatMap(l => l.exercises))]))
 const msg = ref('')
 
 function download() {

@@ -3,7 +3,7 @@ import { auditedDate, auditTag, statusTag } from '../status'
 
 it('maps frontmatter status to a tag and a visible line', () => {
   expect(statusTag('reviewed')).toMatchObject({ status: 'reviewed', text: 'Checked', note: 'A second reader checked the mathematics on this page.' })
-  expect(statusTag('draft')).toMatchObject({ status: 'draft', text: 'Not checked yet' })
+  expect(statusTag('draft')).toMatchObject({ status: 'draft', text: 'Draft, not yet checked against the slides' })
   expect(statusTag(undefined)).toBeUndefined()
 })
 

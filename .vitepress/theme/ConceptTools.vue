@@ -9,10 +9,15 @@ const route = useRoute()
 const LEGEND = [['def', 'Definition'], ['stmt', 'Theorem, lemma'], ['alg', 'Algorithm'], ['idea', 'Intuition'], ['warn', 'Pitfall'], ['ex', 'Example']]
 const allOpen = ref(false)
 const proofs = () => [...document.querySelectorAll<HTMLDetailsElement>('details.ga-proof')]
-const sync = () => { const p = proofs(); allOpen.value = p.length > 0 && p.every(d => d.open) }
+const hasProofs = ref(false)
+const hasRecall = ref(false)
+const sync = () => {
+  const p = proofs(); hasProofs.value = p.length > 0; allOpen.value = p.length > 0 && p.every(d => d.open)
+  hasRecall.value = !!document.querySelector(HIDDEN)
+}
 function toggleProofs() { const o = !allOpen.value; proofs().forEach(d => { d.open = o }); sync() }
 
-const HIDDEN = '.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-proof-body'
+const HIDDEN = '.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-algorithm > .ga-box-body, .ga-intuition > .ga-box-body, .ga-proof-body'
 function applyRecall() {
   document.documentElement.classList.toggle('ga-recall', settings.recall)
   document.querySelectorAll<HTMLElement>(HIDDEN).forEach(el => {
@@ -60,13 +65,13 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
 
 <template>
   <div class="ga-tools" role="group" aria-label="Page tools">
-    <button type="button" class="ga-tool" @click="toggleProofs">{{ allOpen ? 'Close all proofs' : 'Open all proofs' }}</button>
-    <button type="button" class="ga-tool" :aria-pressed="settings.recall" @click="toggleRecall">Recall mode: {{ settings.recall ? 'on' : 'off' }}</button>
+    <button v-if="hasProofs" type="button" class="ga-tool" @click="toggleProofs">{{ allOpen ? 'Close all proofs' : 'Open all proofs' }}</button>
+    <button v-if="hasRecall" type="button" class="ga-tool" :aria-pressed="settings.recall" @click="toggleRecall">Recall mode: {{ settings.recall ? 'on' : 'off' }}</button>
     <details class="ga-legend">
       <summary class="ga-tool">Colour key</summary>
       <span class="ga-legend-items"><span v-for="[k, t] in LEGEND" :key="k" class="ga-legend-item"><i :style="{ background: `var(--ga-${k})` }" aria-hidden="true"></i>{{ t }}</span></span>
     </details>
-    <span v-if="settings.recall" class="ga-tools-note">Say each statement, definition or proof from its name first, then click it to reveal.</span>
+    <span v-if="hasRecall && settings.recall" class="ga-tools-note">Say each statement, definition or proof from its name first, then click it to reveal.</span>
   </div>
 </template>
 
@@ -84,7 +89,8 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
 .ga-legend[open] > summary { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
 .ga-legend-item { display: inline-flex; align-items: center; gap: 0.35em; color: var(--vp-c-text-2); }
 .ga-legend-item i { width: 0.7em; height: 0.7em; border-radius: 2px; }
-html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-proof-body):not(.ga-revealed) { position: relative; filter: blur(7px); cursor: pointer; user-select: none; transition: filter 0.2s; }
-html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-proof-body):not(.ga-revealed)::after { content: 'Click to reveal'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--vp-c-text-1); filter: none; }
-@media (prefers-reduced-motion: reduce) { html.ga-recall :is(.ga-box-body, .ga-proof-body) { transition: none !important; } }
+html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-algorithm > .ga-box-body, .ga-intuition > .ga-box-body, .ga-proof-body):not(.ga-revealed) { position: relative; cursor: pointer; user-select: none; }
+html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-algorithm > .ga-box-body, .ga-intuition > .ga-box-body, .ga-proof-body):not(.ga-revealed) > * { filter: blur(7px); transition: filter 0.2s; }
+html.ga-recall :is(.ga-statement > .ga-box-body, .ga-definition > .ga-box-body, .ga-algorithm > .ga-box-body, .ga-intuition > .ga-box-body, .ga-proof-body):not(.ga-revealed)::after { content: 'Click to reveal'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--vp-c-text-1); }
+@media (prefers-reduced-motion: reduce) { html.ga-recall :is(.ga-box-body, .ga-proof-body) > * { transition: none !important; } }
 </style>

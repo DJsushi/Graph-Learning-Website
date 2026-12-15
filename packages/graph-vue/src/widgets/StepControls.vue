@@ -44,7 +44,7 @@ function onKey(ev: KeyboardEvent) {
 }
 // page-level keys; a walkthrough step or a focused control that handled the key has already prevented it
 function onDoc(ev: KeyboardEvent) {
-  if (active !== me) return
+  if (active !== me || !visible) return
   const a = stepAction(ev)
   if (!a) return
   ev.preventDefault()
@@ -52,14 +52,25 @@ function onDoc(ev: KeyboardEvent) {
   else set(a === 'next' ? props.modelValue + 1 : a === 'prev' ? props.modelValue - 1 : a === 'first' ? 0 : props.count - 1)
 }
 const claim = () => { active = me }
+const release = () => { if (active === me) active = undefined }
+// off-screen players must not swallow the page's keys
+let visible = true
+let io: IntersectionObserver | undefined
 onMounted(() => {
   loadSettings()
   document.addEventListener('keydown', onDoc)
   root.value?.parentElement?.addEventListener('pointerenter', claim)
   root.value?.parentElement?.addEventListener('focusin', claim)
+  root.value?.parentElement?.addEventListener('pointerleave', release)
+  root.value?.parentElement?.addEventListener('focusout', release)
+  if (root.value && typeof IntersectionObserver !== 'undefined') {
+    io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting })
+    io.observe(root.value)
+  }
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  io?.disconnect()
   document.removeEventListener('keydown', onDoc)
   if (active === me) active = undefined
 })

@@ -274,6 +274,7 @@ export function sourceTag(source: string): string | undefined {
   if (!parts.length || parts.includes(null)) return undefined
   return parts.map(m => {
     const [, course, doc, pages] = m!
-    return `${course === 'theory' ? 'Lecture' : 'Slides'} ${doc}, ${/[–,]/.test(pages) ? 'pp.' : 'p.'} ${pages.replace(/p/g, '')}`
+    const label = doc.startsWith('supplementary/') ? `Suppl. ${doc.slice(14)}` : `${course === 'theory' ? 'Lecture' : 'Slides'} ${doc}`
+    return `${label}, ${/[–,]/.test(pages) ? 'pp.' : 'p.'} ${pages.replace(/p/g, '')}`
   }).join('; ')
 }
