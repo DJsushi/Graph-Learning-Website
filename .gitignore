@@ -18,6 +18,6 @@ dist/
 .vitepress/cache/
 .vitepress/dist/
 # lecture material (not redistributed)
-# resources/
+resources/
 .vitepress/cache/
 .vitepress/dist/
