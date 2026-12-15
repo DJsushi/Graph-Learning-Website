@@ -51,12 +51,14 @@
   --gv-group: rgba(47, 93, 138, 0.10);
 
   /* one hue per kind of content (boxes, keywords, ref links, legend, flashcards); text >= 4.5:1 on its tint and on bg */
-  --ga-def: #1f5c99;  --ga-def-bg: #eef4fb;
-  --ga-stmt: #5b3e9e; --ga-stmt-bg: #f3f0fa;
-  --ga-alg: #0c6b60;  --ga-alg-bg: #ebf5f3;
-  --ga-idea: #8a5300; --ga-idea-bg: #fcf4e4;
-  --ga-warn: #b02c26; --ga-warn-bg: #fcefed;
-  --ga-ex: #4b6650;   --ga-ex-bg: #f0f4f0;
+  /* definition red, statement violet, algorithm blue, intuition green, pitfall yellow, example slate. -rule is the bar
+     (yellow is too light for text, so its text is a dark ochre); text >= 4.5:1 on bg, its tint and its header tint */
+  --ga-def: #a8231c;  --ga-def-bg: #fdf1ef;  --ga-def-rule: #c62f26;
+  --ga-stmt: #5b3e9e; --ga-stmt-bg: #f4f1fb; --ga-stmt-rule: #6a4bb0;
+  --ga-alg: #1f5c99;  --ga-alg-bg: #eef4fb;  --ga-alg-rule: #2f6fb0;
+  --ga-idea: #1d6b36; --ga-idea-bg: #eef7f0; --ga-idea-rule: #2e8b4a;
+  --ga-warn: #745500; --ga-warn-bg: #fdf7e1; --ga-warn-rule: #cf9a00;
+  --ga-ex: #4a5668;   --ga-ex-bg: #f1f3f6;   --ga-ex-rule: #6b7a90;
   /* chapter swatches in the sidebar (non-text, >= 3:1 on bg); section headings in a quiet ink */
   --ga-ch-0: #2f6fb0; --ga-ch-1: #8a4fb5; --ga-ch-2: #1d8a7a; --ga-ch-3: #b8740f; --ga-ch-4: #c0473a; --ga-ch-5: #4f8a2a; --ga-ch-6: #b0457f; --ga-ch-7: #5a6f90;
   --ga-heading: #24405f;
@@ -111,12 +113,12 @@
   --gv-sink: #43242a;
   --gv-group: rgba(140, 184, 228, 0.12);
 
-  --ga-def: #8dbcf0;  --ga-def-bg: #18212c;
-  --ga-stmt: #b9a7f2; --ga-stmt-bg: #1e1b2b;
-  --ga-alg: #5ccdbc;  --ga-alg-bg: #132422;
-  --ga-idea: #eeb75c; --ga-idea-bg: #272015;
-  --ga-warn: #ff9184; --ga-warn-bg: #2c1a19;
-  --ga-ex: #a3c4a9;   --ga-ex-bg: #1a211c;
+  --ga-def: #ff8f85;  --ga-def-bg: #2a1817;  --ga-def-rule: #e5554b;
+  --ga-stmt: #b9a7f2; --ga-stmt-bg: #1e1b2b; --ga-stmt-rule: #8f78e0;
+  --ga-alg: #8dbcf0;  --ga-alg-bg: #18212c;  --ga-alg-rule: #5f95d0;
+  --ga-idea: #7fd396; --ga-idea-bg: #142319; --ga-idea-rule: #46a866;
+  --ga-warn: #f2cc5a; --ga-warn-bg: #272111; --ga-warn-rule: #e0b030;
+  --ga-ex: #aab6c8;   --ga-ex-bg: #1b1f26;   --ga-ex-rule: #7d8aa0;
   --ga-ch-0: #79aee6; --ga-ch-1: #c39ae6; --ga-ch-2: #5ccdbc; --ga-ch-3: #eeb75c; --ga-ch-4: #ff9184; --ga-ch-5: #9ccf6e; --ga-ch-6: #f08cc4; --ga-ch-7: #a3b4cf;
   --ga-heading: #c4d5ea;
   --ga-pc-kw: #f08cc4; --ga-pc-proc: #8dbcf0; --ga-pc-ds: #5ccdbc; --ga-pc-var: #e8b86a; --ga-pc-const: #ff9a7a; --ga-pc-op: #b9a7f2;
@@ -147,34 +149,43 @@
 .ga-math-block { overflow-x: auto; overflow-y: hidden; margin: 1em 0; }
 .vp-doc .katex { font-size: 1.04em; }
 
-/* ---------- boxes: one hue per kind (tint, left rule, label, title). Statements, definitions and algorithms are strongest;
-   intuition, example and pitfall are lighter; remark and proof stay neutral. ---------- */
+/* ---------- boxes: a tinted card per kind. A 3px bar in the kind colour, a hairline in the same hue, a header row with
+   the kind's glyph and label on a slightly deeper tint, the body on the soft tint. Remark and proof stay neutral. ---------- */
 .vp-doc .ga-box {
-  --k: var(--vp-c-text-2); --k-bg: transparent; --k-rule: var(--k);
-  margin: 1.75em 0;
-  padding: 0.65em 1rem 0.4em 1.25rem;
-  border-left: 3px solid var(--k-rule);
+  --k: var(--vp-c-text-2); --k-bg: var(--vp-c-bg-soft); --k-rule: var(--vp-c-text-3); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5v.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ga-box-pl: 1rem; --ga-box-pr: 1rem;
+  margin: 1.75em 0; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--k-rule) 24%, transparent); border-left: 3px solid var(--k-rule);
   background: var(--k-bg);
-  border-radius: 0 var(--ga-radius) var(--ga-radius) 0;
+  border-radius: var(--ga-radius);
   scroll-margin-top: calc(var(--vp-nav-height) + 16px);
 }
 @media (min-width: 960px) {
-  /* hang the rule in the margin so the box text keeps the prose edge */
-  .vp-doc .ga-box { margin-left: -1.25rem; padding-left: calc(1.25rem - 3px); }
+  /* hang the bar in the margin so the box text keeps the prose edge */
+  .vp-doc .ga-box { margin-left: -1.25rem; --ga-box-pl: calc(1.25rem - 3px); }
   .vp-doc > div > .ga-box { max-width: calc(var(--ga-measure) + 2.25rem); }
 }
-.vp-doc .ga-definition { --k: var(--ga-def); --k-bg: var(--ga-def-bg); }
-.vp-doc :is(.ga-statement, .ga-claim) { --k: var(--ga-stmt); --k-bg: var(--ga-stmt-bg); }
-.vp-doc .ga-algorithm { --k: var(--ga-alg); --k-bg: var(--ga-alg-bg); }
-.vp-doc .ga-intuition { --k: var(--ga-idea); --k-bg: color-mix(in srgb, var(--ga-idea-bg) 65%, var(--vp-c-bg)); }
-.vp-doc .ga-pitfall { --k: var(--ga-warn); --k-bg: color-mix(in srgb, var(--ga-warn-bg) 65%, var(--vp-c-bg)); }
-.vp-doc :is(.ga-example, .ga-exercise) { --k: var(--ga-ex); --k-bg: color-mix(in srgb, var(--ga-ex-bg) 65%, var(--vp-c-bg)); }
-/* secondary kinds: thinner rule, quieter head */
-.vp-doc :is(.ga-intuition, .ga-pitfall, .ga-example, .ga-exercise, .ga-remark, .ga-claim) { border-left-width: 2px; padding-top: 0.5em; }
+.vp-doc .ga-definition { --k: var(--ga-def); --k-bg: var(--ga-def-bg); --k-rule: var(--ga-def-rule); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vp-doc :is(.ga-statement, .ga-claim) { --k: var(--ga-stmt); --k-bg: var(--ga-stmt-bg); --k-rule: var(--ga-stmt-rule); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l9 9-9 9-9-9z' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vp-doc .ga-algorithm { --k: var(--ga-alg); --k-bg: var(--ga-alg-bg); --k-rule: var(--ga-alg-rule); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h11M4 12h8M4 18h11M17 9l3 3-3 3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vp-doc .ga-intuition { --k: var(--ga-idea); --k-bg: var(--ga-idea-bg); --k-rule: var(--ga-idea-rule); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vp-doc .ga-pitfall { --k: var(--ga-warn); --k-bg: var(--ga-warn-bg); --k-rule: var(--ga-warn-rule); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l10 18H2zM12 10v4.5M12 17.5v.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vp-doc :is(.ga-example, .ga-exercise) { --k: var(--ga-ex); --k-bg: var(--ga-ex-bg); --k-rule: var(--ga-ex-rule); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l4-1 11-11-3-3L5 16zM14 7l3 3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vp-doc .ga-box > .ga-box-head {
+  margin: 0; padding: 0.5em var(--ga-box-pr) 0.45em var(--ga-box-pl);
+  background: color-mix(in srgb, var(--k-rule) 10%, var(--k-bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--k-rule) 18%, transparent);
+  border-radius: 0 calc(var(--ga-radius) - 1px) 0 0;
+}
+.vp-doc .ga-box > .ga-box-body { padding: 0.8em var(--ga-box-pr) 0.85em var(--ga-box-pl); }
 .vp-doc .ga-box-head { font-weight: 600; margin-bottom: 0.35em; line-height: 1.5; }
 .vp-doc .ga-box-head h4 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; scroll-margin-top: calc(var(--vp-nav-height) + 32px); }
 /* all-small-caps draws capitals at x-height, so 1rem reads like a 13px label */
 .vp-doc .ga-box-kind { font: 600 1rem/1.4 var(--vp-font-family-base); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--k); }
+.vp-doc .ga-box > .ga-box-head .ga-box-kind::before {
+  content: ''; display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.14em;
+  background: currentColor; -webkit-mask: var(--k-icon) center / contain no-repeat; mask: var(--k-icon) center / contain no-repeat;
+}
 .vp-doc .ga-box-title { font-weight: 600; color: var(--vp-c-text-1); }
 .vp-doc :is(.ga-definition, .ga-statement, .ga-algorithm) > .ga-box-head .ga-box-title { color: var(--k); }
 /* emphasis: one highlighter for every bold phrase, a low band under the words in the hue of the box it sits in (brand blue
@@ -190,15 +201,15 @@
 /* a statement reads a touch heavier than the prose around it (static, the variable serif allows 450) */
 .vp-doc .ga-statement > .ga-box-body { font-weight: 450; }
 /* remarks: a quiet grey card, so an aside reads as an aside; material beyond the lectures gets a dashed rule */
-.vp-doc .ga-remark { --k-bg: var(--vp-c-bg-soft); --k-rule: var(--vp-c-text-3); }
+.vp-doc .ga-remark { --k-bg: var(--vp-c-bg-soft); --k-rule: var(--vp-c-text-3); }  /* the neutral default, named */
 .vp-doc .ga-box.ga-extra { border-left-style: dashed; }
 /* the page's main result: first theorem or algorithm of a concept page (markdown.ts) */
-.vp-doc .ga-box.ga-key { border-left-width: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, transparent); }
+.vp-doc .ga-box.ga-key { border-color: color-mix(in srgb, var(--k-rule) 45%, transparent); border-left-color: var(--k-rule); box-shadow: var(--ga-shadow-sm); }
 .vp-doc .ga-key-tag { margin-left: 0.6em; padding: 0 0.45em; border-radius: var(--ga-radius-sm); font: 600 var(--ga-text-sm)/1.6 var(--vp-font-family-base); color: var(--vp-c-bg); background: var(--k); vertical-align: 0.1em; white-space: nowrap; }
 .vp-doc .ga-uses { margin: -0.6em 0 2em; font-size: var(--ga-text-md); color: var(--vp-c-text-2); }
 .vp-doc .ga-uses p { margin: 0.2em 0; }
 .vp-doc .ga-box-body > :first-child { margin-top: 0; }
-.vp-doc .ga-box-body > :last-child { margin-bottom: 0.5em; }
+.vp-doc .ga-box-body > :last-child { margin-bottom: 0; }
 .vp-doc div.ga-exercise:not(.ga-box) { padding: 0.1em 0 0.1em 1.25rem; border-left: 2px solid var(--vp-c-divider); }
 .vp-doc :is(.ga-badge, .ga-box-src) {
   margin-left: 0.5em; font: 500 var(--ga-text-sm) var(--vp-font-family-base); color: var(--vp-c-text-2); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -754,7 +765,7 @@ a.ga-lesson-tag { color: inherit; }
 a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 .ga-status-tag { font-weight: 500; }
 .ga-status.reviewed .ga-status-tag, .ga-status .ga-status-tag.audited { color: var(--ga-ok); }
-.ga-status.draft .ga-status-tag:not(.audited) { color: var(--ga-idea); }
+.ga-status.draft .ga-status-tag:not(.audited) { color: var(--ga-warn); }
 .ga-lesson-pages-head { margin: 0; font-size: var(--ga-text-md); font-weight: 600; color: var(--vp-c-text-2); }
 .ga-lesson-pages { margin-top: 1rem; }
 .ga-lesson-pages a { color: var(--vp-c-brand-1); font-weight: 500; }

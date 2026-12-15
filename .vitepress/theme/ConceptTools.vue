@@ -71,7 +71,7 @@ watch(() => route.path, async () => { await nextTick(); applyRecall(); sync() })
     <button type="button" class="ga-tool" aria-keyshortcuts="Shift+?" title="Keyboard shortcuts (?)" @click="openShortcuts">Shortcuts <kbd class="ga-tool-key">?</kbd></button>
     <details class="ga-legend">
       <summary class="ga-tool">Colour key</summary>
-      <span class="ga-legend-items"><span v-for="[k, t] in LEGEND" :key="k" class="ga-legend-item"><i :style="{ background: `var(--ga-${k})` }" aria-hidden="true"></i>{{ t }}</span></span>
+      <span class="ga-legend-items"><span v-for="[k, t] in LEGEND" :key="k" class="ga-legend-item"><i :style="{ background: `var(--ga-${k}-rule)` }" aria-hidden="true"></i>{{ t }}</span></span>
     </details>
     <span v-if="hasRecall && settings.recall" class="ga-tools-note">Say each statement, definition or proof from its name first, then click it to reveal.</span>
   </div>
