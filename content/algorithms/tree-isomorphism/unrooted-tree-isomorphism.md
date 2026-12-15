@@ -7,6 +7,7 @@ lectures: [a07]
 goal: Decide whether two unrooted trees are isomorphic by rooting both at their centres and running AHU, in linear time.
 needs: [algorithms/tree-isomorphism/centre, algorithms/tree-isomorphism/ahu]
 stage: taught
+priority: nice
 long: true # the algorithm, a hand run with both calls of the two-vertex case, why it is correct and the linear-time proof on one page
 status: reviewed
 ---

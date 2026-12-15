@@ -7,6 +7,7 @@ lectures: [a05]
 goal: Use rooted-tree notation, prove that some maximum independent set contains a given leaf, and run FOREST-INDEPENDENT-SET with its correctness argument.
 needs: [theory/basics/cliques-and-independent-sets, theory/trees/leaves, theory/trees/forests-and-trees]
 stage: taught
+priority: must
 long: true # three walkthroughs: the two cases of Lemma MISt and the correctness of the algorithm
 status: reviewed
 ---

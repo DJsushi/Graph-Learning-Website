@@ -60,6 +60,7 @@ goal: Explain why the lightest edge across a cut is in every minimum spanning tr
 needs: [algorithms/mst/cuts]  # pages to read first (concept pages or lecture pages)
 symbols: [weight, cut-partition]   # ids from content/notation.yaml
 stage: split                  # split = text as cut from the lecture | taught = rebuilt to §8
+priority: must                # algorithms only: must | should | nice to know for the exam
 long: false                   # true raises the word cap; needs a comment saying why
 status: draft
 audited: 2026-11-13       # optional: date the text was compared with the lecture notes
@@ -67,7 +68,7 @@ audited: 2026-11-13       # optional: date the text was compared with the lectur
 ```
 
 A split page has `title`, `course`, `chapter`, `order`, `lectures`, `stage` and `status`. `goal`
-and `long` belong to taught pages. `needs` and `symbols` are deferred (`BACKLOG.md` §14). `audited` is optional, a date `YYYY-MM-DD`;
+and `long` belong to taught pages. `needs` and `symbols` are deferred (`BACKLOG.md` §14). Algorithms pages also need `priority`, shown as a badge on the course index: `must` for what the exam asks (the algorithms of lectures 01–06 with their running times and correctness, and the definitions they need), `should` for supporting results and secondary algorithms, `nice` for history, extras and lecture 07. `audited` is optional, a date `YYYY-MM-DD`;
 the header then shows "Matches the lecture notes" next to the status tag.
 
 Lecture files keep their frontmatter. A page is a concept page when it has `chapter`.

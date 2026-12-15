@@ -7,6 +7,7 @@ lectures: [a07]
 goal: Define the relations ≃_i and ≃_∞, and run NaiveColourRefinement by hand on a small graph.
 needs: [algorithms/tree-isomorphism/graph-isomorphism-problem]
 stage: taught
+priority: nice
 status: reviewed
 ---
 

@@ -7,6 +7,7 @@ lectures: [a05]
 goal: State the three conditions of a tree decomposition and the equivalent condition 3a, and check them by hand on a small graph.
 needs: [algorithms/tree-dp/weighted-independent-set]
 stage: taught
+priority: should
 status: reviewed
 ---
 

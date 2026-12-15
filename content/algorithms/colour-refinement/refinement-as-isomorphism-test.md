@@ -7,6 +7,7 @@ lectures: [a07]
 goal: Test two graphs with colour refinement on their disjoint union, and explain why C6 and C3 ⊎ C3 are not distinguished.
 needs: [algorithms/colour-refinement/colour-refinement]
 stage: taught
+priority: nice
 status: reviewed
 ---
 

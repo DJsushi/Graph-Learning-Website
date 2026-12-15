@@ -5,6 +5,7 @@ chapter: mst
 order: 11
 lectures: [a01]
 stage: split
+priority: should
 status: draft
 ---
 

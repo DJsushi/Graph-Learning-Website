@@ -7,6 +7,7 @@ lectures: [a04]
 goal: Recognise M-alternating and M-augmenting paths, prove Berge's theorem in both directions, and state the basic matching algorithm.
 needs: [algorithms/matchings/matchings, algorithms/flows/augmenting-paths]
 stage: taught
+priority: must
 long: true # Berge's proof has two directions, so two walkthroughs with 12 steps
 status: reviewed
 ---

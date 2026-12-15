@@ -7,6 +7,7 @@ lectures: [a04]
 goal: Grow an M-alternating tree from an exposed vertex, tell A(T) from B(T), and say what EXTEND and AUGMENT do and cost.
 needs: [algorithms/matchings/berge]
 stage: taught
+priority: must
 long: true # two procedures, each with input, effect, cost and a stepper, plus the definition
 status: reviewed
 ---

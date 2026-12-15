@@ -7,6 +7,7 @@ lectures: [a04]
 goal: Recognise a blossom and its stem in an alternating tree, run CONTRACT on an edge vw, and state Lemma B.
 needs: [algorithms/matchings/odd-cycles]
 stage: taught
+priority: must
 status: reviewed
 ---
 

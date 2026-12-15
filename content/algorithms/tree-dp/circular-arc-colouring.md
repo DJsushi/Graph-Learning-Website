@@ -7,6 +7,7 @@ lectures: [a05]
 goal: Colour paths on a ring with k colours by walking around the ring edge by edge, and explain the O(k!·n) bound.
 needs: [algorithms/tree-dp/weighted-independent-set]
 stage: taught
+priority: should
 long: true # the hand-run of the algorithm with its table and the six-step walkthrough of the running time
 status: draft
 ---

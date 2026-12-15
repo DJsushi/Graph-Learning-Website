@@ -964,3 +964,9 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* exam priority of a page (frontmatter `priority`): must is filled, should outlined, nice quiet */
+.ga-prio { flex: none; padding: 0 0.45em; border: 1px solid transparent; border-radius: 999px; font: 600 0.78em/1.45 var(--vp-font-family-base); letter-spacing: 0.02em; text-transform: uppercase; }
+.ga-prio.is-must { background: var(--vp-c-brand-1); color: var(--vp-c-bg); }
+.ga-prio.is-should { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
+.ga-prio.is-nice { border-color: var(--vp-c-divider); color: var(--vp-c-text-3); }

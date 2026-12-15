@@ -7,6 +7,7 @@ lectures: [a04]
 goal: Say which vertices a matching covers and which it leaves exposed, when a matching is perfect, and what ν(G) means.
 needs: [algorithms/flows/matchings-as-flows]
 stage: taught
+priority: must
 status: reviewed
 ---
 

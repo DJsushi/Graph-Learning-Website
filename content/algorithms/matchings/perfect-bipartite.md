@@ -7,6 +7,7 @@ lectures: [a04]
 goal: Write PERFECTBIPARTITE from memory, explain why a stuck tree proves that a bipartite graph has no perfect matching, and derive O(nm).
 needs: [algorithms/matchings/alternating-trees, theory/bipartite/odd-cycles]
 stage: taught
+priority: must
 long: true # an algorithm with a player, a lemma and a running-time theorem, each with a walkthrough
 status: reviewed
 ---

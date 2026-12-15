@@ -7,6 +7,7 @@ lectures: [a07]
 goal: Run the AHU algorithm level by level on two rooted trees, say why it is correct, and show that it runs in linear time.
 needs: [algorithms/tree-isomorphism/rooted-tree-isomorphism]
 stage: taught
+priority: nice
 long: true # the slide example as a hand-run table, the correctness argument and the linear-time proof on one page
 status: reviewed
 ---

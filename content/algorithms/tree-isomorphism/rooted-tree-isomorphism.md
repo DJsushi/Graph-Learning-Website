@@ -7,6 +7,7 @@ lectures: [a07]
 goal: Decide whether two rooted trees are isomorphic by computing canonical names, and see why the naive way is slow.
 needs: [algorithms/tree-isomorphism/graph-isomorphism-problem]
 stage: taught
+priority: nice
 long: true # three counterexamples asked for by slide 12, the code definition and two algorithms on one page
 status: reviewed
 ---
