@@ -160,7 +160,7 @@ export default defineConfig({
         },
         miniSearch: {
           _splitIntoSections: (file, html) => (html ? undefined : topicSections(file)) as any,
-          // index time only (functions do not reach the browser): "treewidth" also finds "tree-width"
+          // "treewidth" also finds "tree-width"; runs in the browser too, as source text (see searchTokens)
           options: { tokenize: searchTokens },
           // headings (entry names: "Definition · Planar graph", "AUGMENT") outrank body text; a near-miss spelling counts for less than an exact word
           searchOptions: { boost: { title: 8, text: 1, titles: 2 }, weights: { fuzzy: 0.2, prefix: 0.3 } },
