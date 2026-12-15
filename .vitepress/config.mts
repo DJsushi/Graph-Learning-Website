@@ -27,11 +27,12 @@ function courseSidebar(course: Course): DefaultTheme.SidebarItem[] {
   return [
     { text: COURSE_NAMES[course], link: `/${course}/` },
     ...courseChapters(index, topics, course).map(({ topic, pages }) => ({
-      text: topic.title, collapsed: false,
+      // collapsed by default; VitePress opens the group that holds the current page
+      text: topic.title, collapsed: true,
       items: pages.map(p => ({ text: p.title, link: `/${p.path}` })),
     })),
     {
-      text: 'Lectures',
+      text: 'Lectures', collapsed: true,
       items: lectureLessons(index, course).map(l => ({ text: `${l.lecture}. ${l.title}`, link: `/${l.path}` })),
     },
     {
