@@ -169,7 +169,6 @@
 .vp-doc .ga-intuition { --k: var(--ga-idea); --k-bg: color-mix(in srgb, var(--ga-idea-bg) 65%, var(--vp-c-bg)); }
 .vp-doc .ga-pitfall { --k: var(--ga-warn); --k-bg: color-mix(in srgb, var(--ga-warn-bg) 65%, var(--vp-c-bg)); }
 .vp-doc :is(.ga-example, .ga-exercise) { --k: var(--ga-ex); --k-bg: color-mix(in srgb, var(--ga-ex-bg) 65%, var(--vp-c-bg)); }
-.vp-doc .ga-remark { --k-rule: var(--vp-c-divider); }
 /* secondary kinds: thinner rule, quieter head */
 .vp-doc :is(.ga-intuition, .ga-pitfall, .ga-example, .ga-exercise, .ga-remark, .ga-claim) { border-left-width: 2px; padding-top: 0.5em; }
 .vp-doc .ga-box-head { font-weight: 600; margin-bottom: 0.35em; line-height: 1.5; }
@@ -178,8 +177,21 @@
 .vp-doc .ga-box-kind { font: 600 1rem/1.4 var(--vp-font-family-base); font-variant-caps: all-small-caps; letter-spacing: 0.05em; color: var(--k); }
 .vp-doc .ga-box-title { font-weight: 600; color: var(--vp-c-text-1); }
 .vp-doc :is(.ga-definition, .ga-statement, .ga-algorithm) > .ga-box-head .ga-box-title { color: var(--k); }
-/* the new keyword: bold in a definition, in the definition colour */
-.vp-doc .ga-definition > .ga-box-body :is(strong, b) { color: var(--ga-def); font-weight: 600; }
+/* emphasis: one highlighter for every bold phrase, a low band under the words in the hue of the box it sits in (brand blue
+   in plain prose); the band only paints behind the text, so it never moves anything. Ink stays text-1 (>= 11:1 on the band),
+   except the new keyword of a definition and the bold words of a statement, which take their kind colour (>= 4.9:1). */
+.vp-doc :is(p, li, td, dd) :is(strong, b) {
+  --ga-hl: color-mix(in srgb, var(--k, var(--vp-c-brand-1)) 15%, transparent);
+  color: var(--vp-c-text-1); font-weight: 600;
+  background-image: linear-gradient(transparent 62%, var(--ga-hl) 62%, var(--ga-hl) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.vp-doc :is(.ga-definition, .ga-statement) > .ga-box-body :is(strong, b) { color: var(--k); }
+/* a statement reads a touch heavier than the prose around it (static, the variable serif allows 450) */
+.vp-doc .ga-statement > .ga-box-body { font-weight: 450; }
+/* remarks: a quiet grey card, so an aside reads as an aside; material beyond the lectures gets a dashed rule */
+.vp-doc .ga-remark { --k-bg: var(--vp-c-bg-soft); --k-rule: var(--vp-c-text-3); }
+.vp-doc .ga-box.ga-extra { border-left-style: dashed; }
 /* the page's main result: first theorem or algorithm of a concept page (markdown.ts) */
 .vp-doc .ga-box.ga-key { border-left-width: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, transparent); }
 .vp-doc .ga-key-tag { margin-left: 0.6em; padding: 0 0.45em; border-radius: var(--ga-radius-sm); font: 600 var(--ga-text-sm)/1.6 var(--vp-font-family-base); color: var(--vp-c-bg); background: var(--k); vertical-align: 0.1em; white-space: nowrap; }
