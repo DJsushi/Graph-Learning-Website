@@ -76,12 +76,23 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
 .ci-total { font-size: 0.8em; color: var(--vp-c-text-2); }
 .vp-doc .ci-h { margin: 1.75rem 0 0.6rem; padding-top: 0; border-top: 0; font-size: 0.75em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vp-c-text-3); }
 .ci-chapters, .ci-pages, .ci-lectures ol { list-style: none; margin: 0; padding: 0; }
+/* the index uses the page's full width (the page has no outline aside), not the reading measure */
+.vp-doc .ci :is(ol, .ci-top, details) { max-width: none; }
 .vp-doc .ci-chapters > li, .vp-doc .ci-pages > li, .vp-doc .ci-lectures li { margin: 0; }
 /* one row per chapter: what it is and how far you are on the left, its pages as chips on the right */
-.ci-chapters { border: 1px solid var(--vp-c-divider); border-radius: 10px; overflow: hidden; }
-.ci-chapter { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 0.4rem 1.5rem; padding: 0.85rem 1rem; }
+.ci { container-type: inline-size; }
+.ci-chapters { display: grid; border: 1px solid var(--vp-c-divider); border-radius: 10px; overflow: hidden; }
+.ci-chapter { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.4rem 1.75rem; padding: 0.9rem 1.1rem; }
 .ci-chapter + .ci-chapter { border-top: 1px solid var(--vp-c-divider); }
 .ci-chapter:nth-child(odd) { background: var(--vp-c-bg-soft); }
+/* room for two chapters side by side: rows pair up, a hairline between the columns */
+@container (min-width: 1250px) {
+  .ci-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ci-chapter:nth-child(2) { border-top: 0; }
+  .ci-chapter:nth-child(even) { border-left: 1px solid var(--vp-c-divider); }
+  .ci-chapter:nth-child(odd) { background: none; }
+  .ci-chapter:nth-child(4n + 1), .ci-chapter:nth-child(4n + 2) { background: var(--vp-c-bg-soft); }
+}
 @media (max-width: 760px) { .ci-chapter { grid-template-columns: minmax(0, 1fr); } }
 .vp-doc .ci-title { display: flex; gap: 0.55em; align-items: baseline; margin: 0; padding: 0; border: 0; font-size: 1em; line-height: 1.3; }
 .ci-num { font: 600 0.7em var(--vp-font-family-mono); color: var(--vp-c-brand-1); font-variant-numeric: tabular-nums; }
@@ -113,4 +124,10 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
 .vp-doc a.ci-lecture:hover .ci-lname { color: var(--vp-c-brand-1); }
 .ci-lnum { color: var(--vp-c-text-3); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .vp-doc a.ci-page { transition: none; } }
+</style>
+
+<style>
+/* the course index page fills the area beside the sidebar instead of the centred reading column */
+.VPDoc:has(.ci) .content-container { max-width: none !important; }
+.VPDoc:has(.ci) .vp-doc > div > :is(h1, p) { max-width: var(--ga-measure); }
 </style>
