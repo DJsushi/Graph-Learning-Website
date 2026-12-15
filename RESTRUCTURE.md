@@ -333,7 +333,7 @@ Same rules as Phase 6. Notes: `resources/graph-algorithms/04-matchings.pdf` (a04
 | T7.5 | `algorithms/matchings/alternating-trees.md`: alternating trees, A(T) and B(T), EXTEND, AUGMENT. | writer | 04 p14–16 | e347c26 |
 | T7.6 | `algorithms/matchings/perfect-bipartite.md`: PERFECTBIPARTITE, frustrated trees, Lemma X with proof, running time O(nm) with its argument ("no perfect matching if frustrated" is asked, not proved). | writer | 04 p18–20 | 4e2a99c |
 | T7.7 | `algorithms/matchings/odd-cycles.md`: why odd cycles break the tree, G/C, Lemma A and its corollary (stated only), tight cycles. | writer | 04 p22–25 | 243d361 |
-| T7.8 | `algorithms/matchings/blossoms.md`: blossoms and stems, CONTRACT, Lemma B (stated only). | writer | 04 p26–29 | |
+| T7.8 | `algorithms/matchings/blossoms.md`: blossoms and stems, CONTRACT, Lemma B (stated only). | writer | 04 p26–29 | 48c4a2b |
 | T7.9 | `algorithms/matchings/edmonds-blossom.md`: PERFECTBLOSSOM, derived graphs and pseudovertices, Lemma C (stated only), the correctness argument, the step count. | writer | 04 p30–33 | |
 | T7.10 | `algorithms/matchings/maximum-matchings.md`: the Tutte–Berge formula (stated, p13), from perfect to maximum matchings and its correctness argument. | writer | 04 p13, p35 | |
 | T7.11 | `algorithms/matchings/implementing-blossom.md`: union-find representation, O(nm log n) with its argument. | writer | 04 p36–37 | |
