@@ -116,7 +116,8 @@
   course: algorithms
   title: Dynamic programming on trees
   intro: Independent sets on trees, including maximum-weight variants.
-  ids: [def:rooted-tree-notation, def:maximum-independent-set, lem:mist, alg:forest-independent-set, def:maximum-weight-independent-set, lem:mwist, def:opt-in-out, alg:tree-mwis, alg:tree-dp]
+  ids: [def:rooted-tree-notation, def:maximum-independent-set, lem:mist, alg:forest-independent-set, def:maximum-weight-independent-set, lem:mwist, def:opt-in-out, alg:tree-mwis, alg:tree-dp,
+    def:path-colouring-problem, def:circular-arc-colouring, obs:arc-colouring-depth, alg:circular-arc-colouring, prop:circular-arc-colouring-time]
 - slug: treewidth
   course: algorithms
   title: Tree decompositions and tree-width
