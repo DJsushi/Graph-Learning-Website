@@ -58,6 +58,30 @@ which keeps the lighter of $ce$ ($7$) and $fe$ ($5$) as its edge to $e$. The MST
 $cf$ back gives $M$.
 :::
 
+```graph id=a01-contraction-mst widget=stepper
+caption: The lemma on the running example with $H = cf$: contract $H$, find the MST of the smaller graph $G'$, then put $H$ back.
+intent: New figure (the lecture, algorithms/01 p20, has no picture). Same graph, positions and vertex names as a01-example-graph. Steps follow the lemma: H = cf is in M; contracting it gives v_cf, whose parallel edges to e (ce 7, fe 5) reduce to the lighter one; the MST M' of G' has weight 28; expanding v_cf and adding cf gives M, weight 29. Marks: H, the parallel pair, M'.
+layout: fixed
+a @(0, 0.5); b @(1, 1.6); c @(1, -0.6); d @(2.6, 1.6); e @(2.6, 0.3); f @(2.1, -1.1); g @(4.1, 1.3); h @(3.7, -1.1)
+a -- b [w=4]; a -- c [id=ac w=8]; b -- c [id=bc w=11]; b -- d [w=9]; c -- e [id=ce w=7]; c -- f [id=cf w=1 class=highlight]
+d -- e [w=2]; d -- g [w=6]; e -- f [id=ef w=5]; e -- g [w=12]; f -- h [id=fh w=3]; g -- h [w=10]
+class highlight: c f
+mark H: c f c--f
+step: $G$ and $H$, the edge $cf$ (weight $1$). $H$ is part of the MST $M$ of $G$, which has weight $29$.
+step: Contract $H$ to one vertex $v_{cf}$. Its edges keep their weights; $ce$ ($7$) and $fe$ ($5$) become parallel edges to $e$.
+merge c f -> vcf [label="$v_{cf}$" class=highlight]
+mark parallel: @ce @ef
+step: Keep the lighter of the two parallel edges ($5$). This is $G'$: $7$ vertices, $10$ edges.
+remove @ce
+step: The MST $M'$ of $G'$ has weight $2 + 3 + 4 + 5 + 6 + 8 = 28$. It never needs to know what is inside $v_{cf}$.
+class tree: a--b @ac d--e d--g @ef @fh
+mark Mprime: a--b @ac d--e d--g @ef @fh
+step: Replace $v_{cf}$ by $H$: each edge of $M'$ goes back to the edge of $G$ it came from, and $cf$ joins. This is $M$, weight $28 + 1 = 29$.
+remove vcf
+c @(1, -0.6) [class=highlight]; f @(2.1, -1.1) [class=highlight]
+a -- c [id=ac w=8 class=tree]; b -- c [id=bc w=11]; c -- e [id=ce w=7]; c -- f [id=cf w=1 class="tree highlight"]; e -- f [id=ef w=5 class=tree]; f -- h [id=fh w=3 class=tree]
+```
+
 ::: pitfall
 $H$ must be part of the MST. Contracting an edge that is not in $M$ forces it into the result: contracting $bc$ ($11$) in the running example and
 adding it back to the MST of the contracted graph yields a spanning tree containing $bc$; it is not $M$, so it is heavier than $M$.

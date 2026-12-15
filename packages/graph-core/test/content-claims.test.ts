@@ -6152,3 +6152,33 @@ describe('tree decompositions page (a05)', () => {
     expect(isTreeDecomposition(G2, T, noF)).toBeUndefined()
   })
 })
+
+describe('contraction lemma figure (a01-contraction-mst)', () => {
+  const f = index.figureById.get('a01-contraction-mst')!
+  const steps = parseGraph(f.source, f.info).panels[0].steps
+  const ex = fig('a01-example-graph')
+  const ws = (x: GraphData) => x.edges.map(e => [...e.tail, ...e.head].sort().join('') + num(e.data.w)).sort()
+  const tree = (x: GraphData) => new Set(x.edges.filter(e => e.classes.includes('tree')).map(e => e.id))
+  it('starts as the running example; H = cf is in M, which has weight 29', () => {
+    const g = steps[0].graph
+    expect(ws(g)).toEqual(ws(ex))
+    const m = mstEdges(g)
+    expect(m.has('cf')).toBe(true)
+    expect(weight(g, m)).toBe(29)
+  })
+  it('the parallel edges to e after contracting are ce (7) and fe (5); G\' has 7 vertices and 10 edges', () => {
+    const toE = steps[1].graph.edges.filter(e => [...e.tail, ...e.head].sort().join() === 'e,vcf')
+    expect(toE.map(e => num(e.data.w)).sort()).toEqual([5, 7])
+    const g2 = steps[2].graph
+    expect([g2.vertices.length, g2.edges.length]).toEqual([7, 10])
+  })
+  it('M\' has weight 2+3+4+5+6+8 = 28 and is the tree drawn; expanding and adding cf gives M (29)', () => {
+    const g2 = steps[3].graph, m2 = mstEdges(g2)
+    expect(weight(g2, m2)).toBe(28)
+    expect(tree(g2)).toEqual(m2)
+    const g = steps[4].graph
+    expect(ws(g)).toEqual(ws(ex))
+    expect(tree(g)).toEqual(mstEdges(g))
+    expect(weight(g, tree(g))).toBe(29)
+  })
+})
