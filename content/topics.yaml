@@ -109,7 +109,8 @@
   title: Matchings
   intro: Maximum and perfect matchings in general graphs, augmenting paths, Edmonds' blossom algorithm and maximum-weight matchings.
   ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic,
-    def:alternating-tree, alg:extend, alg:matching-augment]
+    def:alternating-tree, alg:extend, alg:matching-augment, alg:perfect-bipartite, def:frustrated-tree,
+    lem:frustrated-bipartite, thm:perfect-bipartite-time]
 - slug: tree-dp
   course: algorithms
   title: Dynamic programming on trees
@@ -125,14 +126,15 @@
   title: Parameterized algorithms
   intro: Kernelization, bounded search trees and tree-width for vertex cover. Built from four readings, not from slides.
   ids: [def:reduction-rule, def:kernel, lem:fpt-kernel, obs:kernel-fpt, prop:fpt-no-polynomial-kernel,
-    def:vertex-cover, def:vc-reductions, lem:vc-kernel-bound, thm:vc-quadratic-kernel, alg:buss-reduce]
+    def:vertex-cover, def:vc-reductions, lem:vc-kernel-bound, thm:vc-quadratic-kernel, alg:buss-reduce,
+    def:bounded-search-tree, thm:vc-search-tree, thm:vc-search-tree-degree3, cor:vc-kernel-search-tree]
 - slug: tree-isomorphism
   course: algorithms
   title: Tree isomorphism
   intro: The graph isomorphism problem, canonical names of rooted trees, the AHU algorithm and centres of unrooted trees.
   ids: [def:graph-isomorphism-problem, thm:subgraph-isomorphism-np-complete, thm:gi-complexity-status,
     thm:gi-polynomial-classes, def:rooted-tree-isomorphism, def:knuth-code, alg:compute-canonical,
-    alg:naive-rooted-tree-iso]
+    alg:naive-rooted-tree-iso, alg:ahu, thm:ahu-linear]
 - slug: colour-refinement
   course: algorithms
   title: Colour refinement

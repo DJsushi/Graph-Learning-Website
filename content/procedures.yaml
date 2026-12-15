@@ -12,6 +12,10 @@
       description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
       cost: O(n)
       ref: alg:matching-augment
+    alg:perfect-bipartite:
+      description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
+      cost: O(n)
+      ref: alg:matching-augment
 
 - name: EXTEND
   description: Grows the alternating tree by a covered neighbour w of B(T) and w's matched partner z.
@@ -123,6 +127,11 @@
   description: Decides whether two rooted trees are isomorphic by comparing the canonical names of their roots.
   ref: alg:naive-rooted-tree-iso
 
+- name: AHU
+  description: Decides whether two rooted trees are isomorphic by numbering the vertices level by level, from the leaves up.
+  cost: O(n)
+  ref: alg:ahu
+
 - name: MAXIMUM-WEIGHT-INDEPENDENT-SET
   description: Computes the largest weight of an independent set of the tree T, from the leaves up.
   cost: O(n)
@@ -132,3 +141,8 @@
   description: "Buss' kernelization: returns an equivalent vertex cover instance with at most k² edges, or a trivial one."
   cost: O(k + ‖G‖)
   ref: alg:buss-reduce
+
+- name: PERFECTBIPARTITE
+  description: Grows alternating trees, augments when an exposed neighbour appears, stops at a frustrated tree.
+  cost: O(nm)
+  ref: alg:perfect-bipartite
