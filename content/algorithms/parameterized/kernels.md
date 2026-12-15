@@ -97,7 +97,11 @@ class highlight: x
 ::: definition {#def:kernel title="Kernelization, kernel" aka="kernelization algorithm, problem kernel, polynomial kernel, linear kernel" defines="kernelization algorithm, kernel, size of a kernel, polynomial kernel, linear kernel" source="algorithms/supplementary/kernelization-cygan p2–3"}
 For a preprocessing algorithm $\mathcal{A}$ that maps instances $(I, k)$ of $Q$ to instances
 $\mathcal{A}(I, k)$, the **output size** is
-$$\mathrm{size}_{\mathcal{A}} \colon \N \to \N \cup \set{\infty}, \qquad \mathrm{size}_{\mathcal{A}}(k) = \sup\set{\abs{I'} + k' : (I', k') = \mathcal{A}(I, k),\ I \in \Sigma^*}.$$
+$$\begin{aligned}
+\mathrm{size}_{\mathcal{A}} &\colon \N \to \N \cup \set{\infty}, \\
+\mathrm{size}_{\mathcal{A}}(k) &= \sup\bigl\{\abs{I'} + k' : \\
+&\qquad\quad (I', k') = \mathcal{A}(I, k),\ I \in \Sigma^* \bigr\}.
+\end{aligned}$$
 
 A **kernelization algorithm**, or simply a **kernel**, for a parameterized problem $Q$ is an
 algorithm $\mathcal{A}$ that, given an instance $(I, k)$ of $Q$, works in polynomial time and

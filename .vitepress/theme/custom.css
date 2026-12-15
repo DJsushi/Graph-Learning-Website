@@ -35,6 +35,7 @@
   --gv-path: #17804f;
   --gv-cycle: #9b3d8a;
   --gv-cut: #b8322a;
+  --gv-rejected: #9a5a58; /* muted red-grey, 4.9:1 on white */
   --gv-select: #2f5d8a;
   --gv-select-soft: #d7e4f2;
   --gv-done: #dfeaf5;
@@ -86,6 +87,7 @@
   --gv-path: #55c993;
   --gv-cycle: #df94d4;
   --gv-cut: #ff8070;
+  --gv-rejected: #c98e8a; /* muted red-grey, about 7:1 on the dark bg */
   --gv-select: #8cb8e4;
   --gv-select-soft: #23364b;
   --gv-done: #233042;
@@ -160,7 +162,7 @@
 .vp-doc .ga-definition > .ga-box-body :is(strong, b) { color: var(--ga-def); font-weight: 600; }
 /* the page's main result: first theorem or algorithm of a concept page (markdown.ts) */
 .vp-doc .ga-box.ga-key { border-left-width: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, transparent); }
-.vp-doc .ga-key-tag { margin-left: 0.6em; padding: 0 0.45em; border-radius: 4px; font: 600 0.75rem/1.6 var(--vp-font-family-base); color: var(--vp-c-bg); background: var(--k); vertical-align: 0.1em; white-space: nowrap; }
+.vp-doc .ga-key-tag { margin-left: 0.6em; padding: 0 0.45em; border-radius: 4px; font: 600 0.8125rem/1.6 var(--vp-font-family-base); color: var(--vp-c-bg); background: var(--k); vertical-align: 0.1em; white-space: nowrap; }
 .vp-doc .ga-uses { margin: -0.6em 0 2em; font-size: 0.875rem; color: var(--vp-c-text-2); }
 .vp-doc .ga-uses p { margin: 0.2em 0; }
 .vp-doc .ga-box-body > :first-child { margin-top: 0; }
@@ -214,9 +216,9 @@
   background: transparent; border-top: 1px solid var(--vp-c-divider); border-bottom: 1px solid var(--vp-c-divider); border-radius: 0;
   padding: 0.75em 0; overflow-x: auto; margin: 1em 0; counter-reset: ga-line;
 }
-.ga-pseudo code { display: block; background: none !important; padding: 0 !important; font-size: inherit !important; color: var(--vp-c-text-1) !important; white-space: pre-wrap; overflow-wrap: anywhere; }
-/* hanging indent: the number sits in the first 4ch, a wrapped line continues after it */
-.ga-pseudo .ga-line { display: inline-block; min-width: 100%; padding: 0 0.5em 0 4ch; text-indent: -4ch; border-radius: 2px; }
+.ga-pseudo code { display: block; background: none !important; padding: 0 !important; font-size: inherit !important; color: var(--vp-c-text-1) !important; white-space: pre-wrap; overflow-wrap: break-word; }
+/* hanging indent: the number sits in the first 4ch, a wrapped line continues 2ch after the code start */
+.ga-pseudo .ga-line { display: inline-block; min-width: 100%; padding: 0 0.5em 0 6ch; text-indent: -6ch; border-radius: 2px; }
 .ga-pseudo .ga-line::before {
   counter-increment: ga-line; content: counter(ga-line); display: inline-block; width: 2.5ch; margin-right: 1.5ch; text-indent: 0;
   text-align: right; color: var(--vp-c-text-3); font-variant-numeric: tabular-nums;
@@ -225,7 +227,8 @@
 .ga-pseudo .ga-line.ga-active { background: var(--gv-accent-soft); box-shadow: inset 3px 0 0 var(--gv-accent); }
 .ga-pseudo .ga-line.ga-active::before { color: var(--vp-c-text-1); font-weight: 600; }
 .ga-pseudo .ga-kw { color: var(--ga-pc-kw); font-weight: 600; }
-.ga-pseudo .ga-proc { color: var(--ga-pc-proc); font-weight: 600; }
+.ga-pseudo .ga-proc { color: var(--ga-pc-proc); font-weight: 600; white-space: nowrap; }
+.ga-pseudo sub { font-size: 0.75em; line-height: 0; }
 .ga-pseudo .ga-ds { color: var(--ga-pc-ds); text-decoration: underline dotted 1px; text-underline-offset: 0.3em; }
 .ga-pseudo .ga-var { color: var(--ga-pc-var); font-style: italic; }
 .ga-pseudo .ga-const { color: var(--ga-pc-const); }
@@ -260,7 +263,8 @@
 .ga-panels { display: flex; flex-wrap: wrap; gap: 0.5em 1.2em; justify-content: center; }
 .ga-panel { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .ga-panels:not(.ga-panels-multi) .ga-panel { flex-basis: 100%; }
-.ga-panel-title { font-size: 0.9em; color: var(--vp-c-text-2); text-align: center; margin-bottom: 0.2em; }
+.ga-open-playground { font-size: 0.8125rem; }
+.ga-panel-title { font-size: max(0.9em, 0.8125rem); color: var(--vp-c-text-2); text-align: center; margin-bottom: 0.2em; }
 
 .ga-step-message { min-height: 3.2em; margin: 0.5em 0.2em 0.3em; line-height: 1.55; font-size: 0.95em; }
 
@@ -314,8 +318,8 @@
 .gv-edge.cut .gv-line { stroke: var(--gv-cut); stroke-width: 3.4; stroke-dasharray: 8 4; }
 .gv-edge.cut .gv-arrow { fill: var(--gv-cut); }
 .gv-edge.frontier .gv-line { stroke: var(--gv-tree); stroke-dasharray: 6 4; stroke-width: 2.2; }
-.gv-edge.rejected .gv-line { stroke: var(--gv-faint); stroke-dasharray: 3 4; }
-.gv-edge.rejected .gv-arrow { fill: var(--gv-faint); }
+.gv-edge.rejected .gv-line { stroke: var(--gv-rejected); stroke-width: 2.4; stroke-dasharray: 6 5; }
+.gv-edge.rejected .gv-arrow { fill: var(--gv-rejected); }
 .gv-edge.saturated .gv-line { stroke-width: 3; }
 .gv-edge.back .gv-line { stroke-dasharray: 5 3; }
 .gv-edge.muted { opacity: 0.35; }

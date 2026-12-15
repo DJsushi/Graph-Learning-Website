@@ -45,11 +45,11 @@ export const kruskal: AlgorithmDef = {
         total += weight(e); count++
         yield R.snap(`Yes: accept $${ename(g, e)}$ (blue rule). It is the lightest edge leaving the component of $${vname(g, u)}$.`, { line: 'accept', state: { 'edges left': list(i + 1), components: comps(), 'weight of F': fmt(total) }, action: { kind: 'edge', id: e.id } })
       } else {
-        R.addE(e.id, 'cut') // red and dashed, like the text says
-        yield R.snap(`No: $${ename(g, e)}$ would close a cycle, discard it (red rule).`, { line: 'loop', state: { 'edges left': list(i + 1), components: comps(), 'weight of F': fmt(total) } })
+        R.addE(e.id, 'rejected')
+        yield R.snap(`No: $${ename(g, e)}$ would close a cycle, discard it (dashed rule).`, { line: 'loop', state: { 'edges left': list(i + 1), components: comps(), 'weight of F': fmt(total) } })
       }
     }
-    for (const e of sorted.slice(i)) R.addE(e.id, 'cut') // the forest is spanning: every edge left would close a cycle
+    for (const e of sorted.slice(i)) R.addE(e.id, 'rejected') // the forest is spanning: every edge left would close a cycle
     yield R.snap(`Done: the minimum spanning tree has weight $${fmt(total)}$.`, { state: { 'weight of F': fmt(total) } })
     return { weight: total }
   },

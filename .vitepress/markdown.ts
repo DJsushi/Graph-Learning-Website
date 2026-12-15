@@ -97,7 +97,7 @@ export function highlightPseudo(html: string, proc?: ProcLookup): string {
   return html.replace(PSEUDO_TOKENS, (word, kw?: string, name?: string, lit?: string, sym?: string, v?: string, op?: string, at = 0) => {
     if (kw) return `<span class="ga-kw">${kw}</span>`
     if (lit || sym) return `<span class="ga-const">${word}</span>`
-    if (v) return `<span class="ga-var">${v}</span>`
+    if (v) return `<span class="ga-var">${v.replace(/_(?:\{([^}]*)\}|([\p{L}\p{N}]+))/u, (_, a, b) => `<sub>${a ?? b}</sub>`)}</span>`
     if (op) return `<span class="ga-op">${op}</span>`
     if (name!.length < 3) return `<span class="ga-var">${name}</span>`
     const call = html[at + name!.length] === '('

@@ -101,8 +101,8 @@ it('typesets pseudocode like an IDE: keywords, procedures, data-structure operat
   expect(html).toContain('<span class="ga-op">&lt;</span> <span class="ga-const">3</span>: <span class="ga-kw">return</span> <span class="ga-const">NOT</span> <span class="ga-const">GRAPHIC</span>')
   expect(html).toContain('<span class="ga-pseudo-comment">// a note</span>')
   expect(html).toContain('<span class="ga-proc" data-proc="AUGMENT">AUGMENT</span>(<span class="ga-var">f</span>, <span class="ga-var">c</span>, <span class="ga-var">P</span>)')
-  expect(html).toContain('<span class="ga-const">∞</span>; <span class="ga-var">G\'</span> <span class="ga-op">←</span> <span class="ga-var">G_st</span>')
-  expect(html).toContain('(<span class="ga-var">v_{n−1}</span>, <span class="ga-var">v_n</span>)')
+  expect(html).toContain('<span class="ga-const">∞</span>; <span class="ga-var">G\'</span> <span class="ga-op">←</span> <span class="ga-var">G<sub>st</sub></span>')
+  expect(html).toContain('(<span class="ga-var">v<sub>n−1</sub></span>, <span class="ga-var">v<sub>n</sub></span>)')
   // prose words stay plain, the article "a" is not a variable
   expect(html).toContain('<span class="ga-line">find a vertex of minimal capacity</span>')
 })
