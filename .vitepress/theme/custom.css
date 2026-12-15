@@ -850,9 +850,12 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 .vp-doc :is(p, ul, ol, blockquote, h2, h3, h4, .ga-box, .ga-proof, .ga-reveal, .ga-quiz, .ga-math-block, .ga-uses, .ga-pseudo), .ga-lesson-header { max-width: var(--ga-measure); }
 .vp-doc :is(.ga-player, .ga-walkthrough, figure.ga-graph) { max-width: var(--ga-wide); }
 .vp-doc ol.ga-lesson-list { max-width: var(--ga-measure); }
-/* big screens: a wider column and slightly larger text keep about 75-85 characters a line; figures get the extra room */
-@media (min-width: 1600px) { :root { --ga-measure: 42rem; --ga-wide: 72rem; } .vp-doc { font-size: 1.1875rem; } }
-@media (min-width: 1920px) { :root { --ga-measure: 46rem; --ga-wide: 80rem; } .vp-doc { font-size: 1.3125rem; } }
+/* big screens: the column grows with the text size so a line stays near 90 characters; figures get the extra room.
+   The measure is a cap: between the sidebar and the outline the column is often narrower, and boxes follow it. */
+@media (min-width: 1440px) { :root { --ga-measure: 48rem; --ga-wide: 72rem; } .vp-doc { font-size: 1.1875rem; } }
+@media (min-width: 1600px) { :root { --ga-measure: 54rem; --ga-wide: 80rem; } .vp-doc { font-size: 1.25rem; } }
+@media (min-width: 1920px) { :root { --ga-measure: 60rem; --ga-wide: 88rem; } .vp-doc { font-size: 1.375rem; } }
+@media (min-width: 2560px) { :root { --ga-measure: 70rem; --ga-wide: 104rem; } .vp-doc { font-size: 1.5rem; } }
 
 /* phones: slightly smaller text, figures run edge to edge */
 @media (max-width: 640px) {
