@@ -102,7 +102,7 @@ function* bipartiteLoop(g: GraphData, c: Cur, M: Set<Id>, roots: Id[], usable: (
       const R = draw2(T)
       for (const x of P) R.addE(x, 'path')
       R.addE(e, 'current')
-      yield R.snap(`$${nm(w)}$ is $M$-exposed: AUGMENT($${en(e)}$) flips the edges of the path from $${nm(r)}$ to $${nm(w)}$, so $|M| = ${M.size}$.`, { line: 'augment', state: st(T) })
+      yield R.snap(`$${nm(w)}$ is $M$-exposed: AUGMENT($${en(e)}$) flips the edges of the path from $${nm(r)}$ to $${nm(w)}$, so $|M| = ${M.size}$.`, { line: 'augment', state: st(T), action: { kind: 'edge', id: e } })
       r = pickRoot()
       if (r === undefined) { const s = done(); yield s; return s.line === 'perfect' ? M : undefined }
       T = new AltTree(r)
@@ -111,7 +111,7 @@ function* bipartiteLoop(g: GraphData, c: Cur, M: Set<Id>, roots: Id[], usable: (
       const z = extend(c, M, T, v, w, e)
       const R = draw2(T)
       R.addE(e, 'current')
-      yield R.snap(`$${nm(v)} \\in B(T)$ and $${nm(w)} \\notin V(T)$ is covered by $${en(mate(c, M, w)!)}$: EXTEND($${en(e)}$) adds $${nm(w)}$ to $A(T)$ and $${nm(z)}$ to $B(T)$.`, { line: 'extend', state: st(T) })
+      yield R.snap(`$${nm(v)} \\in B(T)$ and $${nm(w)} \\notin V(T)$ is covered by $${en(mate(c, M, w)!)}$: EXTEND($${en(e)}$) adds $${nm(w)}$ to $A(T)$ and $${nm(z)}$ to $B(T)$.`, { line: 'extend', state: st(T), action: { kind: 'edge', id: e } })
     }
   }
 }
@@ -130,7 +130,7 @@ export const perfectBipartite: AlgorithmDef = {
   },
 }
 
-/** HUNGARIAN(G) (04 p49): max-weight perfect matching of a bipartite graph with weights c = `w` (else `c`). */
+/** HUNGARIAN(G) (04 p49): max-weight perfect matching of a bipartite graph with weights c = `w` (default 0). */
 export const hungarian: AlgorithmDef = {
   id: 'hungarian',
   name: 'Hungarian algorithm',
@@ -139,7 +139,7 @@ export const hungarian: AlgorithmDef = {
     const side = bipartition(new GraphIndex(g))
     if (!side) throw new Error('hungarian: the graph is not bipartite')
     const c = initial(g)
-    const cost = new Map(g.edges.map(e => [e.id, num(e.data.w, num(e.data.c, 0))]))
+    const cost = new Map(g.edges.map(e => [e.id, num(e.data.w, 0)]))
     // side A is the side of the first vertex (labels 0), side B gets the largest incident weight (04 p46)
     const inA = (x: Id) => side.get(x) === side.get(c.V[0])
     const l = new Map<Id, number>()
@@ -168,7 +168,7 @@ export const hungarian: AlgorithmDef = {
       for (const v of T.A) l.set(v, l.get(v)! + delta)
       const R = drawH(T)
       R.addE(arg, 'current')
-      yield R.snap(`No edge of $G_l$ leaves $B(T)$ for a vertex outside $T$. Improve $l$: $\\delta = ${fmt(delta)}$, subtract it on $B(T)$, add it on $A(T)$; now $${nm(c.E.get(arg)![0])}${nm(c.E.get(arg)![1])} \\in E_l$.`, { line: 'improve', state: { ...stateOf(M, T, e => { const [a, b] = c.E.get(e)!; return nm(a) + nm(b) }, nm), '\\delta': fmt(delta), ...extra() } })
+      yield R.snap(`No edge of $G_l$ leaves $B(T)$ for a vertex outside $T$. Improve $l$: $\\delta = ${fmt(delta)}$, subtract it on $B(T)$, add it on $A(T)$; now $${nm(c.E.get(arg)![0])}${nm(c.E.get(arg)![1])} \\in E_l$.`, { line: 'improve', state: { ...stateOf(M, T, e => { const [a, b] = c.E.get(e)!; return nm(a) + nm(b) }, nm), '\\delta': fmt(delta), ...extra() }, action: { kind: 'edge', id: arg } })
       return true
     }
     const res = yield* bipartiteLoop(g, c, M, c.V.filter(x => !inA(x)), tight, drawH, extra, improve)

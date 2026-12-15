@@ -55,6 +55,20 @@ s [class=source] @(0, 0); a @(1.5, 1); b @(1.5, -1); c @(3, 1); d @(3, -1); t [c
 s -> a [c=16]; s -> b [c=13]; a -> b [c=10]; b -> a [c=4]; a -> c [c=12]; c -> b [c=9]; b -> d [c=14]; d -> c [c=7]; c -> t [c=20]; d -> t [c=4]
 ```
 
+```graph id=a02-ex-edmonds-karp-simulate widget=exercise
+task: simulate
+type: directed
+algo: edmonds-karp
+params: source=s sink=t
+prompt: Run [[alg:edmonds-karp|Edmonds–Karp]] on this network. For each augmentation, click all edges of the shortest [[def:augmenting-path|augmenting path]], in any order. For a reverse edge of the [[def:residual-network|residual network]], click the edge of $G$ it comes from. After each augmentation the edges show $f/c$.
+hint: Find a shortest $s$–$t$ path in $G_f$ by breadth-first search: you may go forwards along $(u, v)$ while $f(u, v) < c(u, v)$, and backwards from $v$ to $u$ while $f(u, v) > 0$.
+hint: After the first augmentation, $(s, x)$ and $(y, t)$ are saturated. From $y$ the only way on is back against $(x, y)$.
+solution: First $s\,x\,y\,t$ of length $3$ with $\delta = 3$; every other $s$–$t$ path has length $4$. Then $(s, x)$ and $(y, t)$ are saturated, and the only augmenting path is $s\,u\,v\,y\,x\,w\,z\,t$ of length $7$. It uses $(x, y)$ backwards and has $\delta = \min(2, 2, 2, 3, 2, 2, 4) = 2$: it reroutes $2$ units from $x\,y\,t$ to $x\,w\,z\,t$ and sends $2$ new units through $y$ to $t$. Now $|f| = 5 = c(s, x) + c(s, u)$, the capacity of the cut $(\set{s}, V \setminus \set{s})$, so the flow is maximum.
+layout: fixed
+s [class=source] @(0, 0); x @(1.2, 1); w @(2.4, 1.5); z @(3.6, 1); y @(2.4, 0.2); u @(1.2, -1); v @(2.4, -1); t [class=sink] @(4.8, 0)
+s -> x [c=3]; s -> u [c=2]; x -> y [c=3]; x -> w [c=2]; u -> v [c=2]; v -> y [c=2]; y -> t [c=3]; w -> z [c=2]; z -> t [c=4]
+```
+
 ```graph id=a02-ex-matching widget=exercise
 task: select-edges
 prompt: Select a maximum matching of this bipartite graph.

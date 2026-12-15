@@ -7,7 +7,7 @@ import { ALGORITHMS, collect, emptyOverlay, type Overlay } from '@core/algorithm
 import GraphView from '../GraphView.vue'
 import EditableGraph from '../EditableGraph.vue'
 import RichText from '../RichText.vue'
-import { positioned } from '../positions'
+import { positioned, positionsOf } from '../positions'
 import { loadProgress, markAttempted, markSolved, progress } from '../progress'
 
 const props = defineProps<{ doc: GraphDoc; height: number | string; figId: string }>()
@@ -79,22 +79,32 @@ function clearSel() {
 }
 
 // ---- simulate: reproduce the algorithm's actions ----
-const sim = computed(() => {
+const simSteps = computed(() => {
   if (task.value !== 'simulate') return null
   const def = ALGORITHMS[d.value.algo?.[0] ?? '']
-  if (!def) return null
-  const steps = collect(def, original.value, parseKV(d.value.params?.[0] ?? '')).steps
-  return steps.map((s, i) => ({ s, i })).filter(x => x.s.action)
+  return def ? collect(def, original.value, parseKV(d.value.params?.[0] ?? '')).steps : null
 })
+const sim = computed(() => simSteps.value?.map((s, i) => ({ s, i })).filter(x => x.s.action) ?? null)
 const simDone = ref(0)
-const simOverlay = computed<Overlay>(() => {
-  if (!sim.value || simDone.value === 0) return emptyOverlay()
-  return sim.value[simDone.value - 1].s.overlay
+/** Graph and overlay the reader acts on: the last reproduced step; after a contraction (a new step graph), the step just before the next action; nothing at the start. */
+const simView = computed<{ graph?: GraphData; overlay: Overlay }>(() => {
+  if (!sim.value || !simSteps.value) return { overlay: emptyOverlay() }
+  const done = simDone.value ? sim.value[simDone.value - 1] : undefined
+  const next = sim.value[simDone.value]
+  const g = (next ?? done)?.s.graph
+  const overlay = !done ? emptyOverlay() : done.s.graph === g ? done.s.overlay : simSteps.value[next.i - 1].overlay
+  return { graph: g ? positioned(g, positionsOf(original.value)) : undefined, overlay }
 })
 function simulateClick(kind: 'vertex' | 'edge', id: Id) {
   if (!sim.value || simDone.value >= sim.value.length) return
   const next = sim.value[simDone.value].s.action!
-  if (next.kind === kind && next.id === id) {
+  const want = next.ids ?? [next.id]
+  const picked = kind === 'vertex' ? selection.value.vertices : selection.value.edges
+  if (picked.includes(id)) return
+  if (next.kind === kind && want.includes(id)) {
+    picked.push(id)
+    if (picked.length < want.length) { feedback.value = { ok: true, text: `Correct, go on (${picked.length} of ${want.length} in this step).` }; return }
+    selection.value = { vertices: [], edges: [] }
     simDone.value++
     feedback.value = simDone.value === sim.value.length ? { ok: true, text: 'Correct! You have reproduced the whole run.' } : { ok: true, text: `Correct (${simDone.value} of ${sim.value.length}).` }
     if (simDone.value === sim.value.length) { solved.value = true; markSolved(props.figId) }
@@ -103,7 +113,7 @@ function simulateClick(kind: 'vertex' | 'edge', id: Id) {
     feedback.value = { ok: false, text: 'That is not the next step of the algorithm.' }
   }
 }
-function simReset() { simDone.value = 0; feedback.value = null }
+function simReset() { simDone.value = 0; selection.value = { vertices: [], edges: [] }; feedback.value = null }
 
 const revealed = computed<GraphData>(() => {
   if (!solutionShown.value || !d.value.reveal) return graph.value
@@ -127,7 +137,7 @@ const hints = computed(() => d.value.hint ?? [])
     <div v-if="d.prompt" class="ga-prompt"><RichText :text="d.prompt[0]" /></div>
 
     <EditableGraph v-if="task === 'build'" v-model="graph" :original="original" :height="height" compact />
-    <GraphView v-else :graph="revealed" :overlay="task === 'simulate' ? simOverlay : undefined" :selection="selection"
+    <GraphView v-else :graph="simView.graph ?? revealed" :overlay="task === 'simulate' ? simView.overlay : undefined" :selection="selection"
       :selectable="task === 'simulate' ? (sim?.[0]?.s.action?.kind === 'vertex' ? 'vertices' : 'edges') : selectable"
       :max-height="height" :aria-label="d.prompt?.[0]?.replace(/\$/g, '') ?? 'Exercise graph'" @toggle="toggle" />
 

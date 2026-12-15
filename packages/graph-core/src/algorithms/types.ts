@@ -32,8 +32,8 @@ export interface Step {
   panels?: StepPanel[]
   /** state panel entries, name -> display text ($math$ allowed) */
   state?: Record<string, string>
-  /** what a learner reproducing the algorithm must click at this step (simulate exercises) */
-  action?: { kind: 'edge' | 'vertex'; id: Id }
+  /** what a learner reproducing the algorithm must click at this step (simulate exercises); with `ids`, all of them in any order (`id` is the first) */
+  action?: { kind: 'edge' | 'vertex'; id: Id; ids?: Id[] }
 }
 
 export interface AlgorithmDef {
