@@ -16,6 +16,7 @@ import LessonDone from './LessonDone.vue'
 import SidebarMarks from './SidebarMarks.vue'
 import RefPreview from './RefPreview.vue'
 import ProcTip from './ProcTip.vue'
+import ReadingAids from './ReadingAids.vue'
 import { h } from 'vue'
 import HomePage from './components/HomePage.vue'
 import CourseIndex from './components/CourseIndex.vue'
@@ -35,7 +36,7 @@ export default {
     'doc-before': () => h(LessonHeader),
     'doc-footer-before': () => [h(LessonDone, { footer: true }), h(SiteCredit)],
     'sidebar-nav-after': () => h(SidebarMarks),
-    'layout-bottom': () => [h(RefPreview), h(ProcTip)],
+    'layout-bottom': () => [h(RefPreview), h(ProcTip), h(ReadingAids)],
   }),
   enhanceApp({ app }) {
     // copy-link buttons (markdown.ts) work on every page: one listener for the whole app
