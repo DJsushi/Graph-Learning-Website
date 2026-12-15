@@ -21,7 +21,7 @@ function download() {
 function upload(ev: Event) {
   const f = (ev.target as HTMLInputElement).files?.[0]
   if (!f) return
-  f.text().then(t => { try { importProgress(t); msg.value = 'Progress imported and merged with what this browser had.' } catch { msg.value = 'That file is not a Graph Atlas progress file.' } })
+  f.text().then(t => { try { importProgress(t); msg.value = 'Progress imported.' } catch { msg.value = 'That file is not a Graph Atlas progress file.' } })
 }
 const confirmReset = ref(false)
 </script>

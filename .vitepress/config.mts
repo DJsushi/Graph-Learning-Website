@@ -5,6 +5,7 @@ import { loadContent, loadTopics, courseChapters, lectureLessons, COURSE_NAMES, 
 import { setupMarkdown, ROOT } from './markdown'
 import { readingMinutes } from '../packages/content/reading'
 import { topicSections } from './search'
+import { pagerLinks, searchTokens, type PagerItem } from '../packages/content/nav'
 
 import { BASE } from './base'
 
@@ -133,7 +134,13 @@ export default defineConfig({
           if (fm?.search === false) return ''
           return fm?.course && (fm.chapter || fm.lecture) ? `<h1 id="page">${md.utils.escapeHtml(fm.title)}<a class="header-anchor" href="#"></a></h1>${html}` : html
         },
-        miniSearch: { _splitIntoSections: (file, html) => (html ? undefined : topicSections(file)) as any },
+        miniSearch: {
+          _splitIntoSections: (file, html) => (html ? undefined : topicSections(file)) as any,
+          // index time only (functions do not reach the browser): "treewidth" also finds "tree-width"
+          options: { tokenize: searchTokens },
+          // headings (entry names: "Definition · Planar graph", "AUGMENT") outrank body text; a near-miss spelling counts for less than an exact word
+          searchOptions: { boost: { title: 8, text: 1, titles: 2 }, weights: { fuzzy: 0.2, prefix: 0.3 } },
+        },
       },
     },
     footer: {

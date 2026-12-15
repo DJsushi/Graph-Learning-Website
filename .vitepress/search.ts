@@ -25,7 +25,8 @@ export async function topicSections(file: string) {
   for (let i = 0; i < parts.length; i += 3) {
     const level = parseInt(parts[i]) - 1
     const m = /(.*?)<a.*? href="#(.*?)".*?>.*?<\/a>/i.exec(parts[i + 1])
-    const title = clearTags(m?.[1] ?? '').trim()
+    // the source tag ("Slides 02, p. 13") and the "Key result" tag are not part of the entry's name
+    const title = clearTags((m?.[1] ?? '').replace(/<span class="ga-(box-src|key-tag)"[^>]*>[^<]*<\/span>/g, '')).trim()
     if (!title || !parts[i + 2]) continue
     const titles = [...parents.slice(0, level), title].filter(Boolean)
     sections.push({ anchor: m?.[2] ?? '', titles, text: clearTags(parts[i + 2]) })
