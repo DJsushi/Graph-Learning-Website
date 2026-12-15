@@ -39,7 +39,7 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
 
     <h2 id="chapters" class="ci-h">Chapters</h2>
     <ol class="ci-chapters">
-      <li v-for="(c, i) in chapters" :id="`ch-${c.slug}`" :key="c.slug" class="ci-chapter" :class="{ 'is-complete': doneCount(c.pages.map(p => p.path)) === c.pages.length }">
+      <li v-for="(c, i) in chapters" :id="`ch-${c.slug}`" :key="c.slug" class="ci-chapter" :style="{ '--ch': `var(--ga-ch-${i % 8})` }" :class="{ 'is-complete': doneCount(c.pages.map(p => p.path)) === c.pages.length }">
         <div class="ci-meta">
           <h3 class="ci-title"><span class="ci-num" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span><a :href="withBase(`/${c.pages[0].path}`)">{{ c.title }}</a></h3>
           <p class="ci-intro">{{ c.intro }}</p>
@@ -82,33 +82,35 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
 /* one row per chapter: what it is and how far you are on the left, its pages as chips on the right */
 .ci { container-type: inline-size; }
 .ci-chapters { display: grid; border: 1px solid var(--vp-c-divider); border-radius: 10px; overflow: hidden; }
-.ci-chapter { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.4rem 1.75rem; padding: 0.9rem 1.1rem; }
+.ci-chapter { position: relative; display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.4rem 1.75rem; padding: 0.9rem 1.1rem; }
+.ci-chapter::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--ch); }
 .ci-chapter + .ci-chapter { border-top: 1px solid var(--vp-c-divider); }
-.ci-chapter:nth-child(odd) { background: var(--vp-c-bg-soft); }
+.ci-chapter { background: color-mix(in srgb, var(--ch) 4%, var(--vp-c-bg)); }
+.ci-chapter:nth-child(odd) { background: color-mix(in srgb, var(--ch) 7%, var(--vp-c-bg-soft)); }
 /* room for two chapters side by side: rows pair up, a hairline between the columns */
 @container (min-width: 1250px) {
   .ci-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ci-chapter:nth-child(2) { border-top: 0; }
   .ci-chapter:nth-child(even) { border-left: 1px solid var(--vp-c-divider); }
-  .ci-chapter:nth-child(odd) { background: none; }
-  .ci-chapter:nth-child(4n + 1), .ci-chapter:nth-child(4n + 2) { background: var(--vp-c-bg-soft); }
+  .ci-chapter:nth-child(n) { background: color-mix(in srgb, var(--ch) 5%, var(--vp-c-bg)); }
 }
 @media (max-width: 760px) { .ci-chapter { grid-template-columns: minmax(0, 1fr); } }
 .vp-doc .ci-title { display: flex; gap: 0.55em; align-items: baseline; margin: 0; padding: 0; border: 0; font-size: 1em; line-height: 1.3; }
-.ci-num { font: 600 0.7em var(--vp-font-family-mono); color: var(--vp-c-brand-1); font-variant-numeric: tabular-nums; }
+.ci-num { font: 600 0.7em var(--vp-font-family-mono); color: var(--ch); font-variant-numeric: tabular-nums; }
 .vp-doc .ci-title a { color: var(--vp-c-text-1); text-decoration: none; }
-.vp-doc .ci-title a:hover { color: var(--vp-c-brand-1); }
+.vp-doc .ci-title a:hover { color: var(--ch); }
 .vp-doc .ci-intro { margin: 0.25em 0 0; font-size: 0.72em; line-height: 1.45; color: var(--vp-c-text-2); }
 .ci-progress { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5em; }
 .ci-bar { flex: 1; display: block; height: 3px; border-radius: 2px; background: var(--vp-c-divider); overflow: hidden; }
-.ci-bar > span { display: block; height: 100%; background: var(--ga-ok, var(--vp-c-green-1)); transform-origin: left; }
+.ci-bar { background: color-mix(in srgb, var(--ch) 18%, transparent); }
+.ci-bar > span { display: block; height: 100%; background: var(--ch); transform-origin: left; }
 .ci-count { font-size: 0.68em; color: var(--vp-c-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .is-complete .ci-count { color: var(--ga-ok, var(--vp-c-green-1)); }
 .ci-pages { display: flex; flex-wrap: wrap; align-content: start; gap: 0.35rem; }
 .vp-doc a.ci-page { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.2em 0.6em; border: 1px solid var(--vp-c-divider); border-radius: 999px; background: var(--vp-c-bg); font-size: 0.74em; line-height: 1.5; color: var(--vp-c-text-1); text-decoration: none; transition: border-color 0.15s, background-color 0.15s; }
-.vp-doc a.ci-page::before { content: ''; flex: none; width: 0.5em; height: 0.5em; border-radius: 50%; border: 1.5px solid var(--vp-c-text-3); }
-.vp-doc a.ci-page:hover { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
-.vp-doc a.ci-page:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 1px; }
+.vp-doc a.ci-page::before { content: ''; flex: none; width: 0.5em; height: 0.5em; border-radius: 50%; border: 1.5px solid var(--ch); }
+.vp-doc a.ci-page:hover { border-color: var(--ch); background: color-mix(in srgb, var(--ch) 14%, var(--vp-c-bg)); }
+.vp-doc a.ci-page:focus-visible { outline: 2px solid var(--ch); outline-offset: 1px; }
 .vp-doc a.ci-page.is-done { color: var(--vp-c-text-2); }
 .vp-doc a.ci-page.is-done::before { border-color: var(--ga-ok, var(--vp-c-green-1)); background: var(--ga-ok, var(--vp-c-green-1)); }
 .vp-doc a.ci-page.is-review::before { border-color: var(--vp-c-warning-1); background: var(--vp-c-warning-1); }
