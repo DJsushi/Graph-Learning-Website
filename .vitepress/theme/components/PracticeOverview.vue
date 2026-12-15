@@ -1,29 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from '../../data/site.data'
-import { exportProgress, importProgress, loadProgress, progress, resetProgress } from '@gv/progress'
+import { loadProgress, progress } from '@gv/progress'
+import DataTools from './DataTools.vue'
 
 onMounted(loadProgress)
 const solved = (ids: string[]) => ids.filter(id => progress.solved[id]).length
 const total = computed(() => data.totals.exercises)
 const totalSolved = computed(() => solved([...new Set(data.lessons.flatMap(l => l.exercises))]))
-const msg = ref('')
-
-function download() {
-  const blob = new Blob([exportProgress()], { type: 'application/json' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = 'graph-atlas-progress.json'
-  a.click()
-  URL.revokeObjectURL(a.href)
-}
-function upload(ev: Event) {
-  const f = (ev.target as HTMLInputElement).files?.[0]
-  if (!f) return
-  f.text().then(t => { try { importProgress(t); msg.value = 'Progress imported and merged with what this browser had.' } catch { msg.value = 'That file is not a Graph Atlas progress file.' } })
-}
-const confirmReset = ref(false)
 </script>
 
 <template>
@@ -39,16 +24,6 @@ const confirmReset = ref(false)
         <span class="ga-practice-count">{{ solved(l.exercises) }} / {{ l.exercises.length }}</span>
       </a>
     </div>
-    <div class="ga-practice-tools">
-      <button type="button" class="ga-btn" @click="download">Export progress</button>
-      <label class="ga-btn">Import progress<input type="file" accept="application/json" class="ga-sr-only" @change="upload" /></label>
-      <button v-if="!confirmReset" type="button" class="ga-btn ga-btn-quiet" @click="confirmReset = true">Reset progress…</button>
-      <template v-else>
-        <span>Delete all saved progress?</span>
-        <button type="button" class="ga-btn" @click="resetProgress(); confirmReset = false">Delete</button>
-        <button type="button" class="ga-btn ga-btn-quiet" @click="confirmReset = false">Cancel</button>
-      </template>
-      <span role="status">{{ msg }}</span>
-    </div>
+    <DataTools />
   </div>
 </template>
