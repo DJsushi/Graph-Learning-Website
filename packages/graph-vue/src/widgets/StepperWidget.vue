@@ -43,7 +43,11 @@ const { graph, fade, goo, ghost } = useTweened(() => {
 <template>
   <div class="ga-stepper">
     <GraphView :graph="graph" :fade="fade" :goo="goo" :ghost="ghost" animate :max-height="height" :aria-label="doc.directives.caption?.[0]?.replace(/\$/g, '') ?? 'Step-by-step figure'" />
-    <div class="ga-step-message" aria-live="polite"><RichText :text="frames[step].text" /></div>
+    <!-- every message sits hidden in the same grid cell, so the box is as tall as the longest and the controls stay put -->
+    <div class="ga-step-message">
+      <RichText v-for="t in new Set(frames.map(f => f.text))" :key="t" :text="t" class="ga-step-sizer" aria-hidden="true" />
+      <div aria-live="polite"><RichText :text="frames[step].text" /></div>
+    </div>
     <StepControls v-model="step" :count="frames.length" />
   </div>
 </template>

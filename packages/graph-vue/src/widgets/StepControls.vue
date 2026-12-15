@@ -33,7 +33,23 @@ function toggle() {
   playing.value = true
   timer = setTimeout(tick, 400 / speed.value)
 }
-watch(() => props.count, () => { playing.value = false; clearTimeout(timer) })
+watch(() => props.count, () => { playing.value = false; clearTimeout(timer); lowest = 0; hold() })
+
+// The controls never move up while stepping: when the drawing above gets shorter, the gap it leaves goes above the controls.
+// They still move down once when a step needs more room; a new width or a new run starts over. Not in a walkthrough, whose
+// sticky figure fits its drawing to the space left over (Walkthrough.vue) and would shrink it to make room for the gap.
+const pad = ref(0)
+let lowest = 0, width = 0
+function hold() {
+  const el = root.value, box = el?.parentElement
+  if (!el || !box || el.closest('.ga-wt-body')) return
+  const w = box.getBoundingClientRect().width
+  if (w !== width) { width = w; lowest = 0 }
+  const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top - pad.value
+  lowest = Math.max(lowest, top)
+  pad.value = lowest - top
+}
+let held: ResizeObserver | undefined
 
 function onKey(ev: KeyboardEvent) {
   if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return
@@ -67,17 +83,19 @@ onMounted(() => {
     io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting })
     io.observe(root.value)
   }
+  if (root.value?.parentElement && typeof ResizeObserver !== 'undefined') { held = new ResizeObserver(hold); held.observe(root.value.parentElement) }
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
   io?.disconnect()
+  held?.disconnect()
   document.removeEventListener('keydown', onDoc)
   if (active === me) active = undefined
 })
 </script>
 
 <template>
-  <div ref="root" class="ga-controls" role="group" aria-label="Step controls" @keydown="onKey">
+  <div ref="root" class="ga-controls" :style="pad ? { marginTop: `calc(0.25rem + ${pad}px)` } : undefined" role="group" aria-label="Step controls" @keydown="onKey">
     <button type="button" class="ga-btn ga-icon-btn" :aria-disabled="modelValue === 0" aria-label="First step" title="First step (Home)" @click="set(0)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z" /></svg>
     </button>

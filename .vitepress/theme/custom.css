@@ -48,7 +48,7 @@
   --gv-sink: #f7dede;
   --gv-c1: #e69f00; --gv-c2: #56b4e9; --gv-c3: #009e73; --gv-c4: #f0e442;
   --gv-c5: #0072b2; --gv-c6: #d55e00; --gv-c7: #cc79a7; --gv-c8: #999999;
-  --gv-group: rgba(47, 93, 138, 0.10);
+  --gv-group: #2f5d8a; --gv-group-a: 0.10;
 
   /* one hue per kind of content (boxes, keywords, ref links, legend, flashcards); text >= 4.5:1 on its tint and on bg */
   /* definition red, statement violet, algorithm blue, intuition green, pitfall yellow, example slate. -rule is the bar
@@ -111,7 +111,7 @@
   --gv-done: #233042;
   --gv-source: #1f3a2b;
   --gv-sink: #43242a;
-  --gv-group: rgba(140, 184, 228, 0.12);
+  --gv-group: #8cb8e4; --gv-group-a: 0.12;
 
   --ga-def: #ff8f85;  --ga-def-bg: #2a1817;  --ga-def-rule: #e5554b;
   --ga-stmt: #b9a7f2; --ga-stmt-bg: #1e1b2b; --ga-stmt-rule: #8f78e0;
@@ -307,7 +307,9 @@
 .ga-open-playground { font-size: var(--ga-text-sm); }
 .ga-panel-title { font-size: max(0.9em, 0.8125rem); color: var(--vp-c-text-2); text-align: center; margin-bottom: 0.2em; }
 
-.ga-step-message { min-height: 3.2em; margin: 0.5em 0.2em 0.3em; line-height: 1.55; font-size: 0.95em; }
+.ga-step-message { display: grid; min-height: 3.2em; margin: 0.5em 0.2em 0.3em; line-height: 1.55; font-size: 0.95em; }
+.ga-step-message > * { grid-area: 1 / 1; min-width: 0; }
+.ga-step-sizer { visibility: hidden; }
 
 /* SVG */
 .gv-root { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; overflow: hidden; }
@@ -341,11 +343,14 @@
 .gv-group-label { color: var(--vp-c-brand-1); }
 .gv-preview { stroke: var(--gv-select); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
 
-.gv-group { fill: var(--gv-group); stroke: var(--gv-group); stroke-width: 46; stroke-linejoin: round; stroke-linecap: round; }
-.gv-group.highlight { fill: color-mix(in srgb, var(--gv-accent) 12%, transparent); stroke: color-mix(in srgb, var(--gv-accent) 12%, transparent); }
-.gv-group.muted { opacity: 0.6; }
+/* groups and hyperedges are a hull filled and stroked wide in one colour: opaque paint under element opacity, so the fill and
+   the stroke do not add up to a darker band (translucent paint did); --a is the strength, --k a fade factor */
+.gv-group, .gv-hyperedge { fill: var(--c); stroke: var(--c); opacity: calc(var(--a) * var(--k, 1)); stroke-linejoin: round; }
+.gv-group { --c: var(--gv-group); --a: var(--gv-group-a); stroke-width: 46; stroke-linecap: round; }
+.gv-group.highlight { --c: var(--gv-accent); --a: 0.12; }
+.gv-group.muted { --k: 0.6; }
 .gv-face { fill: color-mix(in srgb, var(--gv-tree) 8%, transparent); stroke: none; }
-.gv-hyperedge { fill: color-mix(in srgb, var(--gv-tree) 14%, transparent); stroke: color-mix(in srgb, var(--gv-tree) 14%, transparent); stroke-width: 40; stroke-linejoin: round; }
+.gv-hyperedge { --c: var(--gv-tree); --a: 0.14; stroke-width: 40; }
 
 /* semantic classes: edges */
 .gv-edge.highlight .gv-line, .gv-edge.current .gv-line { stroke: var(--gv-accent); stroke-width: 3.4; }
@@ -413,12 +418,14 @@
 
 /* spotlight of a mark (MarkLink): marked elements get the accent, the rest of that figure fades to 30% */
 .gv-spot .gv-edge:not(.gv-marked), .gv-spot .gv-edge-label:not(.gv-marked),
-.gv-spot .gv-face:not(.gv-marked), .gv-spot .gv-group:not(.gv-marked), .gv-spot .gv-hyperedge:not(.gv-marked), .gv-spot .gv-hyperarc:not(.gv-marked) { opacity: 0.3; }
+.gv-spot .gv-face:not(.gv-marked), .gv-spot .gv-hyperarc:not(.gv-marked) { opacity: 0.3; }
+.gv-spot .gv-group:not(.gv-marked), .gv-spot .gv-hyperedge:not(.gv-marked) { --k: 0.3; }
 .gv-vertex.gv-marked .gv-vertex-shape { stroke: var(--gv-accent); stroke-width: 3.6; }
 .gv-edge.gv-marked .gv-line { stroke: var(--gv-accent); stroke-width: 3.6; }
 .gv-edge.gv-marked .gv-arrow { fill: var(--gv-accent); }
 .gv-hyperarc.gv-marked { stroke: var(--gv-accent); stroke-width: 3.6; }
-.gv-face.gv-marked, .gv-group.gv-marked, .gv-hyperedge.gv-marked { fill: color-mix(in srgb, var(--gv-accent) 22%, transparent); }
+.gv-face.gv-marked { fill: color-mix(in srgb, var(--gv-accent) 22%, transparent); }
+.gv-group.gv-marked, .gv-hyperedge.gv-marked { --c: var(--gv-accent); --a: 0.22; }
 /* the link in the text: a focusable button that looks like a dotted link in the accent colour */
 .vp-doc .ga-mark { all: unset; cursor: pointer; color: var(--gv-accent); text-decoration: underline dotted 1px; text-underline-offset: 0.18em; font-weight: 500; }
 .vp-doc .ga-mark:hover, .vp-doc .ga-mark[aria-pressed="true"] { background: color-mix(in srgb, var(--gv-accent) 14%, transparent); }

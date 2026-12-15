@@ -36,9 +36,18 @@ async function show(a: HTMLAnchorElement) {
   if (!p || !a.isConnected) return
   const d = depthOf(a)
   trim(d)
-  const r = a.getBoundingClientRect()
-  const above = r.bottom + 260 > window.innerHeight && r.top > 260
-  layers.value.push({ p, link: a, above, x: Math.min(Math.max(8, r.left), window.innerWidth - Math.min(420, window.innerWidth - 16) - 8), y: above ? r.top - 6 : r.bottom + 6 })
+  const r = a.getBoundingClientRect(), w = Math.min(420, window.innerWidth - 16)
+  // a nested preview goes beside the one it was opened from, level with the link, so it does not cover it;
+  // only when neither side has room does it go under (or over) the link like the first one
+  const parent = layerEl(a)?.getBoundingClientRect()
+  const sideX = !parent ? undefined : parent.right + 4 + w <= window.innerWidth - 8 ? parent.right + 4 : parent.left - 4 - w >= 8 ? parent.left - 4 - w : undefined
+  if (sideX !== undefined) {
+    const up = r.top - 10 + 260 > window.innerHeight
+    layers.value.push({ p, link: a, above: up, x: sideX, y: up ? Math.max(r.bottom + 10, Math.min(260, window.innerHeight) - 8) : r.top - 10 })
+  } else {
+    const above = r.bottom + 260 > window.innerHeight && r.top > 260
+    layers.value.push({ p, link: a, above, x: Math.min(Math.max(8, r.left), window.innerWidth - w - 8), y: above ? r.top - 6 : r.bottom + 6 })
+  }
   a.setAttribute('aria-describedby', idOf(d))
   keep = d + 2
 }

@@ -96,7 +96,11 @@ const stateEntries = computed(() => (show.value.includes('state') ? Object.entri
           </dl>
         </div>
       </div>
-      <div class="ga-step-message" aria-live="polite"><RichText :text="cur.message" /></div>
+      <!-- every message sits hidden in the same grid cell, so the box is as tall as the longest and the controls stay put -->
+      <div class="ga-step-message">
+        <RichText v-for="t in new Set(run.steps.map(s => s.message))" :key="t" :text="t" class="ga-step-sizer" aria-hidden="true" />
+        <div aria-live="polite"><RichText :text="cur.message" /></div>
+      </div>
       <StepControls v-model="step" :count="run.steps.length" />
     </template>
   </div>
