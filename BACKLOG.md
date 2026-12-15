@@ -35,8 +35,8 @@ first content revision (§13). The plan that schedules these is `RESTRUCTURE.md`
 | F16 | `QuizBlock.vue` ~22, ~33, ~176 | The component edits slot DOM by hand; the roving tabindex is overwritten (every choice is a tab stop); listeners are never removed. | P4 | no |
 | F17 | `ExerciseWidget.vue` ~45, `QuizBlock.vue` ~63 | The numeric-answer comparison exists twice and the copies differ (comma handling). Share one function. | P4 | no |
 | F18 | `graph-vue/src/widgets/PlayerWidget.vue` ~63 | State values are split on `,\ ` for display. Replaced by the typed views of C7. | P4 | no |
-| F19 | `graph-core/src/algorithms/basic.ts` ~47 | `dfs` has one counter, no finish times, no edge classification, no pseudocode line and no state. | Before a page uses DFS | yes | done
-| F20 | `algorithms/mst.ts`, `flow.ts`, `cuts.ts` | The weight attribute differs between algorithms (`w` and `c`). Document the rule in `GRAPH_DSL.md`; unify if cheap. | Later | yes | done
+| F19 | `graph-core/src/algorithms/basic.ts` ~47 | `dfs` has one counter, no finish times, no edge classification, no pseudocode line and no state. | Before a page uses DFS | yes | 0c9aa45
+| F20 | `algorithms/mst.ts`, `flow.ts`, `cuts.ts` | The weight attribute differs between algorithms (`w` and `c`). Document the rule in `GRAPH_DSL.md`; unify if cheap. | Later | yes | 0c9aa45
 
 ## 2. Framework: performance
 
@@ -110,7 +110,7 @@ Measure before optimising, except FP1.
 | C12 | Planarity: a planar layout or an authored embedding, edges through given points (FL8), faces that follow curves (FL7), the dual (FS2) drawn over the primal graph. | Before planarity | | 75f9a06
 | C13 | Colouring: an exercise task where the reader assigns colours to vertices, and `is-proper-coloring`. Today the tasks are `select-*`, `build`, `simulate`, `answer`. | Before colouring | yes |
 | C14 | Matchings: generators for augmenting-path bipartite matching, the Hungarian algorithm and Edmonds' blossom algorithm; `is-perfect-matching`. Contraction, badges and the `matched` class exist. | Before matchings | |
-| C15 | `simulate` for more algorithms: only `bfs`, `kruskal` and `jarnik` emit the action the reader must reproduce. | Per chapter | yes | done
+| C15 | `simulate` for more algorithms: only `bfs`, `kruskal` and `jarnik` emit the action the reader must reproduce. | Per chapter | yes | 0c9aa45
 | C16 | Property witnesses: a live property can highlight why (the odd cycle, the bridge, the cycle that makes it not a tree). Properties return strings only today. | Later (useful for the trees sandbox) | no |
 | C17 | Build exercise with a live check ("build a counterexample"); today a built graph is checked on demand only. | Later | no |
 | C18 | Inline figure: a small graph inside a sentence or a table cell, without the card, caption row and links. | Later | no |
