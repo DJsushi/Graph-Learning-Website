@@ -12,6 +12,7 @@ import Walkthrough from '@gv/Walkthrough.vue'
 import WalkthroughStep from '@gv/WalkthroughStep.vue'
 import LessonHeader from './LessonHeader.vue'
 import SiteCredit from './SiteCredit.vue'
+import BuildInfo from './BuildInfo.vue'
 import LessonDone from './LessonDone.vue'
 import SidebarMarks from './SidebarMarks.vue'
 import RefPreview from './RefPreview.vue'
@@ -39,7 +40,7 @@ export default {
   extends: DefaultTheme,
   Layout: () => h(DefaultTheme.Layout, null, {
     'doc-before': () => h(LessonHeader),
-    'doc-footer-before': () => [h(LessonDone, { footer: true }), h(SiteCredit)],
+    'doc-footer-before': () => [h(LessonDone, { footer: true }), h(SiteCredit), h(BuildInfo)],
     'sidebar-nav-after': () => h(SidebarMarks),
     'layout-bottom': () => [h(RefPreview), h(ProcTip), h(ReadingAids), h(ShortcutHelp), h(PagerKeys)],
     'not-found': () => h(NotFound),

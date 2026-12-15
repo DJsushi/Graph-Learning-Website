@@ -738,6 +738,8 @@ select:not([multiple]):hover { border-color: var(--vp-c-text-3); }
 }
 .ga-lesson-credit { margin: 0.5rem 0 0; font-size: var(--ga-text-sm); line-height: 1.55; color: var(--vp-c-text-2); }
 .ga-site-credit { margin-top: 2.5rem; }
+.ga-build { margin-top: 1rem; font-size: 0.75rem; color: var(--vp-c-text-3); }
+.ga-build a { color: inherit; }
 
 /* editor overlays: inline editor, zoom cluster, box selection, shortcut sheet */
 .gv-marquee { fill: var(--vp-c-brand-soft); stroke: var(--vp-c-brand-1); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }

@@ -1,6 +1,7 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { loadContent, loadTopics, courseChapters, lectureLessons, COURSE_NAMES, type Course } from '../packages/content/index'
 import { setupMarkdown, ROOT } from './markdown'
 import { readingMinutes } from '../packages/content/reading'
@@ -52,6 +53,17 @@ for (const c of ['theory', 'algorithms'] as Course[]) {
   const lectures: PagerItem[] = lectureLessons(index, c).map(l => ({ path: l.path, title: `Lecture ${l.lecture}. ${l.title}`, group: 'Lectures' }))
   for (const list of [concept, lectures]) for (const p of list) pager.set(p.path, pagerLinks(list, p.path))
 }
+
+/** "Built from abc1234, 15 Dec 2026, 19:40 CET" (the commit the site is built from, linked, and its commit time), or '' outside a git checkout. */
+function buildLine(): string {
+  try {
+    const [sha, iso] = execFileSync('git', ['log', '-1', '--format=%H%n%cI'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n')
+    // formatted here, in one zone, so the server-rendered page and the browser show the same text
+    const when = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+    return `Built from <a href="https://github.com/DJsushi/Graph-Learning-Website/commit/${sha}"><code>${sha.slice(0, 7)}</code></a>, <time datetime="${iso}">${when} (Prague time)</time>`
+  } catch { return '' }
+}
+const BUILD_LINE = buildLine()
 
 export default defineConfig({
   title: 'Graph Atlas',
@@ -157,11 +169,13 @@ export default defineConfig({
     },
     footer: {
       message: 'Unofficial student resource based on the lectures <em>Graph Theory</em> (P. Hliněný) and <em>MA015 Graph Algorithms</em> (Jan Obdržálek), Faculty of Informatics, Masaryk University.',
-      copyright: 'Errors are ours, not the lecturers\'.',
+      copyright: `Errors are ours, not the lecturers'.${BUILD_LINE ? `<br>${BUILD_LINE}` : ''}`,
     },
     docFooter: { prev: 'Previous <kbd class="ga-key" aria-hidden="true">[</kbd>', next: 'Next <kbd class="ga-key" aria-hidden="true">]</kbd>' },
   },
   vite: {
+    // the footer line for pages with a sidebar, where VitePress hides its own footer (BuildInfo.vue)
+    define: { __GA_BUILD__: JSON.stringify(BUILD_LINE) },
     plugins: [{
       name: 'ga-restart-on-new-pages',
       configureServer(server) {
