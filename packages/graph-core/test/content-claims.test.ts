@@ -14,6 +14,7 @@ import { cycle, completeBipartite, complete, path as pathGraph, wheel } from '..
 import { computeBox } from '../../graph-vue/src/viewbox'
 import { centerline, defaultBends, facePolygon, R, toScreen } from '../../graph-vue/src/geometry'
 import { labelToSpans, spansWidth } from '../../graph-vue/src/texsvg'
+import { bagsOf, isTreeDecomposition } from './decomposition'
 
 const index = loadContent(path.resolve(__dirname, '../../..'))
 const fig = (id: string, panel = 0): GraphData => {
@@ -6069,5 +6070,85 @@ describe('bounded search trees page (a06)', () => {
     expect(Math.max(...kern.vertices.map(v => deg(kern, v.id)))).toBeLessThanOrEqual(k)
     expect(s[2].vertices.filter(v => !GV.includes(v.id)).length).toBe(2 ** (k + 1) - 1)
     expect(covers(G, ['x', 'c'])).toBe(true)
+  })
+})
+
+describe('colour refinement page', () => {
+  // partition of a colouring as sorted classes, e.g. "ag bf ce d"
+  const parts = (C: Map<string, number>) => [...new Set(C.values())].map(c => [...C.keys()].filter(v => C.get(v) === c).sort().join('')).sort().join(' ')
+  // ≃_i straight from the definition: refine by (own class, multiset of neighbour classes)
+  const rounds = (g: GraphData, k: number) => {
+    const ix = new GraphIndex(g)
+    let C = new Map(ix.vertexIds.map(v => [v, 1]))
+    const out = [C]
+    for (let i = 0; i < k; i++) {
+      const sig = new Map(ix.vertexIds.map(v => [v, [C.get(v), ...ix.neighbors(v).map(w => C.get(w)!).sort()].join()]))
+      const keys = [...new Set(sig.values())]
+      C = new Map(ix.vertexIds.map(v => [v, keys.indexOf(sig.get(v)!) + 1]))
+      out.push(C)
+    }
+    return out.map(parts)
+  }
+  const vcls = (g: GraphData) => {
+    const m = new Map<string, number>()
+    for (const v of g.vertices) m.set(v.id, Number(v.classes.find(c => /^color\d$/.test(c))!.slice(5)))
+    return m
+  }
+
+  it('stepper a07-cr-relation shows ≃_0..≃_3; ≃_4 = ≃_3 with 4 classes', () => {
+    const r = rounds(fig('a07-cr-path'), 4)
+    expect(r).toEqual(['abcdefg', 'ag bcdef', 'ag bf cde', 'ag bf ce d', 'ag bf ce d'])
+    const f = index.figureById.get('a07-cr-relation')!
+    const st = parseGraph(f.source, f.info).panels[0].steps
+    expect(st.length).toBe(4)
+    expect(st.map(s => parts(vcls(s.graph)))).toEqual(r.slice(0, 4))
+  })
+
+  it('naive player: 4 rounds, colours as in the hand-run table, last = max(C) = 4 at the end', () => {
+    const s = collect(ALGORITHMS['colour-refinement'], fig('a07-cr-naive-player'), { variant: 'naive' }).steps
+    const col = (x: typeof s[number]) => 'abcdefg'.split('').map(v => x.overlay.vertexClasses[v].find(c => /^color\d$/.test(c))!.slice(5)).join(' ')
+    const ref = s.filter(x => x.line === 'refine')
+    expect(ref.map(col)).toEqual(['1 2 2 2 2 2 1', '1 2 3 3 3 2 1', '1 2 3 4 3 2 1', '1 2 3 4 3 2 1'])
+    expect(ref.map(x => x.state!['max(C)'])).toEqual(['2', '3', '4', '4'])
+    expect(s.at(-1)!.state!.last).toBe('4')
+  })
+
+  it('quiz tree: ≃_1 = {abd}{c}{x}, ≃_2 = ≃_∞ = {ab}{d}{c}{x}', () => {
+    const r = rounds(fig('a07-cr-quiz-tree'), 3)
+    expect(r[1]).toBe('abd c x')
+    expect(r[2]).toBe('ab c d x')
+    expect(r[3]).toBe(r[2])
+  })
+})
+
+describe('tree decompositions page (a05)', () => {
+  const G = fig('a05-td-slide29', 0), T = fig('a05-td-slide29', 1)
+  const bags = bagsOf(T)!
+  const edgesIn = (g: GraphData, s: Set<string>) => g.edges.filter(e => s.has(e.tail[0]) && s.has(e.head[0])).map(e => [e.tail[0], e.head[0]].sort().join(''))
+  it('opening and slide 28 graphs: sizes, and slide 28 is a decomposition', () => {
+    for (const id of ['a05-td-opening', 'a05-td-coverage']) expect(fig(id).edges.map(e => e.tail[0] + e.head[0])).toEqual(G.edges.map(e => e.tail[0] + e.head[0]))
+    expect([G.vertices.length, G.edges.length]).toEqual([8, 11])
+    expect(isTreeDecomposition(fig('a05-td-slide28', 0), fig('a05-td-slide28', 1), bagsOf(fig('a05-td-slide28', 1))!)).toBeUndefined()
+  })
+  it('coverage stepper: new edges per node cdf, bcf, abc, bef, dfg, gh', () => {
+    const seen = new Set<string>()
+    const added = ['t1', 't2', 't4', 't5', 't3', 't6'].map(t => edgesIn(G, bags.get(t)!).filter(e => !seen.has(e) && seen.add(e)))
+    expect(added).toEqual([['cd', 'cf', 'df'], ['bc'], ['ab', 'ac'], ['be', 'ef'], ['dg', 'fg'], ['gh']])
+  })
+  it('tree property stepper: nodes holding f, c, h', () => {
+    const holding = (v: string) => [...bags].filter(([, b]) => b.has(v)).map(([t]) => t).sort()
+    expect([holding('f'), holding('c'), holding('h')]).toEqual([['t1', 't2', 't3', 't5'], ['t1', 't2', 't4'], ['t6']])
+    expect(isTreeDecomposition(G, T, new Map([...bags, ['t4', new Set(['a', 'b', 'c', 'h'])]]))).toMatch(/tree property/)
+    expect([...bags.get('t4')!].filter(v => bags.get('t6')!.has(v))).toEqual([])
+  })
+  it('quizzes: dropping h from gh; dropping f from bef', () => {
+    const noH = new Map([...bags, ['t6', new Set(['g'])]])
+    expect([...noH.values()].some(b => b.has('h'))).toBe(false)
+    expect(isTreeDecomposition(G, T, noH)).toMatch(/node coverage: h/)
+    const noF = new Map([...bags, ['t5', new Set(['b', 'e'])]])
+    expect(isTreeDecomposition(G, T, noF)).toMatch(/edge coverage: no bag contains ef/)
+    // with ef ignored, noF passes node coverage and the tree property
+    const G2 = { ...G, edges: G.edges.filter(e => e.tail[0] + e.head[0] !== 'ef') }
+    expect(isTreeDecomposition(G2, T, noF)).toBeUndefined()
   })
 })
