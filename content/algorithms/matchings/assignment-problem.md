@@ -6,6 +6,7 @@ order: 10
 lectures: [a04]
 goal: State the assignment problem and maximum-weight matching, and turn an assignment into a perfect matching of minimum weight in a bipartite graph.
 needs: [algorithms/matchings/matchings, theory/bipartite/bipartite-graphs, theory/basics/graph-families]
+priority: must
 stage: taught
 status: reviewed
 ---

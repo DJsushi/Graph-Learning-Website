@@ -6,6 +6,7 @@ order: 4
 lectures: [a05]
 goal: Compute the maximum weight of an independent set by dynamic programming over a tree decomposition, and prove the running time of the algorithm.
 needs: [algorithms/treewidth/separation, algorithms/treewidth/tree-width, algorithms/tree-dp/weighted-independent-set]
+priority: must
 stage: taught
 status: reviewed
 ---

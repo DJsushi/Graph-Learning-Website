@@ -6,6 +6,7 @@ order: 4
 lectures: [a07]
 goal: Run ColourRefinement2, where the largest part of a split class keeps its colour, and prove a vertex changes colour at most log n times.
 needs: [algorithms/colour-refinement/colour-refinement, algorithms/colour-refinement/refinement-as-isomorphism-test, algorithms/colour-refinement/refinement-with-a-queue]
+priority: nice
 stage: taught
 status: reviewed
 ---

@@ -6,6 +6,7 @@ order: 7
 lectures: [a04]
 goal: Write PERFECTBLOSSOM from memory, prove it correct from Lemmas A, B and C, and count its augmentation, contraction and extension steps.
 needs: [algorithms/matchings/blossoms]
+priority: must
 stage: taught
 long: true # an algorithm with a player, a definition, a lemma and a two-part proof with three walkthroughs
 status: reviewed

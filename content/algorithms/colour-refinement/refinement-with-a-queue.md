@@ -6,6 +6,7 @@ order: 3
 lectures: [a07]
 goal: Run ColourRefinement1, which refines one colour per iteration taken from a queue, and read its trace on the path.
 needs: [algorithms/colour-refinement/colour-refinement, algorithms/colour-refinement/refinement-as-isomorphism-test]
+priority: nice
 stage: taught
 status: reviewed
 ---

@@ -6,6 +6,7 @@ order: 3
 lectures: [a05]
 goal: Use a bag, or the shared part of two neighbouring bags, as an interface that separates the two sides of a tree decomposition.
 needs: [algorithms/treewidth/tree-decompositions, algorithms/treewidth/tree-width, algorithms/tree-dp/independent-set-on-trees]
+priority: should
 stage: taught
 status: reviewed
 ---

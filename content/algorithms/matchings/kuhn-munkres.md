@@ -6,6 +6,7 @@ order: 11
 lectures: [a04]
 goal: Check a feasible labelling, draw its equality subgraph, and prove that a perfect matching in it has maximum weight.
 needs: [algorithms/matchings/assignment-problem, algorithms/matchings/matchings]
+priority: must
 stage: taught
 status: reviewed
 ---
