@@ -8,8 +8,8 @@ goal: Colour paths on a ring with k colours by walking around the ring edge by e
 needs: [algorithms/tree-dp/weighted-independent-set]
 stage: taught
 priority: should
-long: true # the hand-run of the algorithm with its table and the six-step walkthrough of the running time
-status: draft
+long: true # the hand-run of the algorithm with its table and the seven-step walkthrough of the running time
+status: reviewed
 ---
 
 A fibre-optic cable can carry many communication streams at once: each stream uses its own
@@ -117,20 +117,20 @@ is not exactly a line, so the lecture cuts it:
 - make sure that both parts of these are coloured using the same colour.
 
 ```graph id=a05-arc-cut widget=figure
-caption: The opening ring cut at the new vertex v0, which appears at both ends of the line. Each path is a bar above the edges it uses. The paths a, b and c cross the cut and fall into two parts each (thick and highlighted).
-intent: The interval picture of algorithms/05 p18, with the same rows and names. Positions scaled to fit the figure box.
+caption: The opening ring cut at the new vertex $v_0$, which appears at both ends of the line. Each path is a bar above the edges it uses. The paths a, b and c cross the cut and fall into two parts each (thick and highlighted).
+intent: The interval picture of algorithms/05 p18, with the same names. The bars are spread over five rows so that bars meeting at a vertex do not overlap.
 layout: fixed
 v0 [label="$v_0$"] @(0, 0); v1 [label="$v_1$"] @(0.78, 0); v2 [label="$v_2$"] @(1.56, 0); v3 [label="$v_3$"] @(2.34, 0); v4 [label="$v_4$"] @(3.12, 0); w0 [label="$v_0$"] @(3.9, 0)
 v0 -- v1 [id=x0]; v1 -- v2 [id=x1]; v2 -- v3 [id=x2]; v3 -- v4 [id=x3]; v4 -- w0 [id=x4]
-a1l [label="a'" class=highlight] @(0.06, 0.5); a1r [label="a'" class=highlight] @(0.72, 0.5); a1l -- a1r [id=a1 class="bold highlight"]
-dl [label="d"] @(0.84, 0.5); dr [label="d"] @(2.28, 0.5); dl -- dr [id=d class=bold]
-c2l [label="c''" class=highlight] @(2.4, 0.5); c2r [label="c''" class=highlight] @(3.84, 0.5); c2l -- c2r [id=c2 class="bold highlight"]
-b1l [label="b'" class=highlight] @(0.06, 0.95); b1r [label="b'" class=highlight] @(1.5, 0.95); b1l -- b1r [id=b1 class="bold highlight"]
-fl [label="f"] @(1.62, 0.95); fr [label="f"] @(3.06, 0.95); fl -- fr [id=f class=bold]
-b2l [label="b''" class=highlight] @(3.18, 0.95); b2r [label="b''" class=highlight] @(3.84, 0.95); b2l -- b2r [id=b2 class="bold highlight"]
-c1l [label="c'" class=highlight] @(0.06, 1.4); c1r [label="c'" class=highlight] @(0.72, 1.4); c1l -- c1r [id=c1 class="bold highlight"]
-el [label="e"] @(0.84, 1.4); er [label="e"] @(3.06, 1.4); el -- er [id=e class=bold]
-a2l [label="a''" class=highlight] @(3.18, 1.4); a2r [label="a''" class=highlight] @(3.84, 1.4); a2l -- a2r [id=a2 class="bold highlight"]
+a1l [label="a'" class=highlight] @(0.06, 0.55); a1r [label="a'" class=highlight] @(0.72, 0.55); a1l -- a1r [id=a1 class="bold highlight"]
+dl [label="d"] @(0.84, 1.10); dr [label="d"] @(2.28, 1.10); dl -- dr [id=d class=bold]
+c2l [label="c''" class=highlight] @(2.4, 1.65); c2r [label="c''" class=highlight] @(3.84, 1.65); c2l -- c2r [id=c2 class="bold highlight"]
+b1l [label="b'" class=highlight] @(0.06, 1.65); b1r [label="b'" class=highlight] @(1.5, 1.65); b1l -- b1r [id=b1 class="bold highlight"]
+fl [label="f"] @(1.62, 2.75); fr [label="f"] @(3.06, 2.75); fl -- fr [id=f class=bold]
+b2l [label="b''" class=highlight] @(3.18, 1.10); b2r [label="b''" class=highlight] @(3.84, 1.10); b2l -- b2r [id=b2 class="bold highlight"]
+c1l [label="c'" class=highlight] @(0.06, 2.75); c1r [label="c'" class=highlight] @(0.72, 2.75); c1l -- c1r [id=c1 class="bold highlight"]
+el [label="e"] @(0.84, 2.20); er [label="e"] @(3.06, 2.20); el -- er [id=e class=bold]
+a2l [label="a''" class=highlight] @(3.18, 0.55); a2r [label="a''" class=highlight] @(3.84, 0.55); a2l -- a2r [id=a2 class="bold highlight"]
 ```
 
 The cut ring has $n$ vertices, from $v_0$ to $v_{n-1}$; here $n$ is 5. Edge number $i$ goes
@@ -189,16 +189,16 @@ layout: fixed
 edge-label: "{col}"
 v0 [label="$v_0$"] @(0, 0); v1 [label="$v_1$"] @(0.78, 0); v2 [label="$v_2$"] @(1.56, 0); v3 [label="$v_3$"] @(2.34, 0); v4 [label="$v_4$"] @(3.12, 0); w0 [label="$v_0$"] @(3.9, 0)
 v0 -- v1 [id=x0]; v1 -- v2 [id=x1]; v2 -- v3 [id=x2]; v3 -- v4 [id=x3]; v4 -- w0 [id=x4]
-a1l [label="a'"] @(0.06, 0.5); a1r [label="a'"] @(0.72, 0.5); a1l -- a1r [id=a1 class=bold]
-dl [label="d"] @(0.84, 0.5); dr [label="d"] @(2.28, 0.5); dl -- dr [id=d class=bold]
-c2l [label="c''"] @(2.4, 0.5); c2r [label="c''"] @(3.84, 0.5); c2l -- c2r [id=c2 class=bold]
-b1l [label="b'"] @(0.06, 0.95); b1r [label="b'"] @(1.5, 0.95); b1l -- b1r [id=b1 class=bold]
-fl [label="f"] @(1.62, 0.95); fr [label="f"] @(3.06, 0.95); fl -- fr [id=f class=bold]
-b2l [label="b''"] @(3.18, 0.95); b2r [label="b''"] @(3.84, 0.95); b2l -- b2r [id=b2 class=bold]
-c1l [label="c'"] @(0.06, 1.4); c1r [label="c'"] @(0.72, 1.4); c1l -- c1r [id=c1 class=bold]
-el [label="e"] @(0.84, 1.4); er [label="e"] @(3.06, 1.4); el -- er [id=e class=bold]
-a2l [label="a''"] @(3.18, 1.4); a2r [label="a''"] @(3.84, 1.4); a2l -- a2r [id=a2 class=bold]
-step: f0 colours S0, the paths a, b, c over the first edge: 1, 2, 3.
+a1l [label="a'"] @(0.06, 0.55); a1r [label="a'"] @(0.72, 0.55); a1l -- a1r [id=a1 class=bold]
+dl [label="d"] @(0.84, 1.10); dr [label="d"] @(2.28, 1.10); dl -- dr [id=d class=bold]
+c2l [label="c''"] @(2.4, 1.65); c2r [label="c''"] @(3.84, 1.65); c2l -- c2r [id=c2 class=bold]
+b1l [label="b'"] @(0.06, 1.65); b1r [label="b'"] @(1.5, 1.65); b1l -- b1r [id=b1 class=bold]
+fl [label="f"] @(1.62, 2.75); fr [label="f"] @(3.06, 2.75); fl -- fr [id=f class=bold]
+b2l [label="b''"] @(3.18, 1.10); b2r [label="b''"] @(3.84, 1.10); b2l -- b2r [id=b2 class=bold]
+c1l [label="c'"] @(0.06, 2.75); c1r [label="c'"] @(0.72, 2.75); c1l -- c1r [id=c1 class=bold]
+el [label="e"] @(0.84, 2.20); er [label="e"] @(3.06, 2.20); el -- er [id=e class=bold]
+a2l [label="a''"] @(3.18, 0.55); a2r [label="a''"] @(3.84, 0.55); a2l -- a2r [id=a2 class=bold]
+step: $f_0$ colours $S_0$, the paths a, b, c over the first edge: 1, 2, 3.
 class current: @x0
 set @a1 [col=1]
 set @b1 [col=2]
@@ -206,7 +206,7 @@ set @c1 [col=3]
 class color1: a1l a1r @a1
 class color2: b1l b1r @b1
 class color3: c1l c1r @c1
-step: i = 0. S1 is b, d, e. b keeps 2; d and e take 1 and 3 in either order: two extensions. Shown: d gets 3, e gets 1.
+step: $i = 0$. $S_1$ is b, d, e. b keeps 2; d and e take 1 and 3 in either order: two extensions. Shown: d gets 3, e gets 1.
 unclass current: @x0
 class current: @x1
 class muted: a1l a1r @a1 c1l c1r @c1
@@ -214,19 +214,19 @@ set @d [col=3]
 set @e [col=1]
 class color3: dl dr @d
 class color1: el er @e
-step: i = 1. S2 is d, e, f. Only f is new, and only colour 2 is free.
+step: $i = 1$. $S_2$ is d, e, f. Only f is new, and only colour 2 is free.
 unclass current: @x1
 class current: @x2
 class muted: b1l b1r @b1
 set @f [col=2]
 class color2: fl fr @f
-step: i = 2. S3 is c, e, f. Only c is new: its second part c'' gets the free colour 3.
+step: $i = 2$. $S_3$ is c, e, f. Only c is new: its second part c'' gets the free colour 3.
 unclass current: @x2
 class current: @x3
 class muted: dl dr @d
 set @c2 [col=3]
 class color3: c2l c2r @c2
-step: i = 3. S4 is a, b, c. c keeps 3; a and b take 1 and 2 in either order. Shown: a gets 1, b gets 2.
+step: $i = 3$. $S_4$ is a, b, c. c keeps 3; a and b take 1 and 2 in either order. Shown: a gets 1, b gets 2.
 unclass current: @x3
 class current: @x4
 class muted: el er @e fl fr @f
@@ -234,7 +234,7 @@ set @a2 [col=1]
 set @b2 [col=2]
 class color1: a2l a2r @a2
 class color2: b2l b2r @b2
-step: i = 4. S5 is S0 again, and nothing is new. This colouring of S5 equals f0, so the answer is YES.
+step: $i = 4$. $S_5$ is $S_0$ again, and nothing is new. This colouring of $S_5$ equals $f_0$, so the answer is YES.
 unclass current: @x4
 class current: @x0
 unclass muted: a1l a1r @a1 b1l b1r @b1 c1l c1r @c1 dl dr @d el er @e fl fr @f
@@ -276,15 +276,15 @@ layout: fixed
 edge-label: "{col}"
 v0 [label="$v_0$"] @(0, 0); v1 [label="$v_1$"] @(0.78, 0); v2 [label="$v_2$"] @(1.56, 0); v3 [label="$v_3$"] @(2.34, 0); v4 [label="$v_4$"] @(3.12, 0); w0 [label="$v_0$"] @(3.9, 0)
 v0 -- v1 [id=x0]; v1 -- v2 [id=x1]; v2 -- v3 [id=x2]; v3 -- v4 [id=x3]; v4 -- w0 [id=x4]
-a1l [label="a'"] @(0.06, 0.5); a1r [label="a'"] @(0.72, 0.5); a1l -- a1r [id=a1 class=bold]
-dl [label="d"] @(0.84, 0.5); dr [label="d"] @(2.28, 0.5); dl -- dr [id=d class=bold]
-c2l [label="c''"] @(2.4, 0.5); c2r [label="c''"] @(3.84, 0.5); c2l -- c2r [id=c2 class=bold]
-b1l [label="b'"] @(0.06, 0.95); b1r [label="b'"] @(1.5, 0.95); b1l -- b1r [id=b1 class=bold]
-fl [label="f"] @(1.62, 0.95); fr [label="f"] @(3.06, 0.95); fl -- fr [id=f class=bold]
-b2l [label="b''"] @(3.18, 0.95); b2r [label="b''"] @(3.84, 0.95); b2l -- b2r [id=b2 class=bold]
-c1l [label="c'"] @(0.06, 1.4); c1r [label="c'"] @(0.72, 1.4); c1l -- c1r [id=c1 class=bold]
-el [label="e"] @(0.84, 1.4); er [label="e"] @(3.06, 1.4); el -- er [id=e class=bold]
-a2l [label="a''"] @(3.18, 1.4); a2r [label="a''"] @(3.84, 1.4); a2l -- a2r [id=a2 class=bold]
+a1l [label="a'"] @(0.06, 0.55); a1r [label="a'"] @(0.72, 0.55); a1l -- a1r [id=a1 class=bold]
+dl [label="d"] @(0.84, 1.10); dr [label="d"] @(2.28, 1.10); dl -- dr [id=d class=bold]
+c2l [label="c''"] @(2.4, 1.65); c2r [label="c''"] @(3.84, 1.65); c2l -- c2r [id=c2 class=bold]
+b1l [label="b'"] @(0.06, 1.65); b1r [label="b'"] @(1.5, 1.65); b1l -- b1r [id=b1 class=bold]
+fl [label="f"] @(1.62, 2.75); fr [label="f"] @(3.06, 2.75); fl -- fr [id=f class=bold]
+b2l [label="b''"] @(3.18, 1.10); b2r [label="b''"] @(3.84, 1.10); b2l -- b2r [id=b2 class=bold]
+c1l [label="c'"] @(0.06, 2.75); c1r [label="c'"] @(0.72, 2.75); c1l -- c1r [id=c1 class=bold]
+el [label="e"] @(0.84, 2.20); er [label="e"] @(3.06, 2.20); el -- er [id=e class=bold]
+a2l [label="a''"] @(3.18, 0.55); a2r [label="a''"] @(3.84, 0.55); a2l -- a2r [id=a2 class=bold]
 mark edges: @x0 @x1 @x2 @x3 @x4
 mark shared: b1l b1r @b1
 mark new: dl dr @d el er @e
@@ -308,13 +308,15 @@ step: The other order of the free colours.
 unclass muted: dl dr @d el er @e
 set @d [col=1]
 set @e [col=3]
-step: The final check compares F5 with f0.
+step: The final check compares $F_5$ with $f_0$.
 unclass current: @x0 @x1
 unclass highlight: b1l b1r @b1
 unclass visited: dl dr @d el er @e
 unclass muted: a1l a1r @a1 c1l c1r @c1
 class current: @x0
 class highlight: a1l a1r @a1 b1l b1r @b1 c1l c1r @c1
+set @d [col=3]
+set @e [col=1]
 set @a1 [col=1]
 set @c1 [col=3]
 step: The total: n iterations and one check.
@@ -367,8 +369,9 @@ this is $\O(k! \cdot n)$. Here: 5 iterations, each producing at most 4 colouring
 
 ::: proof {for=prop:circular-arc-colouring-time}
 There are $n$ iterations. In each iteration, let $l = \abs{S_{i+1} \setminus S_i}$
-($l \le k$). For each $f$ we enumerate the $l!$ possible extensions (once for each distinct
-colouring of $S_i \cap S_{i+1}$), so there are at most<!-- REVIEW: slide 21 enumerates the extensions of every f in F_i, which can cost |F_i|·l!, up to k!·k!. The O(k!) bound needs one enumeration per distinct restriction of f to S_i ∩ S_{i+1} (at most k!/(k−s)! of them, each with at most (k−s)!/(k−s−l)! extensions); l! is the count when the edge carries exactly k paths. -->
+($l \le k$) and $s = \abs{S_i \cap S_{i+1}}$. For each $f$ we enumerate the $(k-s)!/(k-s-l)!$ possible
+extensions ($l!$ if the edge carries exactly $k$ paths), once for each distinct
+colouring of $S_i \cap S_{i+1}$, so there are at most<!-- REVIEW: slide 21 enumerates the extensions of every f in F_i, which can cost |F_i|·l!, up to k!·k!. The O(k!) bound needs one enumeration per distinct restriction of f to S_i ∩ S_{i+1} (at most k!/(k−s)! of them, each with at most (k−s)!/(k−s−l)! extensions); l! is the count when the edge carries exactly k paths. -->
 $\O(k!)$ permutations in total. The final check can be done in time $\O(k!)$. Total time:
 $\O(k! \cdot n)$.
 :::

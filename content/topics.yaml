@@ -111,7 +111,12 @@
   ids: [def:perfect-matching, obs:matching-covered-count, def:matching-number, def:alternating-path, thm:berge, alg:matching-basic,
     def:alternating-tree, alg:extend, alg:matching-augment, alg:perfect-bipartite, def:frustrated-tree,
     lem:frustrated-bipartite, thm:perfect-bipartite-time, def:cycle-contraction, lem:matching-lemma-a, cor:lemma-a, def:tight-cycle,
-    def:blossom, alg:contract-blossom, lem:matching-lemma-b]
+    def:blossom, alg:contract-blossom, lem:matching-lemma-b,
+    alg:perfect-blossom, def:derived-graph, lem:matching-lemma-c, prop:perfect-blossom,
+    thm:tutte-berge, alg:maximum-matching, prop:maximum-matching, thm:blossom-time,
+    def:assignment-problem, obs:assignment-matching, def:max-weight-matching,
+    def:feasible-labelling, def:equality-subgraph, thm:kuhn-munkres,
+    def:initial-labelling, def:improved-labelling, lem:matching-lemma-y, alg:hungarian, thm:hungarian-time]
 - slug: tree-dp
   course: algorithms
   title: Dynamic programming on trees
@@ -123,14 +128,19 @@
   title: Tree decompositions and tree-width
   intro: Tree decompositions, tree-width, nice decompositions and dynamic programming over them.
   ids: [def:tree-decomposition, obs:tree-property-3a, def:tree-width, obs:tree-width-of-classes, def:path-decomposition,
-    obs:tw-at-most-pw, obs:path-width-facts]
+    obs:tw-at-most-pw, obs:path-width-facts, def:td-subgraph-notation, lem:node-separation, lem:edge-separation,
+    def:td-mwis-values, obs:td-mwis-recurrence, alg:td-max-independent-set, thm:td-mwis-time,
+    def:simple-tree-decomposition, lem:simple-td-size, thm:simple-td-polynomial, def:nice-tree-decomposition, lem:nice-td-conversion,
+    obs:nice-td-mwis, def:td-3-colouring-values, obs:td-3-colouring, thm:td-colouring-time, def:td-hamiltonian-subproblems,
+    thm:tw-np-hard, thm:bodlaender, thm:tw-approximation]
 - slug: parameterized
   course: algorithms
   title: Parameterized algorithms
   intro: Kernelization, bounded search trees and tree-width for vertex cover. Built from four readings, not from slides.
   ids: [def:reduction-rule, def:kernel, lem:fpt-kernel, obs:kernel-fpt, prop:fpt-no-polynomial-kernel,
     def:vertex-cover, def:vc-reductions, lem:vc-kernel-bound, thm:vc-quadratic-kernel, alg:buss-reduce,
-    def:bounded-search-tree, thm:vc-search-tree, thm:vc-search-tree-degree3, cor:vc-kernel-search-tree]
+    def:bounded-search-tree, thm:vc-search-tree, thm:vc-search-tree-degree3, cor:vc-kernel-search-tree,
+    def:bag-colouring, alg:td-vertex-cover, thm:td-vertex-cover]
 - slug: tree-isomorphism
   course: algorithms
   title: Tree isomorphism
@@ -144,4 +154,9 @@
   title: Colour refinement
   intro: Colour refinement and its fast implementation, Weisfeiler–Lehman and individualisation refinement.
   ids: [def:colour-refinement-relation, obs:colour-refinement-relation-properties, alg:colour-refinement-naive,
-    def:cr-distinguishes, thm:cr-identifies-forests, thm:cr-identifies-almost-all, obs:cr-regular-graphs]
+    def:cr-distinguishes, thm:cr-identifies-forests, thm:cr-identifies-almost-all, obs:cr-regular-graphs,
+    alg:initialize-cr, lem:pair-partition, alg:colour-refinement-cr1,
+    alg:colour-refinement-cr2, lem:cr2-colour-changes,
+    alg:colour-refinement, thm:colour-refinement-time,
+    def:individualisation, obs:individualisation-invariance, obs:ir-consequences, alg:iso-ir,
+    def:weisfeiler-lehman, obs:2wl-distinguishes-c6, thm:wl-power, thm:wl-limits]

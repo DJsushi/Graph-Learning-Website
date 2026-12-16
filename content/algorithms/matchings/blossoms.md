@@ -79,13 +79,14 @@ does this for a blossom, and it changes the graph, the matching and the tree at 
 ::: algorithm {#alg:contract-blossom title="CONTRACT" source="algorithms/04 p29"}
 **Input:** edge $vw$ s.t. $v, w \in B(T)$
 
+CONTRACT($vw$)
+
 ```pseudo
-CONTRACT(vw):
-    P ← the path between v and w in T                     // @path
-    C ← P ∪ {vw}                  // the odd-length cycle  @cycle
-    M ← M \ E(C)                                          // @match
-    G ← G/C,  T ← T/C                                     // @contract
-    return (G, M, T)          // all three are modified    @return
+P ← the path between v and w in T                     // @path
+C ← P ∪ {vw}                  // the odd-length cycle  @cycle
+M ← M \ E(C)                                          // @match
+G ← G/C,  T ← T/C                                     // @contract
+return (G, M, T)          // all three are modified    @return
 ```
 :::
 

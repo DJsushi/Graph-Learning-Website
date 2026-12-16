@@ -155,7 +155,7 @@ export const hungarian: AlgorithmDef = {
       return R
     }
     const nm = (x: Id) => vname(g, x)
-    const extra = () => ({ 'c(M)': fmt([...M].reduce((z, e) => z + cost.get(e)!, 0)), '\\sum l(v)': fmt(c.V.reduce((z, x) => z + l.get(x)!, 0)) })
+    const extra = () => ({ 'c(M)': fmt([...M].reduce((z, e) => z + cost.get(e)!, 0)), '∑ l(v)': fmt(c.V.reduce((z, x) => z + l.get(x)!, 0)) })
     function* improve(T: AltTree): Generator<Step, boolean, void> {
       let delta = Infinity, arg: Id | undefined
       for (const [e, [a, b]] of c.E) for (const [v, w] of [[a, b], [b, a]]) {
@@ -168,7 +168,7 @@ export const hungarian: AlgorithmDef = {
       for (const v of T.A) l.set(v, l.get(v)! + delta)
       const R = drawH(T)
       R.addE(arg, 'current')
-      yield R.snap(`No edge of $G_l$ leaves $B(T)$ for a vertex outside $T$. Improve $l$: $\\delta = ${fmt(delta)}$, subtract it on $B(T)$, add it on $A(T)$; now $${nm(c.E.get(arg)![0])}${nm(c.E.get(arg)![1])} \\in E_l$.`, { line: 'improve', state: { ...stateOf(M, T, e => { const [a, b] = c.E.get(e)!; return nm(a) + nm(b) }, nm), '\\delta': fmt(delta), ...extra() }, action: { kind: 'edge', id: arg } })
+      yield R.snap(`No edge of $G_l$ leaves $B(T)$ for a vertex outside $T$. Improve $l$: $\\delta = ${fmt(delta)}$, subtract it on $B(T)$, add it on $A(T)$; now $${nm(c.E.get(arg)![0])}${nm(c.E.get(arg)![1])} \\in E_l$.`, { line: 'improve', state: { ...stateOf(M, T, e => { const [a, b] = c.E.get(e)!; return nm(a) + nm(b) }, nm), δ: fmt(delta), ...extra() }, action: { kind: 'edge', id: arg } })
       return true
     }
     const res = yield* bipartiteLoop(g, c, M, c.V.filter(x => !inA(x)), tight, drawH, extra, improve)
