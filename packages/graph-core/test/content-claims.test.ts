@@ -5973,6 +5973,125 @@ describe('Perfect bipartite page (a04)', () => {
   })
 })
 
+describe('Edmonds blossom page (a04)', () => {
+  const key = (e: { tail: string[], head: string[] }) => [e.tail[0], e.head[0]].sort().join('-')
+  const stepsOf = (id: string) => { const f = index.figureById.get(id)!; const d = parseGraph(f.source, f.info); expect(d.errors).toEqual([]); return d.panels[0].steps.map(x => x.graph) }
+  const vs = (g: GraphData, c: string) => g.vertices.filter(v => v.classes.includes(c)).map(v => v.id).sort()
+  const es = (g: GraphData, c: string) => g.edges.filter(e => e.classes.includes(c)).map(key).sort()
+  const isMatching = (g: GraphData) => { const xs = es(g, 'matched').flatMap(k => k.split('-')); return new Set(xs).size === xs.length }
+  const exposed = (g: GraphData) => { const xs = es(g, 'matched').flatMap(k => k.split('-')); return g.vertices.map(v => v.id).filter(v => !xs.includes(v)).sort() }
+  const nu = (g: GraphData) => {
+    const rec = (i: number, used: Set<string>): number => {
+      if (i === g.edges.length) return 0
+      const [a, b] = ends(g.edges[i]), skip = rec(i + 1, used)
+      return used.has(a) || used.has(b) ? skip : Math.max(skip, 1 + rec(i + 1, new Set([...used, a, b])))
+    }
+    return rec(0, new Set())
+  }
+  const run = (g: GraphData) => collect(ALGORITHMS['perfect-blossom'], g, {})
+  const frustrated = (g: GraphData, A: string[], B: string[]) => g.edges.every(e => { const [x, y] = ends(e); return (!B.includes(x) || A.includes(y)) && (!B.includes(y) || A.includes(x)) })
+  const fits = (g: GraphData) => {
+    const b = computeBox(g.vertices.map(v => toScreen(v.x!, v.y!)), { hasVertices: true, labelsInside: true, hasLoops: false, hasGroups: false, hasBadges: false })
+    expect(Math.min(314 / b.w, 195 / b.h)).toBeGreaterThanOrEqual(1)
+  }
+
+  it('opening: no edge leaves B(T) = r b g for outside T in either graph; graph 1 is perfect by ra bg fu, graph 2 has no perfect matching', () => {
+    const [g1, g2] = [0, 1].map(i => fig('a04-eb-opening', i))
+    for (const g of [g1, g2]) {
+      expect([vs(g, 'color1'), vs(g, 'color2'), exposed(g)]).toEqual([['b', 'g', 'r'], ['a', 'f'], ['r', 'u']])
+      expect(g.edges.filter(e => ends(e).includes('u')).map(key)[0]).toMatch(/^[af]-u$/)
+    }
+    expect(g1.edges.map(key).filter(k => !g2.edges.map(key).includes(k))).toEqual(['f-u'])
+    expect([nu(g1), nu(g2)]).toEqual([3, 2])
+    const r1 = run(g1), r2 = run(g2)
+    expect(r1.steps.map(s => s.line)).toEqual(['init', 'extend', 'extend', 'contract', 'contract', 'augment', 'expand', 'perfect'])
+    expect([...(r1.result as { matching: Set<string> }).matching].map(id => name(g1, id)).sort()).toEqual(['bg', 'fu', 'ra'])
+    expect(r2.steps.map(s => s.line)).toEqual(['init', 'extend', 'extend', 'contract', 'contract', 'frustrated'])
+  })
+
+  it('lecture tree, lines 5 and 6: M has 6, 7, 9 edges, the last one covers 18 vertices of the graph of a04-contract-run', () => {
+    const s = stepsOf('a04-eb-expand')
+    expect(s.map(g => es(g, 'matched').length)).toEqual([6, 7, 9])
+    expect(s.every(isMatching)).toBe(true)
+    expect(exposed(s[0])).toEqual(['r', 'u'])
+    expect([exposed(s[1]), exposed(s[2])]).toEqual([[], []])
+    expect(s[2].vertices.length).toBe(18)
+    expect(es(s[1], 'matched')).toContain('C-u')
+    const c = stepsOf('a04-contract-run')
+    expect(s[2].edges.map(key).sort()).toEqual(c[0].edges.map(key).sort())
+    expect(s[0].edges.map(key).sort()).toEqual(c.at(-1)!.edges.map(key).sort())
+    expect(es(s[0], 'matched')).toEqual(es(c.at(-1)!, 'matched'))
+    expect(es(s[2], 'matched').filter(k => k.split('-').every(x => 'bevwf'.includes(x)))).toEqual(['b-e', 'v-w'])
+  })
+
+  it('player: lecture graph and matching; root a, three nested contractions of sizes 5, 3, 3, one augmentation, 5 edges', () => {
+    const g = fig('a04-eb-player'), L = fig('a04-matching-example')
+    expect(g.edges.map(key).sort()).toEqual(L.edges.map(key).sort())
+    expect(es(g, 'matched')).toEqual(es(L, 'matched'))
+    const { steps, result } = run(g)
+    expect(steps.map(s => s.line)).toEqual(['init', 'extend', 'extend', 'contract', 'contract', 'extend', 'extend', 'contract', 'contract', 'contract', 'contract', 'augment', 'expand', 'perfect'])
+    expect(steps.filter(s => s.merges && !s.split).map(s => [...s.merges![0].from].sort())).toEqual([['a', 'b', 'c', 'd', 'e'], ['C1', 'f', 'h'], ['C2', 'g', 'j']])
+    expect(steps[10].state!.r).toBe('C_{3}')
+    expect((result as { matching: Set<string> }).matching.size).toBe(5)
+    expect(g.vertices.length).toBe(10)
+  })
+
+  it('derived graph: S(C1) has 5 vertices, S(C2) 7; g, j, i stay ordinary', () => {
+    const s = stepsOf('a04-derived-graph')
+    expect(s.map(g => g.vertices.length)).toEqual([10, 6, 4])
+    expect(es(s[0], 'cycle').length).toBe(5)
+    expect(es(s[1], 'cycle')).toEqual(['C1-f', 'C1-h', 'f-h'])
+    expect(s[2].vertices.map(v => v.id).sort()).toEqual(['C2', 'g', 'i', 'j'])
+    expect([5 + 1 + 1, 3 + 3 + 1 + 1 + 1]).toEqual([7, 9])
+  })
+
+  it('Lemma C figure: both trees are frustrated; with A(T) = {C} the expanded graph is the triangle of a04-tight-cycle with a perfect matching', () => {
+    const [p, q, x] = [0, 1, 2].map(i => fig('a04-lemma-c', i))
+    for (const g of [p, q]) expect(frustrated(g, vs(g, 'color2'), vs(g, 'color1'))).toBe(true)
+    expect([vs(p, 'color2'), vs(p, 'color1')]).toEqual([['a'], ['C', 'r']])
+    expect([vs(q, 'color2'), vs(q, 'color1')]).toEqual([['C'], ['d', 'e']])
+    expect([isMatching(x), exposed(x), es(x, 'matched')]).toEqual([true, [], ['a-d', 'b-e', 'c-f']])
+    expect(x.edges.map(key).sort()).toEqual(fig('a04-tight-cycle', 1).edges.map(key).sort())
+    const contracted = x.edges.map(e => ends(e).map(v => 'abc'.includes(v) ? 'C' : v)).filter(([a, b]) => a !== b).map(e => e.sort().join('-')).sort()
+    expect(q.edges.map(key).sort()).toEqual(contracted)
+  })
+
+  it('invariant walkthrough: M is a matching in every step, |M| = 2, 2, 1, 2, 3, 3; it starts as graph 1 and ends perfect', () => {
+    const s = stepsOf('a04-eb-invariant'), g1 = fig('a04-eb-opening', 0)
+    expect(s.every(isMatching)).toBe(true)
+    expect(s.map(g => es(g, 'matched').length)).toEqual([2, 2, 1, 2, 3, 3])
+    expect(s.map(g => exposed(g).length)).toEqual([2, 2, 2, 0, 0, 0])
+    expect(es(s[5], 'matched')).toEqual(['a-r', 'b-g', 'f-u'])
+    for (const g of [s[0], s[5]]) expect(g.edges.map(key).sort()).toEqual(g1.edges.map(key).sort())
+    fits(s[0])
+  })
+
+  it('error walkthrough: graph 2; after the contraction T is frustrated with A(T) = {a}; without a three odd parts remain', () => {
+    const s = stepsOf('a04-eb-error')
+    expect(s[0].edges.map(key).sort()).toEqual(fig('a04-eb-opening', 1).edges.map(key).sort())
+    expect([vs(s[1], 'color2'), vs(s[1], 'color1')]).toEqual([['a'], ['C', 'r']])
+    expect(frustrated(s[1], ['a'], ['C', 'r'])).toBe(true)
+    const comps = A.components(new GraphIndex({ ...s[0], vertices: s[0].vertices.filter(v => v.id !== 'a'), edges: s[0].edges.filter(e => !ends(e).includes('a')) } as GraphData))
+    expect(comps.map(c => [...c].sort().join('')).sort()).toEqual(['bfg', 'r', 'u'])
+    fits(s[0])
+  })
+
+  it('count walkthrough: EXTEND, EXTEND, CONTRACT, EXTEND, AUGMENT on 8 vertices; 7, 5, 3, 3, 1 vertices outside T; 8 then 6 vertices', () => {
+    const s = stepsOf('a04-eb-count')
+    const { steps } = run(s[0])
+    expect(steps.map(x => x.line)).toEqual(['init', 'extend', 'extend', 'contract', 'contract', 'extend', 'augment', 'expand', 'perfect'])
+    const size = (t: string) => (t === '\\emptyset' ? 0 : t.split(',').filter((x: string) => x.trim()).length)
+    const inT = steps.slice(0, 6).map(x => size(x.state!['A(T)'] as string) + size(x.state!['B(T)'] as string))
+    const n = [8, 8, 8, 8, 6, 6]
+    expect(inT.map((k, i) => n[i] - k)).toEqual([7, 5, 3, 3, 3, 1])
+    expect(s.map(g => g.vertices.length)).toEqual([8, 8, 6, 6, 8])
+    expect(s.slice(1, 4).map(g => g.vertices.length - vs(g, 'color1').length - vs(g, 'color2').length)).toEqual([3, 3, 1])
+    expect([exposed(s[0]), exposed(s[4]), isMatching(s[4])]).toEqual([['r', 'u'], [], true])
+    expect(s[4].edges.map(key).sort()).toEqual(s[0].edges.map(key).sort())
+    fits(s[0])
+  })
+})
+
 describe('bounded search trees page (a06)', () => {
   const steps = (id: string) => { const f = index.figureById.get(id)!; const d = parseGraph(f.source, f.info); expect(d.errors).toEqual([]); return d.panels[0].steps.map(s => s.graph) }
   const GV = ['a', 'b', 'c', 'd', 'e', 'x', 'y', 'z']
@@ -6394,4 +6513,249 @@ describe('figures for pages that had none', () => {
     expect(minSTCut(g, 'f', 'e').value).toBe(13)
     expect(val(t, 'fe', 'w')).toBe(13)
   })
+
+  it('assignment problem: flights optimum 950, bids optimum 176 reached twice, path weights 2 vs 3', () => {
+    const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+    const costs = (g: GraphData, rows: string[], cols: string[]) => {
+      const w = new Map(g.edges.map(e => [e.tail[0] + e.head[0], num(e.data.w)]))
+      return perms.map(p => rows.reduce((z, r, i) => z + w.get(r + cols[p[i]])!, 0))
+    }
+    const f = costs(fig('a04-flights', 0), ['A', 'B', 'C'], ['D', 'E', 'F'])
+    expect(Math.min(...f)).toBe(950)
+    expect(f.filter(x => x === 950)).toHaveLength(1)
+    expect(f[3]).toBe(950) // A-E, B-F, C-D
+    expect(f[1]).toBe(1000)
+    expect(f[4]).toBe(1150)
+    const b = costs(fig('a04-aircon', 0), ['A', 'B', 'C'], ['X', 'Y', 'Z'])
+    expect(Math.min(...b)).toBe(176)
+    expect(b.filter(x => x === 176)).toHaveLength(2)
+    expect([b[0], b[4]]).toEqual([176, 176]) // AX BY CZ and AZ BX CY
+    const p = fig('a04-path-weights', 0)
+    expect(p.edges.map(e => num(e.data.w))).toEqual([1, 3, 1])
+    // quiz path 2,5,2: matchings are subsets of pairwise non-adjacent edges; adjacent pairs are not matchings
+    const q = [2, 5, 2], ok = [[], [0], [1], [2], [0, 2]]
+    expect(Math.max(...ok.map(m => m.reduce((z, i) => z + q[i], 0)))).toBe(5)
+    expect(q[0] + q[2]).toBe(4)
+    expect(q.reduce((z, y) => z + y, 0)).toBe(9)
+  })
+
+  it('kuhn-munkres: optimum 8 reached once, label sum 8 or 9, equality subgraphs, proof weights 5, 6, 8', () => {
+    const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+    const key = (e: GraphData['edges'][number]) => [...ends(e)].sort().join('')
+    const weights = (g: GraphData) => new Map(g.edges.map(e => [key(e), num(e.data.w)] as const))
+    const lab = (g: GraphData) => Object.fromEntries(g.vertices.map(v => [v.id, Number(v.label)]))
+    const total = (l: Record<string, number>) => Object.values(l).reduce((z, x) => z + x, 0)
+    const slack = (w: Map<string, number>, l: Record<string, number>) => new Map([...w].map(([k, x]) => [k, l[k.slice(0, 2)] + l[k.slice(2)] - x]))
+    const keys = (m: Map<string, number>, f: (x: number) => boolean) => [...m].filter(([, x]) => f(x)).map(([k]) => k).sort()
+    const withClass = (g: GraphData, c: string) => g.edges.filter(e => e.classes.includes(c)).map(key).sort()
+
+    const w = weights(fig('a04-km-weights'))
+    const pm = perms.map(p => p.reduce((z, j, i) => z + w.get(`a${i + 1}b${j + 1}`)!, 0))
+    expect(pm).toEqual([6, 5, 4, 6, 5, 8]) // 5: a1b1 a2b3 a3b2 (M'), 6: a1b1 a2b2 a3b3, 8: a1b3 a2b2 a3b1 (M)
+    expect(withClass(fig('a04-km-weights'), 'matched')).toEqual(['a1b3', 'a2b2', 'a3b1'])
+    for (const [id, p] of [['a04-km-feasible', 0], ['a04-km-feasible', 1], ['a04-km-equality', 0], ['a04-km-bound', 0], ['a04-km-reach', 0], ['a04-km-extend', 0], ['a04-km-no-perfect', 0]] as [string, number][])
+      expect([...weights(fig(id, p))].sort()).toEqual([...w].sort())
+
+    const l = lab(fig('a04-km-feasible', 0))
+    expect(l).toEqual({ a1: 2, a2: 1, a3: 2, b1: 1, b2: 1, b3: 1 })
+    expect(lab(fig('a04-km-equality'))).toEqual(l)
+    expect(lab(fig('a04-km-reach'))).toEqual(l)
+    expect(total(l)).toBe(8)
+    expect(Math.min(...slack(w, l).values())).toBe(0)
+    expect(keys(slack(w, l), x => x > 0)).toEqual(['a1b2', 'a3b2', 'a3b3'])
+    expect(keys(slack(w, lab(fig('a04-km-feasible', 1))), x => x < 0)).toEqual(['a1b3', 'a2b3'])
+    expect(withClass(fig('a04-km-feasible', 1), 'rejected')).toEqual(['a1b3', 'a2b3'])
+
+    const l2 = lab(fig('a04-km-no-perfect', 0))
+    expect(total(l2)).toBe(9)
+    expect(Math.min(...slack(w, l2).values())).toBe(0)
+    expect(keys(slack(w, l2), x => x === 0)).toEqual(['a1b1', 'a1b3', 'a3b1']) // a2 is isolated
+    expect([...weights(fig('a04-km-no-perfect', 1)).keys()].sort()).toEqual(['a1b1', 'a1b3', 'a3b1'])
+
+    const q = weights(fig('a04-km-quiz'))
+    expect(keys(slack(q, { a1: 4, a2: 2, b1: 0, b2: 1 }), x => x < 0)).toEqual(['a2b1'])
+    expect(keys(slack(q, { a1: 3, a2: 1, b1: 1, b2: 1 }), x => x < 0)).toEqual(['a2b1'])
+    expect([...slack(q, { a1: 3, a2: 2, b1: 1, b2: 0 })].sort()).toEqual([['a1b1', 0], ['a1b2', 2], ['a2b1', 0], ['a2b2', 0]])
+    expect([q.get('a1b1')! + q.get('a2b2')!, q.get('a1b2')! + q.get('a2b1')!]).toEqual([6, 4])
+  })
 })
+
+describe('colour refinement with a queue page (a07)', () => {
+  it('cr1 player: table 1 of gitables.pdf, 7 iterations, empty queue, colour 3 dequeued empty', () => {
+    const s = collect(ALGORITHMS['colour-refinement'], fig('a07-crq-player'), { variant: 'cr1' }).steps
+    const col = (x: typeof s[number]) => 'abcdefg'.split('').map(v => x.overlay.vertexClasses[v].find(c => /^color\d$/.test(c))!.slice(5)).join('')
+    const ref = s.filter(x => x.line === 'refine')
+    expect(ref.map(col)).toEqual(['2333332', '2455542', '2455542', '2467642', '2467642', '2467642', '2467642'])
+    expect(ref.map(x => x.state!.cmax)).toEqual(['3', '5', '5', '7', '7', '7', '7'])
+    expect(ref.map(x => x.state!.Q)).toEqual(['(2, 3)', '(3, 4, 5)', '(4, 5)', '(5, 6, 7)', '(6, 7)', '(7)', '()'])
+    // q = 2 after iteration 1: pairs (C, d) are (2,0) a g, (3,1) b f, (3,0) c d e
+    const g = fig('a07-crq-player'), c = '2333332'.split('').map(Number), V = 'abcdefg'.split('')
+    const d = V.map((v, i) => g.edges.filter(e => [e.tail[0], e.head[0]].includes(v)).map(e => (e.tail[0] === v ? e.head[0] : e.tail[0])).filter(w => c[V.indexOf(w)] === 2).length)
+    expect(new Set(V.map((v, i) => `${c[i]},${d[i]}`)).size).toBe(3)
+  })
+})
+
+describe('separation page (a05-sep-*)', () => {
+  const G = fig('a05-sep-opening', 0), T = fig('a05-sep-opening', 1), bags = bagsOf(T)!
+  const stepsOf = (id: string) => { const f = index.figureById.get(id)!; return parseGraph(f.source, f.info).panels[0].steps }
+  const vs = (g: GraphData, c: string) => g.vertices.filter(v => v.classes.includes(c)).map(v => v.id).sort().join('')
+  const es = (g: GraphData, c: string) => g.edges.filter(e => e.classes.includes(c)).map(e => [e.tail[0], e.head[0]].sort().join('')).sort().join(' ')
+  const tadj = (a: string, b: string) => T.edges.some(e => (e.tail[0] === a && e.head[0] === b) || (e.tail[0] === b && e.head[0] === a))
+  // vertices of G_{T'} for a set of tree nodes, and the edges of G among a vertex set
+  const verts = (ns: string[]) => new Set(ns.flatMap(n => [...bags.get(n)!]))
+  const edgesOn = (s: Set<string>) => G.edges.filter(e => s.has(e.tail[0]) && s.has(e.head[0]))
+  const comps = (removed: string[], from: string[]) => { // component of the tree minus removed nodes
+    const seen = new Set(from), st = [...from]
+    while (st.length) { const x = st.pop()!; for (const t of T.vertices.map(v => v.id)) if (!seen.has(t) && !removed.includes(t) && tadj(x, t)) { seen.add(t); st.push(t) } }
+    return [...seen]
+  }
+  const minus = (s: Set<string>, x: Set<string>) => new Set([...s].filter(v => !x.has(v)))
+  const noEdgeBetween = (A: Set<string>, B: Set<string>) => !G.edges.some(e => (A.has(e.tail[0]) && B.has(e.head[0])) || (B.has(e.tail[0]) && A.has(e.head[0])))
+  it('is the decomposition of slide 29', () => {
+    expect(isTreeDecomposition(G, T, bags)).toBeUndefined()
+    expect(G.edges.map(e => e.tail[0] + e.head[0])).toEqual(fig('a05-td-slide29', 0).edges.map(e => e.tail[0] + e.head[0]))
+  })
+  it('notation stepper: vertices and edge counts of G_T\'', () => {
+    const s = stepsOf('a05-sep-notation').map(x => x.graph)
+    const exp = [['t2', 't5'], ['t2', 't4', 't5'], ['t3', 't6'], ['t1', 't2', 't3', 't4', 't5', 't6']]
+    const sets = exp.map(verts)
+    expect(sets.map(x => [...x].sort().join(''))).toEqual(['bcef', 'abcef', 'dfgh', 'abcdefgh'])
+    expect(sets.map(x => edgesOn(x).length)).toEqual([4, 6, 4, 11])
+    // dfg and gh: vertices d f g h; the subtree below dfg is {dfg, gh}
+    expect(s.map(g => vs(g, 'highlight'))).toEqual(['bcef', 'abcef', 'dfgh', 'abcdefgh'])
+    expect(s.map(g => es(g, 'bold').split(' ').length)).toEqual([4, 6, 4, 11])
+    expect(es(s[0], 'bold')).toBe(edgesOn(sets[0]).map(e => [e.tail[0], e.head[0]].sort().join('')).sort().join(' '))
+  })
+  it('node separation at bcf: parts dgh, a, e, disjoint, no edges between; c is in two graphs before removal', () => {
+    const X = bags.get('t2')!
+    const cs = [comps(['t2'], ['t1']), comps(['t2'], ['t4']), comps(['t2'], ['t5'])]
+    expect(cs.map(c => c.sort().join(','))).toEqual(['t1,t3,t6', 't4', 't5'])
+    const parts = cs.map(c => minus(verts(c), X))
+    expect(parts.map(p => [...p].sort().join(''))).toEqual(['dgh', 'a', 'e'])
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) expect(noEdgeBetween(parts[i], parts[j])).toBe(true)
+    const s = stepsOf('a05-sep-node').at(-1)!.graph
+    expect([vs(s, 'color1'), vs(s, 'color2'), vs(s, 'color3'), vs(s, 'highlight')]).toEqual(['dgh', 'a', 'e', 'bcf'])
+    expect(es(s, 'bold')).toBe('dg gh')
+    expect(es(s, 'muted').split(' ').length + es(s, 'bold').split(' ').length).toBe(11)
+    // quiz q:a05-sep-overlap: abc-side and cdf-side graphs share only c
+    expect([...verts(['t4'])].filter(v => verts(['t1', 't3', 't6']).has(v))).toEqual(['c'])
+  })
+  it('edge separation at cdf-bcf: interface cf, sides abe and dgh, 4 edges outside the interface', () => {
+    const I = new Set([...bags.get('t1')!].filter(v => bags.get('t2')!.has(v)))
+    expect([...I].sort().join('')).toBe('cf')
+    const L = minus(verts(comps(['t1'], ['t2'])), I), R = minus(verts(comps(['t2'], ['t1'])), I)
+    expect([[...L].sort().join(''), [...R].sort().join('')]).toEqual(['abe', 'dgh'])
+    expect(noEdgeBetween(L, R)).toBe(true)
+    expect(G.edges.filter(e => !I.has(e.tail[0]) && !I.has(e.head[0])).length).toBe(4)
+    const s = stepsOf('a05-sep-edge').at(-1)!.graph
+    expect([vs(s, 'color1'), vs(s, 'color2'), vs(s, 'highlight'), es(s, 'bold')]).toEqual(['abe', 'dgh', 'cf', 'ab be dg gh'])
+  })
+  it('quiz q:a05-sep-interface: dfg and gh share g; the other side is abcdef', () => {
+    expect([...bags.get('t3')!].filter(v => bags.get('t6')!.has(v))).toEqual(['g'])
+    expect([...minus(verts(comps(['t6'], ['t3'])), new Set(['g']))].sort().join('')).toBe('abcdef')
+  })
+})
+
+describe('keep the largest class page (a07-klc)', () => {
+  const P = (src: string) => parseGraph(src).panels[0].graph
+  const run = (g: GraphData) => collect(ALGORITHMS['colour-refinement'], g, { variant: 'cr2' }).steps
+  it('cr2 player: table 2, four iterations, cmax 4; cr1 needs seven', () => {
+    const g = fig('a07-klc-player'), s = run(g)
+    const col = (x: typeof s[number]) => 'abcdefg'.split('').map(v => x.overlay.vertexClasses[v].find(c => /^color\d$/.test(c))!.slice(5)).join('')
+    const ref = s.filter(x => x.line === 'refine')
+    expect(ref.map(col)).toEqual(['2111112', '2311132', '2314132', '2314132'])
+    expect(ref.map(x => x.state!.cmax)).toEqual(['2', '3', '4', '4'])
+    expect(ref.map(x => x.state!.Q)).toEqual(['(2)', '(3)', '(4)', '()'])
+    expect(collect(ALGORITHMS['colour-refinement'], g, { variant: 'cr1' }).steps.filter(x => x.line === 'refine').length).toBe(7)
+  })
+  it('opening figure is row 1 of table 2', () => {
+    const f = fig('a07-klc-opening')
+    expect(f.vertices.map(v => v.classes.find(c => /^color/.test(c))).join()).toBe('color2,color1,color1,color1,color1,color1,color2')
+  })
+  it('lemma: sets D(q) on the path and counts per vertex; r = 2 > log 3 for P3', () => {
+    const r = (src: string) => {
+      const g = P(src), cnt = new Map<string, number>(), sizes: number[] = []
+      for (const x of run(g).filter(x => x.line === 'dequeue')) {
+        const D = x.state!['D(q)'].replace(/[\\{}$ ]/g, '').split(',').filter(Boolean)
+        sizes.push(D.length); for (const v of D) cnt.set(v, (cnt.get(v) ?? 0) + 1)
+      }
+      return { cnt, sizes }
+    }
+    const p7 = r('a -- b -- c -- d -- e -- f -- g')
+    expect(p7.sizes).toEqual([7, 2, 2, 1])
+    expect([...'abcdefg'].map(v => p7.cnt.get(v))).toEqual([2, 2, 1, 2, 1, 2, 2])
+    expect(Math.max(...p7.cnt.values())).toBeLessThanOrEqual(Math.log2(7) + 1)
+    expect(Math.max(...r('a -- b -- c').cnt.values())).toBe(2) // P3: r = 2 > log2 3
+  })
+})
+
+describe('independent set on tree decompositions page (a05-tdis-*)', () => {
+  const G = fig('a05-tdis-opening', 0), T = fig('a05-tdis-opening', 1), bags = bagsOf(T)!
+  const ix = new GraphIndex(G), V = ix.vertexIds
+  const w = (s: string) => [...s].reduce((z, v) => z + num(ix.vertex(v)!.data.w), 0)
+  const indep = (s: string) => [...s].every(u => [...s].every(v => !ix.adjacent(u, v)))
+  const subs = (xs: string[]) => Array.from({ length: 2 ** xs.length }, (_, m) => xs.filter((_, i) => m >> i & 1).join(''))
+  const cap = (s: string, x: Set<string>) => [...s].filter(v => x.has(v)).join('')
+  const kids: Record<string, string[]> = { t1: ['t2', 't3'], t2: ['t4', 't5'], t3: ['t6'], t4: [], t5: [], t6: [] }
+  const order = ['t4', 't5', 't2', 't6', 't3', 't1']
+  const bag = (t: string) => [...bags.get(t)!].sort()
+  const M: Record<string, Record<string, number>> = {}
+  const term = (t: string, U: string, c: string) => subs(bag(c)).filter(u => indep(u) && cap(U, bags.get(c)!) === cap(u, bags.get(t)!))
+    .map(u => ({ u, v: M[c][u], rest: M[c][u] - w(cap(u, new Set(U))) }))
+  for (const t of order) M[t] = Object.fromEntries(subs(bag(t)).filter(indep).map(U => [U, w(U) + kids[t].reduce((z, c) => z + Math.max(...term(t, U, c).map(x => x.rest)), 0)]))
+  const vt = (t: string): Set<string> => new Set([...bags.get(t)!, ...kids[t].flatMap(c => [...vt(c)])])
+  const steps = (id: string) => { const f = index.figureById.get(id)!; return parseGraph(f.source, f.info).panels[0].steps.map(s => s.graph) }
+  const cls = (g: GraphData, ...c: string[]) => g.vertices.filter(v => c.some(x => v.classes.includes(x))).map(v => v.id).sort().join('')
+
+  it('decomposition is valid, same graph as a05-sep-opening, the steppers carry the same weights', () => {
+    expect(isTreeDecomposition(G, T, bags)).toBeUndefined()
+    expect(G.edges.map(e => e.tail[0] + e.head[0])).toEqual(fig('a05-sep-opening', 0).edges.map(e => e.tail[0] + e.head[0]))
+    for (const id of ['a05-tdis-values', 'a05-tdis-recurrence']) {
+      expect(fig(id).vertices.map(v => v.id + num(v.data.w))).toEqual(G.vertices.map(v => v.id + num(v.data.w)))
+      expect(fig(id).edges.map(e => e.tail[0] + e.head[0])).toEqual(G.edges.map(e => e.tail[0] + e.head[0]))
+    }
+    for (const id of ['a05-tdis-run', 'a05-tdis-time']) {
+      expect(fig(id).vertices.map(v => v.data.label)).toEqual(T.vertices.map(v => v.data.label))
+      expect(fig(id).edges.map(e => e.tail[0] + e.head[0])).toEqual(T.edges.map(e => e.tail[0] + e.head[0]))
+    }
+  })
+  it('the table, by the recurrence and by the definition of M_t(U); answer 15 = adeh, heaviest first 12', () => {
+    expect(M).toEqual({
+      t4: { '': 0, a: 4, b: 5, c: 3 }, t5: { '': 0, b: 5, e: 2, f: 4, bf: 9 }, t2: { '': 6, b: 5, c: 5, f: 8, bf: 9 },
+      t6: { '': 0, g: 7, h: 3 }, t3: { '': 3, d: 9, f: 7, g: 7 }, t1: { '': 13, c: 12, d: 15, f: 12 },
+    })
+    for (const t of order) for (const U of Object.keys(M[t]))
+      expect(Math.max(...subs([...vt(t)].sort()).filter(s => indep(s) && cap(s, bags.get(t)!) === U).map(w))).toBe(M[t][U])
+    const best = subs(V).filter(indep).filter(s => w(s) === 15)
+    expect(best).toEqual(['adeh'])
+    expect(maxWeightIndependentSetValue(G)).toBe(15)
+    let S = ''
+    for (const v of [...V].sort((a, b) => w(b) - w(a))) if (indep(S + v)) S += v
+    expect([S, w(S)]).toEqual(['gb', 12])
+  })
+  it('steppers: bcf sets and weights; the value of cdf for U = {f}; without subtraction 20', () => {
+    const s = steps('a05-tdis-values')
+    expect(s.slice(0, 5).map(g => cls(g, 'highlight'))).toEqual(['', 'b', 'c', 'f', 'bf'])
+    expect(s.slice(0, 5).map(g => w(cls(g, 'highlight', 'color3')))).toEqual([6, 5, 5, 8, 9])
+    expect(s.map(g => cls(g, 'highlight', 'frontier'))).toEqual(Array(6).fill('bcf'))
+    expect([cls(s[5], 'highlight'), indep('bc'), subs(bag('t2')).length]).toEqual(['bc', false, 8])
+    expect(term('t1', 'f', 't2')).toEqual([{ u: 'f', v: 8, rest: 4 }, { u: 'bf', v: 9, rest: 5 }])
+    expect(term('t1', 'f', 't3')).toEqual([{ u: 'f', v: 7, rest: 3 }])
+    expect(cls(steps('a05-tdis-recurrence').at(-1)!, 'highlight', 'color3')).toBe('bfh')
+    expect([w('bfh'), indep('bfh'), w('f') + 9 + 7]).toEqual([12, true, 20])
+  })
+  it('quizzes: U = {c} leaves only {c} at bcf (adds 2); U = {d} gets 3 from dfg; width 3 gives 256 pairs; T has 5 edges', () => {
+    expect(term('t1', 'c', 't2')).toEqual([{ u: 'c', v: 5, rest: 2 }])
+    expect(term('t1', 'd', 't3')).toEqual([{ u: 'd', v: 9, rest: 3 }])
+    expect(Math.max(...term('t1', 'd', 't2').map(x => x.rest))).toBe(6)
+    expect((2 ** 4) ** 2).toBe(256)
+    expect([T.edges.length, Object.values(kids).flat().length]).toEqual([5, 5])
+  })
+  it('walkthrough figures are large enough at 314 x 195', () => {
+    for (const id of ['a05-tdis-recurrence', 'a05-tdis-time', 'a05-tdis-values', 'a05-tdis-run']) {
+      const b = computeBox(fig(id).vertices.map(v => toScreen(v.x ?? 0, v.y ?? 0)), { hasVertices: true, labelsInside: true, hasLoops: false, hasGroups: false, hasBadges: false })
+      expect(Math.min(314 / b.w, 195 / b.h), id).toBeGreaterThanOrEqual(1)
+    }
+  })
+})
+

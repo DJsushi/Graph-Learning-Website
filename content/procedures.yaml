@@ -16,6 +16,10 @@
       description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
       cost: O(n)
       ref: alg:matching-augment
+    alg:perfect-blossom:
+      description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
+      cost: O(n)
+      ref: alg:matching-augment
 
 - name: EXTEND
   description: Grows the alternating tree by a covered neighbour w of B(T) and w's matched partner z.
@@ -94,6 +98,9 @@
       description: CONTRACT(G, t) contracts random edges like CONTRACT(G), but stops when t vertices are left.
       cost: O(n²)
       ref: algorithms/global-min-cut/karger-stein
+    alg:perfect-blossom:
+      description: Shrinks the blossom closed by vw to one vertex; changes the graph, the matching and the tree.
+      ref: alg:contract-blossom
 
 - name: FASTMINCUT
   description: "Karger–Stein: contracts to about n/√2 vertices twice, recurses on both, and returns the smaller cut."
@@ -146,3 +153,33 @@
   description: Grows alternating trees, augments when an exposed neighbour appears, stops at a frustrated tree.
   cost: O(nm)
   ref: alg:perfect-bipartite
+
+- name: PERFECTBLOSSOM
+  description: "Edmonds' blossom algorithm: grows alternating trees, contracts blossoms, augments, stops at a frustrated tree."
+  ref: alg:perfect-blossom
+
+- name: InitQueue
+  description: Makes the queue Q empty.
+  ref: alg:initialize-cr
+
+- name: Enqueue
+  description: Puts a colour at the end of the queue Q.
+  ref: alg:initialize-cr
+
+- name: Dequeue
+  description: Removes the colour at the front of the queue Q and returns it.
+  ref: alg:colour-refinement-cr1
+
+- name: InitializeCR
+  description: Gives every vertex colour 1, sets D(1) to V and cmax to 1, and puts colour 1 into the queue.
+  ref: alg:initialize-cr
+
+- name: PairPartition
+  description: Numbers the pairs (X(v), Y(v)), v ∈ W, by 1, …, k; equal pairs get equal numbers.
+  cost: O(|W|)
+  ref: lem:pair-partition
+
+- name: TD-MAX-INDEPENDENT-SET
+  description: Computes the maximum weight of an independent set by dynamic programming over a tree decomposition of width k.
+  cost: O(4^{k+1}·k·n)
+  ref: alg:td-max-independent-set
