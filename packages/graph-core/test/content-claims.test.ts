@@ -6685,7 +6685,7 @@ describe('hungarian page (a04)', () => {
   it('quiz: the tree from b2 is stuck and delta is 2', () => {
     const { steps: s } = collect(ALGORITHMS.hungarian, fig('a04-hu-quiz'), {})
     expect(s.map(x => x.line)).toEqual(['init', 'augment', 'restart', 'extend', 'improve', 'augment', 'perfect'])
-    expect(s[4].state!['\\delta']).toBe('2')
+    expect(s[4].state!['δ']).toBe('2')
     expect([...weights(fig('a04-hu-quiz'))].sort()).toEqual([['a1b1', 4], ['a1b2', 3], ['a2b1', 1], ['a2b2', 1]])
   })
   it('walkthrough figures are large enough at 314 x 195', () => {
@@ -7484,5 +7484,46 @@ describe('Weisfeiler-Lehman page (a07-wl)', () => {
   it('walkthrough figure is large enough at 314 x 195', () => {
     const b = computeBox(fig('a07-wl-proof').vertices.map(v => toScreen(v.x ?? 0, v.y ?? 0)), { hasVertices: true, labelsInside: true, hasLoops: false, hasGroups: false, hasBadges: false })
     expect(Math.min(314 / b.w, 195 / b.h)).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('examples added to the pages of algorithms lectures 4 to 7', () => {
+  it('flights: price and saving add up to 1800; largest saving 850, cheapest price 950', () => {
+    const g = fig('a04-flights'), w = (x: string, y: string) => num(g.edges.find(e => e.tail[0] === x && e.head[0] === y)!.data.w)
+    const all = ['DEF', 'DFE', 'EDF', 'EFD', 'FDE', 'FED'].map(p => ['A', 'B', 'C'].map((x, i) => w(x, p[i])))
+    const price = all.map(r => r.reduce((a, b) => a + b)), saving = all.map(r => r.reduce((a, b) => a + 600 - b, 0))
+    price.forEach((x, i) => expect(x + saving[i]).toBe(1800))
+    expect([Math.min(...price), Math.max(...saving), price.indexOf(950), saving.indexOf(850)]).toEqual([950, 850, 3, 3])
+    expect(Math.max(...g.edges.map(e => num(e.data.w)))).toBe(600)
+    expect(['A', 'B', 'C'].map(x => ['D', 'E', 'F'].map(y => 600 - w(x, y)))).toEqual([[350, 200, 250], [200, 0, 250], [400, 200, 350]])
+  })
+  it('factors of Bodlaender 2^(k^3) and of the approximation 3^(3k)·k', () => {
+    expect([2, 3].map(k => 2 ** k ** 3)).toEqual([256, 134217728])
+    expect(Math.round(2 ** 64 / 1e18)).toBe(18)
+    expect([2, 3, 4].map(k => 3 ** (3 * k) * k)).toEqual([1458, 59049, 2125764])
+  })
+  const run = (id: string) => collect(ALGORITHMS['colour-refinement'], fig(id), { variant: 'cr' }).steps.filter(x => x.line === 'refine').map(x => x.state!)
+  const size = (s: string) => s.split(',').length
+  it('ColourRefinement on the path counts at 7 + 2 + 4 + 2 = 15 vertices; at most 3 queued classes for n = 7', () => {
+    expect(run('a07-fcr-player').map(s => size(s.W))).toEqual([7, 2, 4, 2])
+    expect(Math.floor(Math.log2(7) + 1)).toBe(3)
+  })
+  it('second run: four parts first, then two classes split; six iterations, only e and f share a colour', () => {
+    const r = run('a07-fcr-second-player')
+    expect(r.length).toBe(6)
+    expect(r.map(s => s.cmax)).toEqual(['4', '6', '6', '6', '6', '6'])
+    expect([r[1]['D(q)'], r[1].W, r[4]['D(q)'], r[5]['D(q)']]).toEqual(['\\{a\\}', '\\{b, d, e, f\\}', '\\{g\\}', '\\{d\\}'])
+    const g = fig('a07-fcr-second-player'), deg = (v: string) => g.edges.filter(e => e.tail[0] === v || e.head[0] === v).length
+    expect([...'abcdefg'].map(deg)).toEqual([4, 3, 2, 2, 1, 1, 1])
+  })
+  it('IsoIR run that returns TRUE: same graphs as a07-ir-invariance, drawn classes, f maps the 4 edges to edges', () => {
+    const g = fig('a07-ir-true-run'), f: Record<string, string> = { a: 'p', b: 'q', c: 'r', v: 'w' }
+    const E = (h: GraphData) => h.edges.map(e => [e.tail[0], e.head[0]].sort().join('')).sort()
+    expect(E(g)).toEqual(E(fig('a07-ir-invariance')))
+    const left = g.edges.filter(e => e.tail[0] in f && e.head[0] in f)
+    expect(left.length).toBe(4)
+    for (const e of left) expect(E(g)).toContain([f[e.tail[0]], f[e.head[0]]].sort().join(''))
+    const deg = (v: string) => g.edges.filter(e => e.tail[0] === v || e.head[0] === v).length
+    expect([...'abcvpqrw'].map(deg)).toEqual([1, 3, 2, 2, 1, 3, 2, 2])
   })
 })

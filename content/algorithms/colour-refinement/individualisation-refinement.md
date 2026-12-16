@@ -321,9 +321,31 @@ one $v$ and try every $w$ of its colour.
 colour. `IsIsomorphism` checks whether $f$ maps edges to edges and
 non-edges to non-edges.
 
-On the opening graphs, the first call finds one colour, 6 vertices against 6, and takes
-the vertex $g_1$. Line 8 runs through the 6 vertices of $H$. Each recursive call returns FALSE in
-line 2. So line 11 returns FALSE.
+On the opening graphs, the first call takes $g_1$. Line 8 runs through the 6 vertices of $H$. Each
+recursive call returns FALSE in line 2, so line 11 returns FALSE. Here is a run that returns
+TRUE.
+
+```graph id=a07-ir-true-run widget=stepper
+caption: IsoIR on the two isomorphic graphs from above, G on the left and H on the right. Equal markings mean equal colours.
+intent: New worked example for slide 07 p57 (the slide has no run), on the graphs of a07-ir-invariance.
+layout: fixed
+a @(0, 0.6); b @(0.8, 0.6); c @(1.6, 1.2); v @(1.6, 0)
+p @(2.3, 0.6); q @(3.1, 0.6); r @(3.9, 1.2); w @(3.9, 0)
+a -- b; b -- c; b -- v; c -- v
+p -- q; q -- r; q -- w; r -- w
+step: Line 1: the degrees 1, 3 and 2 give three classes. Line 2: each has equally many vertices in G and in H.
+class color1: a p
+class color2: b q
+class color3: c v r w
+step: Lines 6 to 8: only the class of c, v, r, w has more than one vertex in G. Take v in G and try w in H.
+class current: v w
+step: Line 9 and the recursive call: v and w have a fresh colour. Now every class has one vertex in each graph.
+unclass current: v w
+unclass color3: v w
+class color4: v w
+step: Lines 4 and 5: the map a to p, b to q, c to r, v to w sends the 4 edges of G to the 4 edges of H. Return TRUE.
+class bold: a--b b--c b--v c--v p--q q--r q--w r--w
+```
 
 The algorithm is **always correct**. A deeper call fixes several pairs, and the three parts hold
 for them in the same way. Every recursive call has more colours than the one

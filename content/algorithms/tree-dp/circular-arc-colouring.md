@@ -8,8 +8,8 @@ goal: Colour paths on a ring with k colours by walking around the ring edge by e
 needs: [algorithms/tree-dp/weighted-independent-set]
 stage: taught
 priority: should
-long: true # the hand-run of the algorithm with its table and the six-step walkthrough of the running time
-status: draft
+long: true # the hand-run of the algorithm with its table and the seven-step walkthrough of the running time
+status: reviewed
 ---
 
 A fibre-optic cable can carry many communication streams at once: each stream uses its own
@@ -315,6 +315,8 @@ unclass visited: dl dr @d el er @e
 unclass muted: a1l a1r @a1 c1l c1r @c1
 class current: @x0
 class highlight: a1l a1r @a1 b1l b1r @b1 c1l c1r @c1
+set @d [col=3]
+set @e [col=1]
 set @a1 [col=1]
 set @c1 [col=3]
 step: The total: n iterations and one check.
@@ -367,8 +369,9 @@ this is $\O(k! \cdot n)$. Here: 5 iterations, each producing at most 4 colouring
 
 ::: proof {for=prop:circular-arc-colouring-time}
 There are $n$ iterations. In each iteration, let $l = \abs{S_{i+1} \setminus S_i}$
-($l \le k$). For each $f$ we enumerate the $l!$ possible extensions (once for each distinct
-colouring of $S_i \cap S_{i+1}$), so there are at most<!-- REVIEW: slide 21 enumerates the extensions of every f in F_i, which can cost |F_i|·l!, up to k!·k!. The O(k!) bound needs one enumeration per distinct restriction of f to S_i ∩ S_{i+1} (at most k!/(k−s)! of them, each with at most (k−s)!/(k−s−l)! extensions); l! is the count when the edge carries exactly k paths. -->
+($l \le k$) and $s = \abs{S_i \cap S_{i+1}}$. For each $f$ we enumerate the $(k-s)!/(k-s-l)!$ possible
+extensions ($l!$ if the edge carries exactly $k$ paths), once for each distinct
+colouring of $S_i \cap S_{i+1}$, so there are at most<!-- REVIEW: slide 21 enumerates the extensions of every f in F_i, which can cost |F_i|·l!, up to k!·k!. The O(k!) bound needs one enumeration per distinct restriction of f to S_i ∩ S_{i+1} (at most k!/(k−s)! of them, each with at most (k−s)!/(k−s−l)! extensions); l! is the count when the edge carries exactly k paths. -->
 $\O(k!)$ permutations in total. The final check can be done in time $\O(k!)$. Total time:
 $\O(k! \cdot n)$.
 :::

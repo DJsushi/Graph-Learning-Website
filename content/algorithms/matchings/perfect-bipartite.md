@@ -43,20 +43,21 @@ when a tree gets stuck. In a bipartite graph, a stuck tree always looks like thi
 **Input:** a bipartite graph $G$. **Output:** a perfect matching $M$, or the message that none
 exists.
 
+PERFECTBIPARTITE($G$)
+
 ```pseudo
-PERFECTBIPARTITE(G):
-    M ← ∅
-    T ← ({r}, ∅)                  // where r is M-exposed @init
-    while there exists vw ∈ E s.t. v ∈ B(T) and w ∉ V(T) do
-        if w is M-exposed then
-            M ← AUGMENT(vw)                              // @augment
-            if there is no M-exposed vertex in G then
-                return M          // M is a perfect matching @perfect
-            else
-                T ← ({r}, ∅)      // where r is M-exposed @restart
-        else // w is M-covered
-            T ← EXTEND(vw)                               // @extend
-    error no perfect matching     // T is frustrated @frustrated
+M ← ∅
+T ← ({r}, ∅)                  // where r is M-exposed @init
+while there exists vw ∈ E s.t. v ∈ B(T) and w ∉ V(T) do
+    if w is M-exposed then
+        M ← AUGMENT(vw)                              // @augment
+        if there is no M-exposed vertex in G then
+            return M          // M is a perfect matching @perfect
+        else
+            T ← ({r}, ∅)      // where r is M-exposed @restart
+    else // w is M-covered
+        T ← EXTEND(vw)                               // @extend
+error no perfect matching     // T is frustrated @frustrated
 ```
 :::
 

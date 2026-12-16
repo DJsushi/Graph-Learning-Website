@@ -78,6 +78,17 @@ We accept a wider decomposition and get a much smaller factor in $k$. The whole 
 linear in $n$ for fixed $k$.
 :::
 
+Here are the factors in front of $n$ in the two bounds, with every hidden constant set to 1.
+
+| k | Bodlaender | approximation |
+|---|---|---|
+| 2 | 256 | 1458 |
+| 3 | 134 217 728 | 59 049 |
+| 4 | about 18 000 000 000 000 000 000 | 2 125 764 |
+
+From $k = 3$ on, the approximation has the smaller factor. The price is the width: for $k = 3$ it
+promises at most 13 instead of 3.
+
 In the example the tree-width is at most 2. Given $k = 2$, the approximation returns a
 decomposition of width at most 9.
 

@@ -92,7 +92,8 @@ colour 1 splits into $d$ and the larger part $c$, $e$.
 ## How much have we saved?
 
 The work spent on a vertex $v$ is the number of queued classes that contain $v$. In the run
-above, $d$ lies in $D(1)$ and $D(4)$, which have 7 and 1 vertices.
+above, $d$ lies in $D(1)$ and $D(4)$, which have 7 and 1 vertices. The lemma below allows
+at most 3 such classes on a graph with 7 vertices.
 
 ::: lemma {#lem:cr2-colour-changes title="A vertex lies in few queued classes" source="algorithms/07 p43"}
 Let $v \in V$. Let $q_1 < \dots < q_r$ be the colours $q$ such that $v \in D(q)$ at the moment

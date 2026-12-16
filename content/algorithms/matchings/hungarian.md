@@ -21,9 +21,9 @@ intent: New example. The slides 04 p45–51 have no graph, and on the lecture's 
 layout: fixed
 a1 @(0, 1.8) [label=0]; a2 @(1.8, 1.8) [label=0]; a3 @(3.6, 1.8) [label=0]
 b1 @(0, 0) [label=3]; b2 @(1.8, 0) [label=4]; b3 @(3.6, 0) [label=4]
-a1 -- b1 [w=1]; a1 -- b2 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
-a2 -- b1 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
+a1 -- b1 [w=1]; b2 -- a1 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
+b1 -- a2 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
 class rejected: a1--b1 a1--b2 a1--b3 a2--b1 a2--b3
 class matched: a3--b1 a2--b2
 class current: a1 b3
@@ -59,9 +59,9 @@ intent: New example for the definition on algorithms/04 p46, same graph as the o
 layout: fixed
 a1 @(0, 1.8) [label="$a_1$"]; a2 @(1.8, 1.8) [label="$a_2$"]; a3 @(3.6, 1.8) [label="$a_3$"]
 b1 @(0, 0) [label="$b_1$"]; b2 @(1.8, 0) [label="$b_2$"]; b3 @(3.6, 0) [label="$b_3$"]
-a1 -- b1 [w=1]; a1 -- b2 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
-a2 -- b1 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
+a1 -- b1 [w=1]; b2 -- a1 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
+b1 -- a2 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
 step: The weights. $A$ is the top side, $B$ the bottom side.
 step: 0 on top, the heaviest weight at each vertex below.
 set a1 [label=0]
@@ -100,9 +100,9 @@ intent: New example for algorithms/04 p47. It continues the opening; the root is
 layout: fixed
 a1 @(0, 1.8) [label="$a_1$"]; a2 @(1.8, 1.8) [label="$a_2$"]; a3 @(3.6, 1.8) [label="$a_3$"]
 b1 @(0, 0) [label="$b_1$"]; b2 @(1.8, 0) [label="$b_2$"]; b3 @(3.6, 0) [label="$b_3$"]
-a1 -- b1 [w=1]; a1 -- b2 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
-a2 -- b1 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
+a1 -- b1 [w=1]; b2 -- a1 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
+b1 -- a2 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
 class rejected: a1--b1 a1--b2 a1--b3 a2--b1 a2--b3
 class matched: a3--b1 a2--b2
 mark B: b3 b1
@@ -156,7 +156,7 @@ layout: fixed
 a1 @(0, 1.8) [label="$a_1$"]; a2 @(1.8, 1.8) [label="$a_2$"]; a3 @(3.6, 1.8) [label="$a_3$"]
 b1 @(0, 0) [label="$b_1$"]; b2 @(1.8, 0) [label="$b_2$"]; b3 @(3.6, 0) [label="$b_3$"]
 a2 -- b2 [w=4 via="(1.8,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
 class color1: b3 b1
 class color2: a3
 class bold: a3--b1 a3--b3
@@ -165,8 +165,8 @@ layout: fixed
 a1 @(0, 1.8) [label="$a_1$"]; a2 @(1.8, 1.8) [label="$a_2$"]; a3 @(3.6, 1.8) [label="$a_3$"]
 b1 @(0, 0) [label="$b_1$"]; b2 @(1.8, 0) [label="$b_2$"]; b3 @(3.6, 0) [label="$b_3$"]
 a1 -- b1 [w=1]
-a2 -- b1 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b3 [w=4]
+b1 -- a2 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b3 [w=4]
 class color1: b3 b1
 class color2: a3
 class bold: a3--b1 a3--b3
@@ -224,9 +224,9 @@ algo: hungarian
 layout: fixed
 a1 @(0, 1.8) [label="$a_1$"]; a2 @(1.8, 1.8) [label="$a_2$"]; a3 @(3.6, 1.8) [label="$a_3$"]
 b1 @(0, 0) [label="$b_1$"]; b2 @(1.8, 0) [label="$b_2$"]; b3 @(3.6, 0) [label="$b_3$"]
-a1 -- b1 [w=1]; a1 -- b2 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
-a2 -- b1 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
+a1 -- b1 [w=1]; b2 -- a1 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
+b1 -- a2 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
 ```
 
 **Correctness** is similar to [[alg:perfect-blossom|Edmonds' blossom algorithm]], with Lemma Y for the
@@ -254,9 +254,9 @@ intent: New figure on the graph of the opening, for the counting argument of alg
 layout: fixed
 a1 @(0, 1.8) [label="$a_1$"]; a2 @(1.8, 1.8) [label="$a_2$"]; a3 @(3.6, 1.8) [label="$a_3$"]
 b1 @(0, 0) [label="$b_1$"]; b2 @(1.8, 0) [label="$b_2$"]; b3 @(3.6, 0) [label="$b_3$"]
-a1 -- b1 [w=1]; a1 -- b2 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
-a2 -- b1 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
-a3 -- b1 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
+a1 -- b1 [w=1]; b2 -- a1 [w=3 via="(0.54,1.26)"]; a1 -- b3 [w=1 via="(0.72,1.44)"]
+b1 -- a2 [w=1 via="(0.54,0.54)"]; a2 -- b2 [w=4 via="(1.8,0.54)"]; a2 -- b3 [w=1 via="(3.06,0.54)"]
+b1 -- a3 [w=3 via="(2.88,1.44)"]; a3 -- b2 [w=4 via="(3.06,1.26)"]; a3 -- b3 [w=4]
 class rejected: a1--b1 a1--b2 a1--b3 a2--b1 a2--b3
 class matched: a3--b1 a2--b2
 mark exposed: a1 b3

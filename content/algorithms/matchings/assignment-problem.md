@@ -19,11 +19,11 @@ cheapest?
 caption: The lecture's flight prices in dollars. Each salesperson (top) is joined to each city (bottom) by an edge with the ticket price.
 intent: From the lecture (algorithms/04 p39), same table. A is Austin, B Boston, C Chicago; D is Denver, E Edmonton, F Fargo. The drawing as a weighted complete bipartite graph is new.
 layout: fixed
-A @(0, 1.3); B @(1.5, 1.3); C @(3, 1.3)
-D @(0, 0); E @(1.5, 0); F @(3, 0)
-A -- D [w=250]; A -- E [w=400]; A -- F [w=350]
-B -- D [w=400]; B -- E [w=600]; B -- F [w=350]
-C -- D [w=200]; C -- E [w=400]; C -- F [w=250]
+A @(0, 1.8); B @(1.8, 1.8); C @(3.6, 1.8)
+D @(0, 0); E @(1.8, 0); F @(3.6, 0)
+A -- D [w=250]; A -- E [w=400 via="(1.05,0.75)"]; A -- F [w=350 via="(0.72,1.44)"]
+B -- D [w=400 via="(1.4,1.4)"]; B -- E [w=600 via="(1.8,0.54)"]; B -- F [w=350 via="(3.06,0.54)"]
+C -- D [w=200 via="(0.72,0.36)"]; C -- E [w=400 via="(3.06,1.26)"]; C -- F [w=250]
 ```
 
 Each person flies to one city and each city gets one person. That is a perfect matching of this
@@ -49,11 +49,11 @@ cost the same, and no assignment is cheaper. So the best assignment need not be 
 caption: The bids as a weighted complete bipartite graph. Each of the two thick perfect matchings has total bid 176.
 intent: From the lecture (algorithms/04 p40), same table. A, B, C are the companies, X, Y, Z the buildings. The two optimal assignments are new (computed).
 layout: fixed
-A @(0, 1.3); B @(1.5, 1.3); C @(3, 1.3)
-X @(0, 0); Y @(1.5, 0); Z @(3, 0)
-A -- X [w=53]; A -- Y [w=96]; A -- Z [w=37]
-B -- X [w=47]; B -- Y [w=87]; B -- Z [w=41]
-C -- X [w=60]; C -- Y [w=92]; C -- Z [w=36]
+A @(0, 1.8); B @(1.8, 1.8); C @(3.6, 1.8)
+X @(0, 0); Y @(1.8, 0); Z @(3.6, 0)
+A -- X [w=53]; A -- Y [w=96 via="(1.05,0.75)"]; A -- Z [w=37 via="(0.72,1.44)"]
+B -- X [w=47 via="(1.4,1.4)"]; B -- Y [w=87 via="(1.8,0.54)"]; B -- Z [w=41 via="(3.06,0.54)"]
+C -- X [w=60 via="(0.72,0.36)"]; C -- Y [w=92 via="(3.06,1.26)"]; C -- Z [w=36]
 mark first: A--X B--Y C--Z
 mark second: A--Z B--X C--Y
 step: The first assignment: A does X, B does Y, C does Z.
@@ -112,6 +112,18 @@ The lecture states these without proof. Here is what they say in our two example
   a missing pair needs a very large cost instead.
 - A complete bipartite graph with equal sides always has a perfect matching. After filling, that
   matching may use an added edge. Then it is not a valid assignment.
+
+How do we turn minimizing into maximizing? Take the flights and subtract each price from 600,
+the highest one. The result is what we save compared with a 600-dollar ticket.
+
+| Saving | Denver | Edmonton | Fargo |
+|---|---|---|---|
+| Austin | 350 | 200 | 250 |
+| Boston | 200 | 0 | 250 |
+| Chicago | 400 | 200 | 350 |
+
+Every assignment uses three tickets. So its price and its saving always add up to 1800. The largest
+saving is 850, and it belongs to the cheapest assignment, which costs 950.
 
 ## Maximum-weight matching
 

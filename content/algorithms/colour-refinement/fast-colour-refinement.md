@@ -114,10 +114,29 @@ Table 3 of the lecture repeats table 2 and adds, for each iteration:
 | 3 | b, f | a, c, e, g |
 | 4 | d | c, e |
 
+ColourRefinement2 counts at all 7 vertices in each of the 4 iterations, 28 times in total. Here we
+count only at $W$: 7, 2, 4 and 2 vertices, 15 in total.
+
 ::: pitfall
 A vertex outside $W$ can still get a new colour. In iteration 3, $d$ alone forms `Y(0)`. It is
 smaller than `Y(1)`, so $d$ gets colour 4.
 :::
+
+Now a graph that is not a path: a 4-cycle with three leaves. The first iteration splits
+the only class into four parts, one for each degree. Before each further step, find $W$ yourself.
+
+```graph id=a07-fcr-second-player widget=player
+caption: ColourRefinement on a 4-cycle with three leaves. Six colours are taken from the queue. At the end only e and f share a colour.
+intent: New example, not in the lecture: a graph with a cycle, where one iteration splits a class into four parts and the next one splits two classes at once.
+algo: colour-refinement
+params: variant=cr
+layout: fixed
+a @(1, 1); b @(2.2, 1); c @(2.2, 0); d @(1, 0); e @(0, 1.5); f @(0, 0.5); g @(3.2, 1)
+a -- b; b -- c; c -- d; d -- a; a -- e; a -- f; b -- g
+```
+
+The player numbers new parts by their first vertex. So iteration 2 takes the class of $a$ alone, and $W$ is $b$, $d$, $e$, $f$. It splits two classes. The leaves $e$ and $f$
+are in $W$ and $g$ is not, so $g$ gets a new colour. And $d$ separates from $c$.
 
 ## Running time
 
