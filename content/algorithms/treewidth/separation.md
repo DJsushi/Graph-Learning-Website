@@ -57,7 +57,7 @@ vertices.
 We build the graphs of some subtrees of the example, from small to large.
 
 ```graph id=a05-sep-notation widget=stepper
-caption: The graph G_{T'} for four subtrees T'. Filled vertices belong to G_{T'}, thick edges are its edges.
+caption: The graph $G_{T'}$ for four subtrees $T'$. Filled vertices belong to $G_{T'}$, thick edges are its edges.
 intent: New stepper on the graph of algorithms/05 p29 (rooted at cdf) for the notation of algorithms/05 p36.
 layout: fixed
 a @(0.5, 1.4); b @(0, 0.7); c @(1, 0.7); d @(2, 0.7)
@@ -66,15 +66,15 @@ a -- b; a -- c; b -- c; b -- e; c -- d; c -- f; d -- f; d -- g; e -- f; f -- g; 
 step: The subtree with the two nodes bcf and bef. Its bags cover b, c, e, f. The induced graph has the 4 edges bc, be, cf, ef.
 class highlight: b c e f
 class bold: b--c b--e c--f e--f
-step: The subtree T_t below the node t = bcf also has abc. Now V_t is a, b, c, e, f, and G_t has 6 edges.
+step: The subtree $T_t$ below the node $t$ = bcf also has abc. Now $V_t$ is a, b, c, e, f, and $G_t$ has 6 edges.
 class highlight: a
 class bold: a--b a--c
-step: Below dfg we find the nodes dfg and gh. Then V_t is d, f, g, h, and G_t has 4 edges.
+step: Below dfg we find the nodes dfg and gh. Then $V_t$ is d, f, g, h, and $G_t$ has 4 edges.
 unclass highlight: a b c e
 unclass bold: a--b a--c b--c b--e c--f e--f
 class highlight: d g h
 class bold: d--f d--g f--g g--h
-step: For the root cdf, T_t is the whole tree and G_t is G: 8 vertices and 11 edges.
+step: For the root cdf, $T_t$ is the whole tree and $G_t$ is $G$: 8 vertices and 11 edges.
 class highlight: a b c e
 class bold: a--b a--c b--c b--e c--f e--f c--d
 ```
@@ -111,9 +111,9 @@ mark interface: b c f
 mark north: a
 mark east: d g h
 mark south: e
-step: The node t is bcf. Its bag X_t is the interface.
+step: The node $t$ is bcf. Its bag $X_t$ is the interface.
 class highlight: b c f
-step: The three components of T minus t hold the parts d g h, then a, then e once the bag is removed.
+step: The three components of $T \setminus \{t\}$ hold the parts d g h, then a, then e once the bag is removed.
 class color1: d g h
 class color2: a
 class color3: e

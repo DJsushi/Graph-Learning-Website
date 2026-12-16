@@ -137,7 +137,7 @@ mark right: g h
 step: The bag is c, d, f. We fix f in the set, c and d out.
 class highlight: f
 class frontier: c d
-step: Child bcf shares c and f. Only b is open, so U_1 is {f} or {b, f}.
+step: Child bcf shares c and f. Only b is open, so $U_1$ is {f} or {b, f}.
 class muted: d g h c--d d--f d--g f--g g--h
 class bold: b--c c--f
 step: The value of {f} is 8, of {b, f} it is 9. Without f: 4 and 5. Take b.
