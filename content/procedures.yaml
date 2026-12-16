@@ -20,6 +20,10 @@
       description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
       cost: O(n)
       ref: alg:matching-augment
+    alg:hungarian:
+      description: Swaps M along the tree path from r to v plus vw; the matching grows by one.
+      cost: O(n)
+      ref: alg:matching-augment
 
 - name: EXTEND
   description: Grows the alternating tree by a covered neighbour w of B(T) and w's matched partner z.
@@ -178,6 +182,18 @@
   description: Numbers the pairs (X(v), Y(v)), v ∈ W, by 1, …, k; equal pairs get equal numbers.
   cost: O(|W|)
   ref: lem:pair-partition
+
+- name: ColourRefinement
+  description: Refines the given colouring C until it is stable, and returns the stable colouring.
+  ref: alg:colour-refinement
+
+- name: IsIsomorphism
+  description: Checks whether the bijection f maps edges of G to edges of H and non-edges to non-edges.
+  ref: alg:iso-ir
+
+- name: IsoIR
+  description: Tests whether an isomorphism from G to H respects the colouring C, by refining and branching.
+  ref: alg:iso-ir
 
 - name: TD-MAX-INDEPENDENT-SET
   description: Computes the maximum weight of an independent set by dynamic programming over a tree decomposition of width k.
