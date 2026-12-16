@@ -43,6 +43,7 @@ packages/
     walkthrough.ts, Walkthrough.vue, WalkthroughStep.vue   walkthrough: steps drive the stepper inside (provide/inject)
     QuizBlock.vue                quizzes
     progress.ts, settings.ts     reader state in localStorage
+    backup.ts                    all reader state as one file, to move to another browser
   content/
     index.ts                     scans content/: pages, containers, figures, references
     pages.ts                     Markdown of the generated reference, practice and exam pages
@@ -113,6 +114,8 @@ worked example.
 `localStorage` key `graph-atlas-progress-v1` (`graph-vue/src/progress.ts`): pages done and
 visited by path; quizzes, exercises and flashcards by id. Settings (animation on or off, speed,
 easing) in `settings.ts`.
+`backup.ts` exports progress, settings, reading places and the playground graph as one file
+and merges such a file back in (the "Export my data" buttons on the progress and practice pages).
 
 ## Checks
 

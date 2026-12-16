@@ -38,6 +38,10 @@ describe('searchTokens', () => {
     expect(searchTokens('The tree-width of G')).toEqual(['The', 'tree', 'width', 'of', 'G', 'treewidth'])
     expect(searchTokens('Ford–Fulkerson (1955).')).toContain('FordFulkerson')
   })
+  it('works from its source text alone, as VitePress ships it to the browser', () => {
+    const shipped = new Function(`return ${searchTokens.toString()}`)() as typeof searchTokens
+    expect(shipped('The tree-width of G')).toEqual(searchTokens('The tree-width of G'))
+  })
 })
 
 describe('404 suggestions', () => {

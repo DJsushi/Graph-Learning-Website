@@ -5,6 +5,7 @@ chapter: mst
 order: 18
 lectures: [a01]
 stage: split
+priority: should
 status: reviewed
 ---
 
@@ -128,7 +129,8 @@ We contract and clean up again. The same argument halves the vertex count once m
 :::
 
 ::: step
-Contraction and clean-up only delete edges and never create them. So $G_2$ has at most $m$ edges. Here: [[fig:a01-kkt-recurrence#G2|3 edges]] are left, against 14.
+<!-- REVIEW: was "only delete edges"; each phase deletes its contracted edges. -->
+Contraction and clean-up never create edges, and each phase deletes at least the edges it contracts. So $G_2$ has fewer than $m$ edges; the bound $m$ is all we need. Here: [[fig:a01-kkt-recurrence#G2|3 edges]] are left, against 14.
 :::
 
 ::: step

@@ -7,6 +7,7 @@ lectures: [a06]
 goal: Solve vertex cover by branching on an edge in time O(2^k·n), shrink the tree, and run it on Buss's kernel.
 needs: [algorithms/parameterized/vertex-cover-kernel]
 stage: taught
+priority: must
 long: true # three results with four walkthroughs (the 2^k tree, the degree-3 branching and its recurrence, kernel then search tree): one exam answer needs all of them
 status: reviewed
 ---

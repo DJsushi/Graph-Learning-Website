@@ -5,6 +5,7 @@ chapter: gomory-hu
 order: 8
 lectures: [a03]
 stage: split
+priority: nice
 status: reviewed
 ---
 

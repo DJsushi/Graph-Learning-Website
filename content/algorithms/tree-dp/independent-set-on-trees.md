@@ -7,13 +7,15 @@ lectures: [a05]
 goal: Use rooted-tree notation, prove that some maximum independent set contains a given leaf, and run FOREST-INDEPENDENT-SET with its correctness argument.
 needs: [theory/basics/cliques-and-independent-sets, theory/trees/leaves, theory/trees/forests-and-trees]
 stage: taught
+priority: must
 long: true # three walkthroughs: the two cases of Lemma MISt and the correctness of the algorithm
 status: reviewed
 ---
 
-Here is a tree with 11 vertices, hung from the top vertex $r$. We want as many vertices as
-possible, with no two of them joined by an edge. On a general graph this is a hard problem. On a
-tree, where do we start?
+Here is a tree with 11 vertices, hung from the top vertex $r$. The task: choose as many of its
+vertices as possible so that no two chosen vertices are joined by an edge. Such a set is an
+[[def:clique|independent set]]. On a general graph, finding the largest one is a hard problem.
+On a tree, where do we start?
 
 ```graph id=a05-mis-opening widget=figure
 caption: A tree with 11 vertices, drawn with r at the top. How many vertices can we pick so that no two are adjacent?
@@ -23,9 +25,9 @@ r; a; b; c; d; e; f; g; h; i; j
 r -- a; r -- b; a -- c; a -- d; a -- e; b -- f; b -- g; d -- h; d -- i; g -- j
 ```
 
-Start at the bottom. A [[def:leaf|leaf]] such as $c$ has only one neighbour, $a$. Taking $c$
-blocks only $a$. Taking $a$ instead would block four vertices. So the leaf is never the
-worse choice. We take it, delete it and its neighbour, and repeat on what is left. The rest of
+Start at the bottom. A [[def:leaf|leaf]] such as $c$ has only one neighbour, $a$. Choosing $c$
+rules out only $a$. Choosing $a$ instead would rule out its four neighbours. So the leaf is never
+the worse choice. We choose it, delete it and its neighbour, and repeat on what is left. The rest of
 the page makes this exact and proves it.
 
 ## Rooted trees

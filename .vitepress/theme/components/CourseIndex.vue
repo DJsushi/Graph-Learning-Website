@@ -3,6 +3,7 @@
 import { computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from '../../data/site.data'
+import { PRIORITY_NAMES as PRIORITY } from '../priority'
 import ReviewList from './ReviewList.vue'
 import { doneCount, lastVisited, loadProgress, progress } from '@gv/progress'
 
@@ -26,6 +27,9 @@ const resume = computed(() => {
 })
 // the first page of the course not marked done: where a new reader starts
 const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !progress.done[p.path]))
+// exam priority of a page (frontmatter `priority`), shown as a badge on its chip
+const prioritised = computed(() => pages.value.some(p => p.priority))
+const ofPriority = (k: string) => pages.value.filter(p => p.priority === k).map(p => p.path)
 </script>
 
 <template>
@@ -38,6 +42,10 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
     <ReviewList :course="course" />
 
     <h2 id="chapters" class="ci-h">Chapters</h2>
+    <p v-if="prioritised" class="ci-legend">
+      <span v-for="(name, k) in PRIORITY" :key="k"><span class="ga-prio" :class="`is-${k}`" aria-hidden="true">{{ k }}</span> {{ name }}: {{ doneCount(ofPriority(k)) }}/{{ ofPriority(k).length }} done</span>
+      <span class="ci-legend-note">for the exam, from the sample exam and the lecture slides (<a :href="withBase('/exam/ma015')">exam prep</a>)</span>
+    </p>
     <ol class="ci-chapters">
       <li v-for="(c, i) in chapters" :id="`ch-${c.slug}`" :key="c.slug" class="ci-chapter" :style="{ '--ch': `var(--ga-ch-${i % 8})` }" :class="{ 'is-complete': doneCount(c.pages.map(p => p.path)) === c.pages.length }">
         <div class="ci-meta">
@@ -50,7 +58,7 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
         </div>
         <ol class="ci-pages">
           <li v-for="p in c.pages" :key="p.path">
-            <a :href="withBase(`/${p.path}`)" class="ci-page" :class="{ 'is-done': progress.done[p.path], 'is-review': progress.review[p.path] }" :title="p.goal || undefined">{{ p.title }}<span v-if="progress.done[p.path]" class="ga-sr-only"> (done)</span><span v-else-if="progress.review[p.path]" class="ga-sr-only"> (to review)</span></a>
+            <a :href="withBase(`/${p.path}`)" class="ci-page" :class="{ 'is-done': progress.done[p.path], 'is-review': progress.review[p.path] }" :title="p.goal || undefined">{{ p.title }}<span v-if="p.priority" class="ga-prio" :class="`is-${p.priority}`"><span aria-hidden="true">{{ p.priority }}</span><span class="ga-sr-only"> ({{ PRIORITY[p.priority].toLowerCase() }})</span></span><span v-if="progress.done[p.path]" class="ga-sr-only"> (done)</span><span v-else-if="progress.review[p.path]" class="ga-sr-only"> (to review)</span></a>
           </li>
         </ol>
       </li>
@@ -114,6 +122,9 @@ const next = computed(() => chapters.value.flatMap(c => c.pages).find(p => !prog
 .vp-doc a.ci-page.is-done { color: var(--vp-c-text-2); }
 .vp-doc a.ci-page.is-done::before { border-color: var(--ga-ok, var(--vp-c-green-1)); background: var(--ga-ok, var(--vp-c-green-1)); }
 .vp-doc a.ci-page.is-review::before { border-color: var(--vp-c-warning-1); background: var(--vp-c-warning-1); }
+.vp-doc .ci-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: -0.2rem 0 0.7rem; font-size: 0.78em; color: var(--vp-c-text-2); }
+.ci-legend .ga-prio { font-size: 0.72em; margin-right: 0.2em; }
+.ci-legend-note { color: var(--vp-c-text-3); }
 .ci-lectures { margin-top: 1.5rem; }
 .ci-lectures > summary { cursor: pointer; list-style: none; }
 .ci-lectures > summary::-webkit-details-marker { display: none; }

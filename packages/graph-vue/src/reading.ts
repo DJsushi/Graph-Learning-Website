@@ -1,7 +1,7 @@
 // Reading aids: where the reader stopped on each lesson (localStorage), and the pure helpers behind
 // the progress bar, the resume prompt and the "?" shortcut list. SSR-safe and failure-tolerant.
 
-const KEY = 'graph-atlas-reading-v1'
+export const KEY = 'graph-atlas-reading-v1'
 /** older places are forgotten: a reader who comes back after weeks usually starts over */
 export const PLACE_TTL_MS = 30 * 24 * 3600 * 1000
 /** at most this many pages are remembered */

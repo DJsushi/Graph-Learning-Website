@@ -34,17 +34,21 @@ export function loadSettings() {
   loaded = true
   try {
     const raw = window.localStorage.getItem(KEY)
-    if (raw) {
-      const s = JSON.parse(raw)
-      if (typeof s.animations === 'boolean') settings.animations = s.animations
-      if (typeof s.animSpeed === 'number') settings.animSpeed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, s.animSpeed))
-      if (typeof s.recall === 'boolean') settings.recall = s.recall
-      if (PLAY_SPEEDS.includes(s.playSpeed)) settings.playSpeed = s.playSpeed
-      if (Array.isArray(s.easing) && s.easing.length === 4 && s.easing.every((n: unknown) => typeof n === 'number' && Number.isFinite(n))) {
-        settings.easing = clampBezier(s.easing as Bezier)
-      }
-    }
+    if (raw) applySettings(JSON.parse(raw))
   } catch { /* storage unavailable: settings stay in memory */ }
+}
+
+/** Takes the well-formed fields of a stored or imported settings object; the other settings keep their value. */
+export function applySettings(o: unknown) {
+  if (!o || typeof o !== 'object') return
+  const s = o as Record<string, unknown>
+  if (typeof s.animations === 'boolean') settings.animations = s.animations
+  if (typeof s.animSpeed === 'number' && Number.isFinite(s.animSpeed)) settings.animSpeed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, s.animSpeed))
+  if (typeof s.recall === 'boolean') settings.recall = s.recall
+  if (PLAY_SPEEDS.includes(s.playSpeed as number)) settings.playSpeed = s.playSpeed as number
+  if (Array.isArray(s.easing) && s.easing.length === 4 && s.easing.every((n: unknown) => typeof n === 'number' && Number.isFinite(n))) {
+    settings.easing = clampBezier(s.easing as Bezier)
+  }
 }
 
 /** x in [0, 1] (CSS requires it), y in [-1, 2] so an overshoot is possible but sane */

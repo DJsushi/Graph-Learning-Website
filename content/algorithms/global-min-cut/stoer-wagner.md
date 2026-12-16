@@ -5,6 +5,7 @@ chapter: global-min-cut
 order: 2
 lectures: [a03]
 stage: split
+priority: must
 status: draft
 ---
 

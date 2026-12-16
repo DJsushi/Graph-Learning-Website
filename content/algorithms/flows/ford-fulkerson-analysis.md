@@ -5,6 +5,7 @@ chapter: flows
 order: 9
 lectures: [a02]
 stage: split
+priority: should
 status: reviewed
 ---
 

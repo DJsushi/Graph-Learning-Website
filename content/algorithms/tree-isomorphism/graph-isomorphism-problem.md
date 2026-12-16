@@ -7,6 +7,7 @@ lectures: [a07]
 goal: State the graph isomorphism problem, its variants, what is known about its complexity, and the three groups of algorithms for it.
 needs: [theory/basics/isomorphism]
 stage: taught
+priority: nice
 status: reviewed
 ---
 

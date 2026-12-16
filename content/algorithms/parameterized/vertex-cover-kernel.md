@@ -7,6 +7,7 @@ lectures: [a06]
 goal: Shrink a vertex cover instance with three safe rules to at most k² edges and k² + k vertices, and prove the bound.
 needs: [algorithms/parameterized/kernels]
 stage: taught
+priority: must
 long: true # three rules with their safeness, the counting lemma, the kernel theorem and Buss's algorithm: one exam question (sample exam Q6) needs all of them together
 status: reviewed
 ---

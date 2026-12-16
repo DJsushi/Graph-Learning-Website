@@ -24,10 +24,10 @@ export function pagerKey(ev: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' |
   return a
 }
 
-const SPLIT = /[\n\r\p{Z}\p{P}]+/u   // MiniSearch's default tokenizer
-/** Local-search tokens: the default ones plus each hyphenated compound written as one word, so "treewidth" finds "tree-width" and "fordfulkerson" finds "Ford–Fulkerson". */
+/** Local-search tokens: the default ones plus each hyphenated compound written as one word, so "treewidth" finds "tree-width" and "fordfulkerson" finds "Ford–Fulkerson".
+ *  VitePress sends this function to the browser as source text, so it must not use anything from outside its body. */
 export function searchTokens(text: string): string[] {
-  const words = text.split(SPLIT).filter(Boolean)
+  const words = text.split(/[\n\r\p{Z}\p{P}]+/u).filter(Boolean) // MiniSearch's default tokenizer
   const joined = text.split(/[\s,.;:()[\]{}"'!?/]+/).filter(w => /\p{L}[-–]\p{L}/u.test(w)).map(w => w.replace(/[-–]/g, ''))
   return [...words, ...joined]
 }
