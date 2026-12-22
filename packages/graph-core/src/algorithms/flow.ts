@@ -217,6 +217,7 @@ export const dinic: AlgorithmDef = {
       let blocked = 0
       for (let guard = 0; guard < 10000; guard++) {
         const path: ResArc[] = []
+        const deadBefore = dead.size
         let v = s
         while (v !== t) {
           const a = F.out(v).find(x => inL(x) && !dead.has(x.to))
@@ -233,7 +234,9 @@ export const dinic: AlgorithmDef = {
         if (v !== t) break
         const delta = Math.min(...path.map(a => a.cap))
         for (const a of path) R.addE(a.e.id, 'path')
-        yield R.snap(`Advance along $${arcName(g, path)}$ in the level graph and augment by $${fmt(delta)}$.`,
+        const retreats = [...dead].slice(deadBefore).map(x => `$${vname(g, x)}$`)
+        const retreatText = retreats.length ? `Retreat from the dead end${retreats.length > 1 ? 's' : ''} ${retreats.join(', ')} (deleted from the level graph), then a` : 'A'
+        yield R.snap(`${retreatText}dvance along $${arcName(g, path)}$ in the level graph and augment by $${fmt(delta)}$.`,
           { line: 'blocking', panels: [levelPanel(F, level, dead, path)], state: { phase: String(phase), '|f|': fmt(F.value(s)), δ: fmt(delta) } })
         F.augment(path, delta)
         blocked += delta

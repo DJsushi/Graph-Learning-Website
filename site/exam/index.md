@@ -7,6 +7,7 @@ title: Exam prep
 <ExamRevision />
 
 - **[MA015 Graph Algorithms exam prep](/exam/ma015)**: the exam format, the sample exam question by question, what a full-marks answer contains, every running time in one table, and the tables to draw for a hand-run.
+- **[Algorithm gallery](/exam/algorithm-gallery)**: every algorithm run step by step on an example that shows every kind of step, to recall which is which.
 - **[Flashcards](/exam/flashcards)**: one card for every definition, theorem, lemma, proposition and corollary. Recall the statement, reveal it, rate yourself; cards you miss come back sooner.
 - **[Mixed self-test](/exam/self-test)**: ten random quick checks from all lessons.
 - **[Midterm cheat sheet](/exam/cheat-sheet)**: what to copy onto the one A4 side allowed in the MA010 midterm.

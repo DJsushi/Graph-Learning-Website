@@ -136,7 +136,7 @@ export default defineConfig({
         },
       ],
       '/exam/': [
-        { text: 'Exam prep', items: [{ text: 'Overview', link: '/exam/' }, { text: 'Flashcards', link: '/exam/flashcards' }, { text: 'Mixed self-test', link: '/exam/self-test' }, { text: 'Midterm cheat sheet', link: '/exam/cheat-sheet' }, { text: 'MA015 exam prep', link: '/exam/ma015' }] },
+        { text: 'Exam prep', items: [{ text: 'Overview', link: '/exam/' }, { text: 'Flashcards', link: '/exam/flashcards' }, { text: 'Mixed self-test', link: '/exam/self-test' }, { text: 'Midterm cheat sheet', link: '/exam/cheat-sheet' }, { text: 'MA015 exam prep', link: '/exam/ma015' }, { text: 'Algorithm gallery', link: '/exam/algorithm-gallery' }] },
       ],
       '/practice/': [
         { text: 'Practice', items: [{ text: 'Overview', link: '/practice/' }, { text: 'Random drills', link: '/practice/drills' }] },
