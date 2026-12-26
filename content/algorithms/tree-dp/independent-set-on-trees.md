@@ -209,22 +209,25 @@ relies on that.
 The lemma says: take a leaf. Its neighbour $u$ can then never join, so we delete both and
 repeat.
 
+<!-- REVIEW: algorithms/05 p7 has "v ← any leaf of F // there must be at least two" and "u ← the unique vertex s.t. (u, v) ∈ E(F)". Both fail when F has only isolated vertices, for example a single vertex. Changed to "degree at most 1" and "its neighbour, if it has one". -->
+
 ::: algorithm {#alg:forest-independent-set title="FOREST-INDEPENDENT-SET" source="algorithms/05 p7"}
 ```pseudo
 S ← ∅                                           // @init
 while V(F) ≠ ∅ do
-    v ← any leaf of F                  // there must be at least two
-    u ← the unique vertex s.t. (u, v) ∈ E(F)
+    v ← any vertex of F of degree at most 1
     S ← S ∪ {v}                                 // @add
-    F ← F \ {u, v}
+    F ← F \ ({v} ∪ N(v))              // v and its neighbour, if it has one
 return S                                        // @return
 ```
 :::
 
 ::: intuition
-Repeat: pick a leaf, keep it, throw away the leaf and its neighbour. Deleting a vertex from a
-tree may disconnect it. This is the reason the algorithm runs on forests.
+Repeat: pick a leaf or an isolated vertex, keep it, throw away the vertex and its
+neighbour. Deleting a vertex from a tree may disconnect it. This is the reason the algorithm runs on forests.
 :::
+
+The slide says "any leaf" in line 3 and leaves out isolated vertices, which have degree 0.
 
 The player runs the algorithm on the opening tree. It always takes the first leaf in the order
 $r, a, b, \dots, j$. Watch the tree fall apart into pieces.
@@ -240,8 +243,7 @@ r -- a; r -- b; a -- c; a -- d; a -- e; b -- f; b -- g; d -- h; d -- i; g -- j
 
 After the first round, $c$ and $a$ are gone. The rest falls apart into three pieces:
 $\set{r, b, f, g, j}$, $\set{d, h, i}$ and $e$, which is already isolated: it has no
-neighbour at all. Now the root $r$ is a leaf. Later $f$ and $i$ become isolated too. The player
-takes isolated vertices by the rule in [Isolated vertices](#isolated-vertices).
+neighbour at all. Now the root $r$ is a leaf. Later $f$ and $i$ become isolated too.
 
 ## Why it is correct
 
@@ -301,42 +303,14 @@ $F$ is at least one larger than one of $F'$.
 ::: step
 Both bounds together give $\alpha(F) = \alpha(F') + 1$. Here: 4 and 3. The algorithm adds $v$
 and goes on with $F'$, which has fewer vertices. By induction on the number of vertices, it
-returns a maximum independent set. The isolated case is in the next section.
+returns a maximum independent set. If $v$ is isolated, only $v$ is deleted. Every maximum
+independent set contains it, so the size drops by 1.
 :::
 ::::
 
-## Isolated vertices
+## Running time
 
-<!-- REVIEW: this section fills a gap of algorithms/05 p7. Lines 3 and 4 assume a leaf and its neighbour; once only isolated vertices are left there is neither. The rule below is what the player does; the slide does not state it. -->
-
-An isolated vertex has degree 0, so it is not a leaf. Line 3 picks "any leaf of
-$F$", with the comment "there must be at least two". That is true while $F$ has an edge: a
-component with an edge is a tree with at least two vertices, and it has two leaves. It is false
-once only isolated vertices are left. Then line 3 finds no leaf, and line 4 would find no $u$.
-
-```graph id=a05-isolated-stuck widget=stepper
-caption: The end of the player's run on the opening tree: after one more round, only the isolated vertex i is left.
-intent: The last two rounds of the player above (tree of algorithms/05 p9); the stuck state shows the gap in the slide's pseudocode.
-layout: fixed
-h @(0, 0); d @(1, 0); i @(2, 0)
-h -- d; d -- i
-step: Left of the opening tree after five rounds: the path h, d, i.
-step: Line 3 picks the leaf h; line 4 gives d. Keep h, delete h and d.
-class highlight: h
-class muted: d h--d d--i
-step: Only i is left. It has degree 0: line 3 finds no leaf.
-class current: i
-step: The rule: keep i and delete only i. Now F is empty.
-unclass current: i
-class highlight: i
-```
-
-The rule: when $F$ has an isolated vertex $v$, add $v$ to $S$ and delete only $v$. This is
-correct. An isolated vertex has no neighbour, so adding it to an independent set keeps the set
-independent. So every maximum independent set contains it, and
-$\alpha(F) = \alpha(F - v) + 1$. The induction above goes through with $F - v$ in place of $F'$.
-
-**Running time.** Write $n$ for the number of vertices of $F$. Each iteration removes two
+Write $n$ for the number of vertices of $F$. Each iteration removes two
 vertices, $u$ and $v$, or one when $v$ is isolated. So there are at most $n$ iterations.
 Deleting $u$ also deletes its edges, so it costs time proportional to the degree of $u$, not a
 constant.
@@ -366,12 +340,6 @@ a @(0, 0); b @(1, 0) [class=highlight]; c @(2, 0); d @(3, 0) [class=highlight]
 a -- b; b -- c; c -- d
 ```
 
-::: pitfall
-The comment "there must be at least two" in line 3 is false once only isolated vertices are
-left: then there is no leaf at all. Without the rule for [isolated vertices](#isolated-vertices)
-the loop gets stuck with vertices still in $F$.
-:::
-
 ## Check yourself
 
 ```graph id=a05-ex-mis widget=exercise
@@ -395,8 +363,8 @@ iterations does it make, and how large is $S$?
 
 ::: explanation
 Round 1 keeps 1 and deletes 1 and 2. On the path $3, 4, 5$, round 2 keeps a leaf, say 3, and
-deletes 3 and 4. Vertex 5 is left alone. It is isolated, not a leaf, so round 3 keeps it by
-the rule for [isolated vertices](#isolated-vertices). So $S = \set{1, 3, 5}$.
+deletes 3 and 4. Vertex 5 is left alone. It is isolated, with degree 0, so round 3 keeps
+it and deletes nothing else. So $S = \set{1, 3, 5}$.
 :::
 ::::
 

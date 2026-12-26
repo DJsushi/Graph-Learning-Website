@@ -5536,9 +5536,7 @@ describe('Independent set on trees (algorithms/tree-dp/independent-set-on-trees)
     expect((collect(ALGORITHMS['forest-independent-set'], run, {}).result as any).set).toEqual(['1', '3', '5'])
   })
 
-  it('isolated vertices: path h d i ends with i isolated; the player run ends with h then i; the path a..d has maxima {a, c} and {b, d}', () => {
-    const g = fig('a05-isolated-stuck')
-    expect((collect(ALGORITHMS['forest-independent-set'], g, {}).result as any).set).toEqual(['h', 'i'])
+  it('the player run ends with h, then the isolated i; the path a..d has maxima {a, c} and {b, d}', () => {
     const player = (collect(ALGORITHMS['forest-independent-set'], fig('a05-forest-mis-player'), {}).result as any).set
     expect(player.slice(5)).toEqual(['h', 'i'])
     for (const panel of [0, 1]) {

@@ -20,7 +20,7 @@
   "alg:fast-mincut": "fded0f644bb11142d8708b36dbc1feedd4437b716dc589b90e68716cb5450f14",
   "alg:find-centre": "1a68d4e26cd1ca1ed9a947d042b301ef4a5eea93392da37a06a1b72194411802",
   "alg:ford-fulkerson": "fdc916c6cb2b676cdbbaa5418f81684fca1d229eca641108a78f466c86b8d757",
-  "alg:forest-independent-set": "838bda2e80aad0363997ce54243ae245526d2976caf59dc257f4a360777fdda7",
+  "alg:forest-independent-set": "02ca96d49c58e2ab876577921997b425ea09b8f621a4ae33a80e0a8fcfa03be5",
   "alg:fredman-tarjan": "9e3b20b68bcefbbd10411e9d85fccd51dbadcc83ecc3711cd496e44caa870831",
   "alg:gabow-packets": "17c023e52ba884671009e4f1ddbbcd18443187066485ef4e4e8dcc2403d2334c",
   "alg:gomory-hu": "8c994d713e58b7b30e3f72b2f48604e4819aeb4c649abe0f24f5ae690a906f97",
