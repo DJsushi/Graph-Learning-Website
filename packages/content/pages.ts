@@ -133,6 +133,29 @@ export function flashcardMarkdown(ix: ContentIndex): string {
   return out.join('\n')
 }
 
+/** Algorithms of the Graph Theory course; the rest of the gallery belongs to Graph Algorithms. */
+const THEORY_ALGORITHMS = new Set(['bfs', 'dfs', 'havel-hakimi'])
+
+/**
+ * "Which algorithm?" cards, built from the players of the algorithm gallery (site/exam/algorithm-gallery.md):
+ * the front runs the player without its name, pseudocode and step texts; the back names the algorithm.
+ */
+export function algorithmCardMarkdown(gallery: string): string {
+  const out: string[] = ['# Which algorithm?', '',
+    'Step through the run and name the algorithm, then reveal the card and rate yourself. The player hides the name, the pseudocode and the step texts. Your progress is saved in this browser.', '',
+    '<FlashcardDeck reveal="Show the algorithm" shuffle>', '']
+  const re = /^### (.+)\n\n(.+(?:\n.+)*)\n\n```graph id=(\S+) widget=player\n([\s\S]*?)```/gm
+  for (const [, name, line, figId, source] of gallery.matchAll(re)) {
+    const algo = /^algo:\s*(\S+)/m.exec(source)![1]
+    const front = source.replace(/^show:.*\n/m, '').replace(/^(algo:.*\n)/m, '$1show: state residual anonymous\n')
+    out.push(`<Flashcard id="algo-card:${algo}" course="${THEORY_ALGORITHMS.has(algo) ? 'theory' : 'algorithms'}" label="Algorithm" href="/exam/algorithm-gallery#fig-${anchorId(figId)}" link-text="Open in the gallery" hint="Which algorithm is this? Step through it, then reveal.">`, '',
+      '<template v-slot:front>', '', '```graph id=' + figId.replace(/^gal-/, 'card-') + ' widget=player', front + '```', '', '</template>', '',
+      `**${name}**`, '', line.replace(/\n/g, ' '), '', '</Flashcard>', '')
+  }
+  out.push('</FlashcardDeck>', '')
+  return out.join('\n')
+}
+
 function stripFigures(body: string): string {
   return body.replace(/```graph[\s\S]*?```/g, '')
 }
