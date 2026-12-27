@@ -95,6 +95,48 @@ t5 [bag="b e f" label="bef"] @(1.5, 0); t6 [bag="g h" label="gh"] @(2.5, 0)
 t1 -- t2; t1 -- t3; t2 -- t4; t2 -- t5; t3 -- t6
 ```
 
+The next figure draws the same decomposition with the graph itself inside the nodes. Pull $G$
+apart along $T$: each circled piece is one set $X_t$ with the edges of $G$ between its vertices.
+A vertex that lies in several sets gets one copy in each of them.
+
+```graph id=a05-td-pulled-apart widget=stepper
+caption: G pulled apart into the six sets of the decomposition. A dashed link joins two copies of the same vertex in neighbouring nodes of T. Gluing the copies back together gives G.
+intent: The decomposition of algorithms/05 p29 with the induced subgraph G[X_t] drawn inside every node. New figure. Vertex v of the set X_ti is ti_v; every piece keeps the shape it has in a05-td-opening. Group hulls are the nodes of T, dashed edges join copies along the edges of T.
+layout: fixed
+t4_a [label=a] @(0.5, 2.6); t4_b [label=b] @(0, 1.9); t4_c [label=c] @(1, 1.9)
+t2_b [label=b] @(0, 0.7); t2_c [label=c] @(1, 0.7); t2_f [label=f] @(1, 0)
+t5_b [label=b] @(0, -0.8); t5_e [label=e] @(0, -1.5); t5_f [label=f] @(1, -1.5)
+t1_c [label=c] @(2.6, 0.7); t1_d [label=d] @(3.6, 0.7); t1_f [label=f] @(2.6, 0)
+t3_d [label=d] @(5.7, 0.7); t3_f [label=f] @(4.7, 0); t3_g [label=g] @(5.7, 0)
+t6_g [label=g] @(7.3, 0); t6_h [label=h] @(8.3, 0)
+t4_a -- t4_b; t4_a -- t4_c; t4_b -- t4_c
+t2_b -- t2_c; t2_c -- t2_f
+t5_b -- t5_e; t5_e -- t5_f
+t1_c -- t1_d; t1_c -- t1_f; t1_d -- t1_f
+t3_d -- t3_f; t3_d -- t3_g; t3_f -- t3_g
+t6_g -- t6_h
+t1_c -- t2_c [class=dashed]; t1_f -- t2_f [class=dashed]
+t1_d -- t3_d [class=dashed]; t1_f -- t3_f [class=dashed]
+t2_b -- t4_b [class=dashed]; t2_c -- t4_c [class=dashed]
+t2_b -- t5_b [class=dashed]; t2_f -- t5_f [class=dashed]
+t3_g -- t6_g [class=dashed]
+group t1: t1_c t1_d t1_f
+group t2: t2_b t2_c t2_f
+group t3: t3_d t3_f t3_g
+group t4: t4_a t4_b t4_c
+group t5: t5_b t5_e t5_f
+group t6: t6_g t6_h
+step: Six pieces, one for each node of T. Every vertex and every edge of G is in some piece.
+step: Follow f. Its four copies are joined by dashed links, so the nodes that hold f are connected in T.
+class highlight: t1_f t2_f t3_f t5_f
+class bold: t1_f--t2_f t1_f--t3_f t2_f--t5_f
+step: Follow c. Its three copies are joined as well.
+unclass highlight: t1_f t2_f t3_f t5_f
+unclass bold: t1_f--t2_f t1_f--t3_f t2_f--t5_f
+class highlight: t1_c t2_c t4_c
+class bold: t1_c--t2_c t2_c--t4_c
+```
+
 We check conditions 1 and 2 by hand. Walk through the nodes of $T$ from the root down. At each
 node, mark the vertices of its set and the edges of $G$ with both ends in it.
 
