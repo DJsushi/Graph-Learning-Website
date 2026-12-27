@@ -7,6 +7,7 @@ lectures: [t07]
 goal: Prove that a simple planar graph has a vertex of degree at most 5, by counting edges.
 needs: [theory/planarity/k5-not-planar, theory/planarity/faces, theory/planarity/planar-drawings, theory/degrees/degrees-and-handshake]
 stage: taught
+priority: must
 status: reviewed
 ---
 

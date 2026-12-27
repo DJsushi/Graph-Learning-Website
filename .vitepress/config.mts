@@ -9,6 +9,8 @@ import { topicSections } from './search'
 import { pagerLinks, searchTokens, type PagerItem } from '../packages/content/nav'
 
 import { BASE } from './base'
+import { PRIORITY_NAMES } from './theme/priority'
+import type { Priority } from './data/site.data'
 
 const base = BASE
 const index = loadContent(ROOT)
@@ -18,11 +20,14 @@ const topics = loadTopics(ROOT)
 const navKey = (ix: ReturnType<typeof loadContent>, tp: ReturnType<typeof loadTopics>) => JSON.stringify([
   tp.map(t => [t.slug, t.course, t.title]),
   (['theory', 'algorithms'] as Course[]).map(c => [
-    courseChapters(ix, tp, c).map(ch => [ch.topic.slug, ch.pages.map(p => [p.path, p.title])]),
+    courseChapters(ix, tp, c).map(ch => [ch.topic.slug, ch.pages.map(p => [p.path, p.title, p.frontmatter.priority])]),
     lectureLessons(ix, c).map(l => [l.path, l.slug, l.lecture, l.title]),
   ]),
 ])
 const currentNavKey = navKey(index, topics)
+
+/** The exam priority after a page title in the sidebar (VitePress renders item texts as HTML). */
+const priorityBadge = (k?: Priority) => (k ? ` <span class="ga-prio is-${k}" title="${PRIORITY_NAMES[k]} for the exam">${k}</span>` : '')
 
 function courseSidebar(course: Course): DefaultTheme.SidebarItem[] {
   return [
@@ -30,7 +35,7 @@ function courseSidebar(course: Course): DefaultTheme.SidebarItem[] {
     ...courseChapters(index, topics, course).map(({ topic, pages }) => ({
       // collapsed by default; VitePress opens the group that holds the current page
       text: topic.title, collapsed: true,
-      items: pages.map(p => ({ text: p.title, link: `/${p.path}` })),
+      items: pages.map(p => ({ text: p.title + priorityBadge(p.frontmatter.priority), link: `/${p.path}` })),
     })),
     {
       text: 'Lectures', collapsed: true,

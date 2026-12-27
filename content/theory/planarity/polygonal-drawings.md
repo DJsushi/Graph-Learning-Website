@@ -8,6 +8,7 @@ goal: Show that every planar graph has a planar drawing in which every edge is a
 needs: [theory/planarity/planar-drawings]
 stage: taught
 long: true # the proof has a construction and a check, so two walkthroughs with 14 steps
+priority: nice
 status: reviewed
 ---
 

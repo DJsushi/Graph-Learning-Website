@@ -7,6 +7,7 @@ lectures: [t01]
 goal: Decide by hand whether a sequence of numbers is the degree sequence of a graph, and build such a graph.
 needs: [theory/degrees/degree-sequences, theory/degrees/havel-hakimi, theory/basics/graph-families]
 stage: taught
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

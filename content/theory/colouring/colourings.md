@@ -7,6 +7,7 @@ lectures: [t08]
 goal: Say when a colouring of a graph is proper, and find the chromatic number, the fewest colours a proper colouring needs.
 needs: [theory/basics/graphs, theory/basics/multigraphs-and-digraphs]
 stage: taught
+priority: must
 status: reviewed
 ---
 

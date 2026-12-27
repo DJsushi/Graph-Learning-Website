@@ -7,6 +7,7 @@ lectures: [t03]
 goal: Recognise forests, graphs without a cycle, and trees, the forests that are connected.
 needs: [theory/basics/graph-families, theory/walks-connectivity/connected-components, theory/basics/multigraphs-and-digraphs]
 stage: taught
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

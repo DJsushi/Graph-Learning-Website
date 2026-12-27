@@ -44,7 +44,8 @@ const ofPriority = (k: string) => pages.value.filter(p => p.priority === k).map(
     <h2 id="chapters" class="ci-h">Chapters</h2>
     <p v-if="prioritised" class="ci-legend">
       <span v-for="(name, k) in PRIORITY" :key="k"><span class="ga-prio" :class="`is-${k}`" aria-hidden="true">{{ k }}</span> {{ name }}: {{ doneCount(ofPriority(k)) }}/{{ ofPriority(k).length }} done</span>
-      <span class="ci-legend-note">for the exam, from the sample exam and the lecture slides (<a :href="withBase('/exam/ma015')">exam prep</a>)</span>
+      <span v-if="course === 'algorithms'" class="ci-legend-note">for the exam, from the sample exam and the lecture slides (<a :href="withBase('/exam/ma015')">exam prep</a>)</span>
+      <span v-else class="ci-legend-note">for the exam, from past midterm and final tasks and the lecture notes</span>
     </p>
     <ol class="ci-chapters">
       <li v-for="(c, i) in chapters" :id="`ch-${c.slug}`" :key="c.slug" class="ci-chapter" :style="{ '--ch': `var(--ga-ch-${i % 8})` }" :class="{ 'is-complete': doneCount(c.pages.map(p => p.path)) === c.pages.length }">

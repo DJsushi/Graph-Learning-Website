@@ -7,6 +7,7 @@ lectures: [t02]
 goal: Recognise cliques and independent sets in a small graph, and check a given set pair by pair.
 needs: [theory/basics/graphs, theory/basics/graph-families, theory/basics/isomorphism, theory/basics/subgraphs]
 stage: taught
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

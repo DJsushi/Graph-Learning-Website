@@ -5,6 +5,7 @@ chapter: hamiltonian
 order: 1
 lectures: [t04]
 stage: split
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

@@ -7,6 +7,7 @@ lectures: [t02]
 goal: Write down a walk step by step, count its length, and tell a walk apart from the path it traces.
 needs: [theory/basics/graphs, theory/basics/graph-families, theory/basics/isomorphism, theory/basics/subgraphs]
 stage: taught
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

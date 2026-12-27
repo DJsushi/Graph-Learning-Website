@@ -7,6 +7,7 @@ lectures: [t01]
 goal: Describe loops, parallel edges and one-way edges with a map that tells every edge its endpoints.
 needs: [theory/basics/graphs]
 stage: taught
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

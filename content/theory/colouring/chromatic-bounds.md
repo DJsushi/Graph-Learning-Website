@@ -7,6 +7,7 @@ lectures: [t08]
 goal: Bound the chromatic number from below by a clique and from above by vertices of small degree.
 needs: [theory/colouring/colourings, theory/colouring/two-colourable, theory/basics/cliques-and-independent-sets, theory/basics/subgraphs, theory/basics/graph-families, theory/degrees/degrees-and-handshake]
 stage: taught
+priority: must
 status: reviewed
 ---
 

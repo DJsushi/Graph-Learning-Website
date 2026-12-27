@@ -8,6 +8,7 @@ goal: Build, for every k, a graph without triangles that needs exactly k colours
 needs: [theory/colouring/colourings, theory/colouring/two-colourable, theory/colouring/chromatic-bounds, theory/basics/graph-families]
 stage: taught
 long: true # the proof has four parts (base, construction, no triangle, the two bounds on chi), so five walkthroughs with 21 steps
+priority: should
 status: reviewed
 ---
 

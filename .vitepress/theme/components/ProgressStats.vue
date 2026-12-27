@@ -44,7 +44,7 @@ const courses = computed(() => (['theory', 'algorithms'] as const).map(course =>
     .filter(c => c.pages.length)
     .map((c, i) => ({ ...c, colour: `var(--ga-ch-${i % 8})`, t: tally(c.pages) }))
   const next = chapters.flatMap(c => c.pages).find(p => !progress.done[p.path])
-  // by exam priority (algorithms pages), each with its first page not done in reading order
+  // by exam priority, each with its first page not done in reading order
   const priorities = (Object.keys(PRIORITY_NAMES) as Priority[])
     .map(k => ({ k, name: PRIORITY_NAMES[k], t: tally(pages.filter(p => p.priority === k)), next: chapters.flatMap(c => c.pages).find(p => p.priority === k && !progress.done[p.path]) }))
     .filter(x => x.t.pages)

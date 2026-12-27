@@ -5,6 +5,7 @@ chapter: menger
 order: 10
 lectures: [t05]
 stage: split
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

@@ -10,7 +10,7 @@ export interface LessonSummary {
   exercises: string[]   // ids of interactive exercises and quizzes (for progress)
 }
 export type Priority = 'must' | 'should' | 'nice'
-/** `minutes`: estimated study time (reading.ts), the same number as in the page header; `parts`: the estimate in seconds by kind of content; `priority`: how important for the exam (algorithms pages) */
+/** `minutes`: estimated study time (reading.ts), the same number as in the page header; `parts`: the estimate in seconds by kind of content; `priority`: how important for the exam */
 export interface PageSummary { path: string; course: 'theory' | 'algorithms'; chapter: string; order: number; title: string; goal: string; lectures: string[]; minutes: number; parts: StudyParts; priority?: Priority }
 /** `lessons` are the lecture pages only; concept pages are in `pages`. `moved`: anchor id -> concept page that now holds the entry or figure. */
 export interface SiteData { lessons: LessonSummary[]; pages: PageSummary[]; moved: Record<string, string>; topics: { slug: string; title: string; intro: string }[]; totals: { definitions: number; statements: number; algorithms: number; figures: number; exercises: number } }

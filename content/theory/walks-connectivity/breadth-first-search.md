@@ -7,6 +7,7 @@ lectures: [t02]
 goal: Run breadth-first search by hand, read the distances off it, and find its layers and its tree.
 needs: [theory/walks-connectivity/walks-and-paths, theory/walks-connectivity/connected-components, theory/walks-connectivity/distance]
 stage: taught
+priority: should
 status: reviewed
 ---
 

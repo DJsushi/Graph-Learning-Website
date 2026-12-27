@@ -7,6 +7,7 @@ lectures: [t05]
 goal: Check whether a set of arcs is a d-flow, and find the edge-disjoint paths that a d-flow contains.
 needs: [theory/menger/mengers-theorem]
 stage: taught
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

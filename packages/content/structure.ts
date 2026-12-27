@@ -34,8 +34,8 @@ export function structureChecks(root: string, ix: ContentIndex, topics: Topic[])
     } else {
       if (fm.audited !== undefined && !auditedDate(fm.audited)) errors.push(`${at(l.file)} audited: ${fm.audited} is not a date like 2026-11-13`)
       if (fm.stage !== undefined && !['split', 'taught'].includes(fm.stage)) errors.push(`${at(l.file)} stage: ${fm.stage} is neither split nor taught`)
-      // how important the page is for the exam, shown on the course index; required for algorithms pages
-      if (fm.priority !== undefined ? !['must', 'should', 'nice'].includes(fm.priority) : l.course === 'algorithms')
+      // how important the page is for the exam, shown on the page, in the sidebar and on the course index
+      if (!['must', 'should', 'nice'].includes(fm.priority))
         errors.push(`${at(l.file)} priority: ${fm.priority ?? '(missing)'} is not one of must, should, nice`)
       const chapter = topics.find(t => t.slug === l.chapter && t.course === l.course)
       if (!chapter) errors.push(`${at(l.file)} unknown chapter ${l.chapter} (not a ${l.course} topic of content/topics.yaml)`)

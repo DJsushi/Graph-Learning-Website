@@ -5,6 +5,7 @@ chapter: trees
 order: 4
 lectures: [t03]
 stage: split
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

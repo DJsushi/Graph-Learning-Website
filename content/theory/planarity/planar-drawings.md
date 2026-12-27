@@ -7,6 +7,7 @@ lectures: [t06]
 goal: Say when a drawing of a graph in the plane is planar, and when a graph is planar.
 needs: [theory/basics/multigraphs-and-digraphs, theory/basics/graph-families]
 stage: taught
+priority: must
 status: reviewed
 ---
 
