@@ -6310,15 +6310,6 @@ describe('tree decompositions page (a05)', () => {
     expect(isTreeDecomposition(G, T, new Map([...bags, ['t4', new Set(['a', 'b', 'c', 'h'])]]))).toMatch(/tree property/)
     expect([...bags.get('t4')!].filter(v => bags.get('t6')!.has(v))).toEqual([])
   })
-  it('pulled-apart figure: every piece is G[X_t], dashed links join the copies shared along the edges of T', () => {
-    const P = fig('a05-td-pulled-apart')
-    const links = P.edges.filter(e => e.classes.includes('dashed')).map(e => [e.tail[0], e.head[0]].sort().join(' ')).sort()
-    const pieces = P.edges.filter(e => !e.classes.includes('dashed')).map(e => [e.tail[0], e.head[0]].sort().join(' ')).sort()
-    for (const [t, b] of bags) expect(P.groups.find(g => g.id === t)!.members).toEqual([...b].map(v => `${t}_${v}`))
-    expect(pieces).toEqual([...bags].flatMap(([t, b]) => edgesIn(G, b).map(e => `${t}_${e[0]} ${t}_${e[1]}`)).sort())
-    expect(links).toEqual(T.edges.flatMap(({ tail: [s], head: [t] }) =>
-      [...bags.get(s)!].filter(v => bags.get(t)!.has(v)).map(v => [`${s}_${v}`, `${t}_${v}`].sort().join(' '))).sort())
-  })
   it('quizzes: dropping h from gh; dropping f from bef', () => {
     const noH = new Map([...bags, ['t6', new Set(['g'])]])
     expect([...noH.values()].some(b => b.has('h'))).toBe(false)
@@ -7532,5 +7523,50 @@ describe('examples added to the pages of algorithms lectures 4 to 7', () => {
     for (const e of left) expect(E(g)).toContain([f[e.tail[0]], f[e.head[0]]].sort().join(''))
     const deg = (v: string) => g.edges.filter(e => e.tail[0] === v || e.head[0] === v).length
     expect([...'abcvpqrw'].map(deg)).toEqual([1, 3, 2, 2, 1, 3, 2, 2])
+  })
+})
+
+describe('pulled-apart decompositions: every piece is G[X_t], dashed links join the copies along the edges of T', () => {
+  const key = (e: GraphData['edges'][number]) => [e.tail[0], e.head[0]].sort().join(' ')
+  const steps = (id: string) => { const f = index.figureById.get(id)!; return parseGraph(f.source, f.info).panels[0].steps.map(s => s.graph) }
+  const has = (g: GraphData, c: string) => g.vertices.filter(v => v.classes.includes(c)).map(v => v.id)
+  // connected parts of a pulled-apart graph, each as the vertices of G it holds
+  const parts = (g: GraphData) => {
+    const ix = new GraphIndex(g), seen = new Set<string>(), out: string[] = []
+    for (const v of ix.vertexIds) if (!seen.has(v)) {
+      const st = [v], part = new Set<string>(); seen.add(v)
+      while (st.length) { const x = st.pop()!; part.add(x.split('_')[1]); for (const y of ix.vertexIds) if (!seen.has(y) && ix.adjacent(x, y)) { seen.add(y); st.push(y) } }
+      out.push([...part].sort().join(''))
+    }
+    return out.sort()
+  }
+  it.each([
+    ['a05-td-pulled-apart', 'a05-td-slide29', 1], ['a05-sep-node-apart', 'a05-sep-opening', 1], ['a05-sep-edge-apart', 'a05-sep-opening', 1],
+    ['a05-tdis-apart', 'a05-tdis-opening', 1], ['a05-tw-apart', 'a05-tw-opening', 2],
+  ] as const)('%s', (id, source, panel) => {
+    const G = fig(source, 0), T = fig(source, panel), bags = bagsOf(T)!, P = fig(id)
+    expect(isTreeDecomposition(G, T, bags)).toBeUndefined()
+    for (const [t, b] of bags) expect(P.groups.find(g => g.id === t)!.members).toEqual([...b].map(v => `${t}_${v}`))
+    expect(P.vertices.length).toBe([...bags.values()].reduce((z, b) => z + b.size, 0))
+    expect(P.edges.filter(e => !e.classes.includes('dashed')).map(key).sort()).toEqual([...bags].flatMap(([t, b]) =>
+      G.edges.filter(e => b.has(e.tail[0]) && b.has(e.head[0])).map(e => [`${t}_${e.tail[0]}`, `${t}_${e.head[0]}`].sort().join(' '))).sort())
+    expect(P.edges.filter(e => e.classes.includes('dashed')).map(key).sort()).toEqual(T.edges.flatMap(({ tail: [s], head: [t] }) =>
+      [...bags.get(s)!].filter(v => bags.get(t)!.has(v)).map(v => [`${s}_${v}`, `${t}_${v}`].sort().join(' '))).sort())
+  })
+  it('separation: the parts after deleting bcf, and after cutting the edge bcf - cdf', () => {
+    expect(steps('a05-sep-node-apart').map(parts)).toEqual([['abcdefgh'], ['abc', 'bef', 'cdfgh'], ['a', 'dgh', 'e']])
+    expect(steps('a05-sep-edge-apart').map(parts)).toEqual([['abcdefgh'], ['abcef', 'cdfgh'], ['abe', 'dgh']])
+  })
+  it('independent set: weights, linked copies agree, every bag decided, the copies nearest to the root weigh 12', () => {
+    const G = fig('a05-tdis-opening', 0), w = (v: string) => num(G.vertices.find(x => x.id === v)!.data.w)
+    for (const v of fig('a05-tdis-apart').vertices) expect(v.data.label ?? v.label).toBe(v.id.split('_')[1] + w(v.id.split('_')[1]))
+    const s = steps('a05-tdis-apart'), all = s[3], inS = new Set(has(all, 'highlight')), out = new Set(has(all, 'frontier'))
+    expect(inS.size + out.size).toBe(all.vertices.length)
+    for (const e of all.edges) {
+      if (e.classes.includes('dashed')) expect(inS.has(e.tail[0])).toBe(inS.has(e.head[0]))
+      else expect(inS.has(e.tail[0]) && inS.has(e.head[0])).toBe(false)
+    }
+    expect(has(s[4], 'highlight').sort()).toEqual(['t1_f', 't2_b', 't6_h'])
+    expect(has(s[4], 'highlight').reduce((z, x) => z + w(x.split('_')[1]), 0)).toBe(12)
   })
 })

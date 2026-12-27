@@ -100,6 +100,49 @@ pieces fall apart.
 
 In the example, $t$ is the node bcf and the bag is $\{b, c, f\}$.
 
+The next figure is the graph [[fig:a05-td-pulled-apart|pulled apart]] into its bags. Dashed links
+join the copies of the same vertex. We delete the node bcf and look at what still hangs together.
+
+```graph id=a05-sep-node-apart widget=stepper
+caption: The a–h graph pulled apart into its bags. Deleting the node bcf, and then every other copy of b, c and f, leaves three separate parts.
+intent: New figure for the node-separation lemma of algorithms/05 p36, on a05-td-pulled-apart. Vertex v of the bag X_ti is ti_v, dashed edges join copies along the edges of T. Colours as in a05-sep-node.
+layout: fixed
+t4_a [label=a] @(0.5, 2.6); t4_b [label=b] @(0, 1.9); t4_c [label=c] @(1, 1.9)
+t2_b [label=b] @(0, 0.7); t2_c [label=c] @(1, 0.7); t2_f [label=f] @(1, 0)
+t5_b [label=b] @(0, -0.8); t5_e [label=e] @(0, -1.5); t5_f [label=f] @(1, -1.5)
+t1_c [label=c] @(2.6, 0.7); t1_d [label=d] @(3.6, 0.7); t1_f [label=f] @(2.6, 0)
+t3_d [label=d] @(5.7, 0.7); t3_f [label=f] @(4.7, 0); t3_g [label=g] @(5.7, 0)
+t6_g [label=g] @(7.3, 0); t6_h [label=h] @(8.3, 0)
+t4_a -- t4_b; t4_a -- t4_c; t4_b -- t4_c
+t2_b -- t2_c; t2_c -- t2_f
+t5_b -- t5_e; t5_e -- t5_f
+t1_c -- t1_d; t1_c -- t1_f; t1_d -- t1_f
+t3_d -- t3_f; t3_d -- t3_g; t3_f -- t3_g
+t6_g -- t6_h
+t1_c -- t2_c [class=dashed]; t1_f -- t2_f [class=dashed]
+t1_d -- t3_d [class=dashed]; t1_f -- t3_f [class=dashed]
+t2_b -- t4_b [class=dashed]; t2_c -- t4_c [class=dashed]
+t2_b -- t5_b [class=dashed]; t2_f -- t5_f [class=dashed]
+t3_g -- t6_g [class=dashed]
+group t1: t1_c t1_d t1_f
+group t2: t2_b t2_c t2_f
+group t3: t3_d t3_f t3_g
+group t4: t4_a t4_b t4_c
+group t5: t5_b t5_e t5_f
+group t6: t6_g t6_h
+step: The node $t$ is bcf. All links between the other pieces run through it.
+class highlight: t2_b t2_c t2_f
+step: Delete the node bcf. The tree falls into three components. They still hold their own copies of b, c and f.
+remove t2 t2_b t2_c t2_f
+class color1: t1_c t1_d t1_f t3_d t3_f t3_g t6_g t6_h
+class color2: t4_a t4_b t4_c
+class color3: t5_b t5_e t5_f
+step: Remove the bag from the graph, so all copies of b, c and f go. The parts d g h, a and e are left, and nothing joins them.
+remove t1_c t1_f t3_f t4_b t4_c t5_b t5_f
+```
+
+In the graph itself, the same three parts look like this.
+
 ```graph id=a05-sep-node widget=stepper
 caption: Node separation at the node bcf. The ringed vertices b, c, f are the bag. The three parts outside the bag are filled in three different ways.
 intent: New stepper for the node-separation lemma of algorithms/05 p36, on the graph of p29. Deleting bcf leaves T_1 = cdf, dfg, gh, then T_2 = abc, then T_3 = bef.
@@ -148,6 +191,49 @@ often smaller than a bag.
 :::
 
 In the example, take the edge between cdf and bcf. The shared vertices are $c$ and $f$.
+
+In the pulled-apart graph this edge of $T$ is just two dashed links. We cut them.
+
+```graph id=a05-sep-edge-apart widget=stepper
+caption: The a–h graph pulled apart into its bags. Cutting the edge between bcf and cdf, and then removing every copy of c and f, leaves two separate sides.
+intent: New figure for the edge-separation lemma of algorithms/05 p37, on a05-td-pulled-apart. Vertex v of the bag X_ti is ti_v, dashed edges join copies along the edges of T. Colours as in a05-sep-edge.
+layout: fixed
+t4_a [label=a] @(0.5, 2.6); t4_b [label=b] @(0, 1.9); t4_c [label=c] @(1, 1.9)
+t2_b [label=b] @(0, 0.7); t2_c [label=c] @(1, 0.7); t2_f [label=f] @(1, 0)
+t5_b [label=b] @(0, -0.8); t5_e [label=e] @(0, -1.5); t5_f [label=f] @(1, -1.5)
+t1_c [label=c] @(2.6, 0.7); t1_d [label=d] @(3.6, 0.7); t1_f [label=f] @(2.6, 0)
+t3_d [label=d] @(5.7, 0.7); t3_f [label=f] @(4.7, 0); t3_g [label=g] @(5.7, 0)
+t6_g [label=g] @(7.3, 0); t6_h [label=h] @(8.3, 0)
+t4_a -- t4_b; t4_a -- t4_c; t4_b -- t4_c
+t2_b -- t2_c; t2_c -- t2_f
+t5_b -- t5_e; t5_e -- t5_f
+t1_c -- t1_d; t1_c -- t1_f; t1_d -- t1_f
+t3_d -- t3_f; t3_d -- t3_g; t3_f -- t3_g
+t6_g -- t6_h
+t1_c -- t2_c [class=dashed]; t1_f -- t2_f [class=dashed]
+t1_d -- t3_d [class=dashed]; t1_f -- t3_f [class=dashed]
+t2_b -- t4_b [class=dashed]; t2_c -- t4_c [class=dashed]
+t2_b -- t5_b [class=dashed]; t2_f -- t5_f [class=dashed]
+t3_g -- t6_g [class=dashed]
+group t1: t1_c t1_d t1_f
+group t2: t2_b t2_c t2_f
+group t3: t3_d t3_f t3_g
+group t4: t4_a t4_b t4_c
+group t5: t5_b t5_e t5_f
+group t6: t6_g t6_h
+step: The edge between bcf and cdf is made of two links, one for c and one for f. This pair is the interface.
+class highlight: t1_c t1_f t2_c t2_f
+class bold: t1_c--t2_c t1_f--t2_f
+step: Cut the edge. The tree falls into two components. Both still hold copies of c and f.
+unclass highlight: t1_c t1_f t2_c t2_f
+remove t1_c--t2_c t1_f--t2_f
+class color1: t2_b t2_c t2_f t4_a t4_b t4_c t5_b t5_e t5_f
+class color2: t1_c t1_d t1_f t3_d t3_f t3_g t6_g t6_h
+step: Remove the interface, so all copies of c and f go. The sides a b e and d g h are left, and nothing joins them.
+remove t1_c t1_f t2_c t2_f t3_f t4_c t5_f
+```
+
+In the graph itself, the two sides look like this.
 
 ```graph id=a05-sep-edge widget=stepper
 caption: Edge separation at the edge between cdf and bcf. The ringed vertices c, f are the interface. The two sides are filled in two different ways.

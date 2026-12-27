@@ -9,6 +9,7 @@ needs: [algorithms/treewidth/separation, algorithms/treewidth/tree-width, algori
 priority: must
 stage: taught
 status: reviewed
+long: true # the page follows one worked example through the values, the recurrence, the pulled-apart bags and the full run
 ---
 
 The a–h graph now has weights: $g$ weighs 7, $b$ weighs 5. We want an independent set of maximum
@@ -182,6 +183,53 @@ vertex, and no edge joins them. The neighbours of $f$ stay out too: $f$ lies in 
 child. So we may choose for each child separately and add: 12.
 :::
 ::::
+
+Why do we subtract? Draw the same choice with one copy of a vertex in every bag that holds it.
+All copies of a vertex must agree, but its weight counts only once.
+
+```graph id=a05-tdis-apart widget=stepper
+caption: The graph pulled apart into its bags, with weights. A filled vertex is in the set, a dashed vertex is out. Dashed links join the copies of the same vertex, so linked copies always agree.
+intent: New figure for the equation of algorithms/05 p40, on a05-td-pulled-apart with the weights of a05-tdis-opening. The same value as a05-tdis-recurrence, the root cdf with U = {f}, followed down the whole tree. Vertex v of the bag X_ti is ti_v.
+layout: fixed
+t4_a [label=a4] @(0.5, 2.6); t4_b [label=b5] @(0, 1.9); t4_c [label=c3] @(1, 1.9)
+t2_b [label=b5] @(0, 0.7); t2_c [label=c3] @(1, 0.7); t2_f [label=f4] @(1, 0)
+t5_b [label=b5] @(0, -0.8); t5_e [label=e2] @(0, -1.5); t5_f [label=f4] @(1, -1.5)
+t1_c [label=c3] @(2.6, 0.7); t1_d [label=d6] @(3.6, 0.7); t1_f [label=f4] @(2.6, 0)
+t3_d [label=d6] @(5.7, 0.7); t3_f [label=f4] @(4.7, 0); t3_g [label=g7] @(5.7, 0)
+t6_g [label=g7] @(7.3, 0); t6_h [label=h3] @(8.3, 0)
+t4_a -- t4_b; t4_a -- t4_c; t4_b -- t4_c
+t2_b -- t2_c; t2_c -- t2_f
+t5_b -- t5_e; t5_e -- t5_f
+t1_c -- t1_d; t1_c -- t1_f; t1_d -- t1_f
+t3_d -- t3_f; t3_d -- t3_g; t3_f -- t3_g
+t6_g -- t6_h
+t1_c -- t2_c [class=dashed]; t1_f -- t2_f [class=dashed]
+t1_d -- t3_d [class=dashed]; t1_f -- t3_f [class=dashed]
+t2_b -- t4_b [class=dashed]; t2_c -- t4_c [class=dashed]
+t2_b -- t5_b [class=dashed]; t2_f -- t5_f [class=dashed]
+t3_g -- t6_g [class=dashed]
+group t1: t1_c t1_d t1_f
+group t2: t2_b t2_c t2_f
+group t3: t3_d t3_f t3_g
+group t4: t4_a t4_b t4_c
+group t5: t5_b t5_e t5_f
+group t6: t6_g t6_h
+step: The root cdf: f is in, c and d are out.
+class highlight: t1_f
+class frontier: t1_c t1_d
+step: The links carry the choice to the children. In bcf, f is in and c is out. In dfg, f is in and d is out.
+class highlight: t2_f t3_f
+class frontier: t2_c t3_d
+step: Each child decides its open vertex. In bcf, b joins. In dfg, f blocks g.
+class highlight: t2_b
+class frontier: t3_g
+step: The same one level down. In abc, b blocks a. In bef, both b and f block e. In gh, g is out, so h joins.
+class highlight: t4_b t5_b t5_f t6_h
+class frontier: t4_a t4_c t5_e t6_g
+step: Count every chosen vertex once, in its bag nearest to the root: f at cdf, b at bcf, h at gh. That is 4 + 5 + 3 = 12. The other copies are what we subtract.
+unclass highlight: t2_f t3_f t4_b t5_b t5_f
+class muted: t2_f t3_f t4_b t5_b t5_f
+```
 
 ::: pitfall
 Do not forget to subtract. Otherwise $f$ counts three times here: 4 + 9 + 7 = 20 instead of 12.

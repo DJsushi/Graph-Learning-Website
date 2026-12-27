@@ -81,6 +81,36 @@ class highlight: f
 class bold: e--f f--a
 ```
 
+Pull the cycle apart along these four nodes, with one copy of a vertex in every bag that holds it.
+Now we can see how a cycle fits on a path.
+
+```graph id=a05-tw-apart widget=stepper
+caption: The cycle pulled apart into the bags abc, acd, ade and aef. Dashed links join the copies of the same vertex in neighbouring nodes.
+intent: New figure, the path decomposition of a05-tw-opening in the style of a05-td-pulled-apart. Vertex v of the bag of pi is pi_v.
+layout: fixed
+p1_a [label=a] @(0.5, 0); p1_b [label=b] @(0, 1); p1_c [label=c] @(1, 1)
+p2_a [label=a] @(2.7, 0); p2_c [label=c] @(2.2, 1); p2_d [label=d] @(3.2, 1)
+p3_a [label=a] @(4.9, 0); p3_d [label=d] @(4.4, 1); p3_e [label=e] @(5.4, 1)
+p4_a [label=a] @(7.1, 0); p4_e [label=e] @(6.6, 1); p4_f [label=f] @(7.6, 1)
+p1_a -- p1_b; p1_b -- p1_c; p2_c -- p2_d; p3_d -- p3_e; p4_e -- p4_f; p4_a -- p4_f
+p1_a -- p2_a [class=dashed]; p1_c -- p2_c [class=dashed]
+p2_a -- p3_a [class=dashed]; p2_d -- p3_d [class=dashed]
+p3_a -- p4_a [class=dashed]; p3_e -- p4_e [class=dashed]
+group p1: p1_a p1_b p1_c
+group p2: p2_a p2_c p2_d
+group p3: p3_a p3_d p3_e
+group p4: p4_a p4_e p4_f
+step: Four pieces with 3 vertices each, so the width is 2. Each of the 6 edges of the cycle is in one piece.
+step: The edge ab is in the first piece and the edge fa is in the last one. So a must also lie in both pieces between them.
+class highlight: p1_a p2_a p3_a p4_a
+class bold: p1_a--p1_b p4_a--p4_f p1_a--p2_a p2_a--p3_a p3_a--p4_a
+step: The other vertices need no long chain: c, d and e lie in two neighbouring pieces, b and f in one.
+unclass highlight: p1_a p2_a p3_a p4_a
+unclass bold: p1_a--p1_b p4_a--p4_f p1_a--p2_a p2_a--p3_a p3_a--p4_a
+class highlight: p1_c p2_c p2_d p3_d p3_e p4_e
+class bold: p1_c--p2_c p2_d--p3_d p3_e--p4_e
+```
+
 So the path of four nodes is better: width 2 against width 5.
 
 ::: pitfall

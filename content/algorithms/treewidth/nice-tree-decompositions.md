@@ -285,6 +285,42 @@ t [label="uvw"] @(0.6, 1); c1 [label="uvw"] @(0, 0); c2 [label="uvw"] @(1.2, 0)
 t -- c1; t -- c2
 ```
 
+The next figure draws the same four types with the vertices inside the bags. Dashed links join the
+copies of the same vertex.
+
+```graph id=a05-ntd-types-apart widget=figure
+caption: The four node types with their vertices. The raised piece is the node t, the lower pieces are its children. The filled vertex v is the one that appears or disappears. A Join node only glues equal copies together. The edges uv and vw are an example.
+intent: New figure, the types of algorithms/05 p43 in the style of a05-td-pulled-apart, with the lecture's bags. The edges uv and vw are added so that the pieces look like parts of a graph.
+layout: fixed
+panel: Leaf
+t_v [label=v class=highlight] @(0, 1.4)
+group t: t_v
+panel: Introduce
+t_u [label=u] @(1.2, 2.1); t_v [label=v class=highlight] @(1.2, 1.4); t_w [label=w] @(1.2, 0.7)
+c_u [label=u] @(0, 1.4); c_w [label=w] @(0, 0)
+t_u -- t_v; t_v -- t_w
+t_u -- c_u [class=dashed]; t_w -- c_w [class=dashed]
+group t: t_u t_v t_w
+group c: c_u c_w
+panel: Forget
+t_u [label=u] @(1.2, 2.1); t_w [label=w] @(1.2, 0.7)
+c_u [label=u] @(0, 1.4); c_v [label=v class=highlight] @(0, 0.7); c_w [label=w] @(0, 0)
+c_u -- c_v; c_v -- c_w
+t_u -- c_u [class=dashed]; t_w -- c_w [class=dashed]
+group t: t_u t_w
+group c: c_u c_v c_w
+panel: Join
+t_u [label=u] @(1.2, 2.1); t_v [label=v] @(1.2, 1.4); t_w [label=w] @(1.2, 0.7)
+c1_u [label=u] @(0, 1.4); c1_v [label=v] @(0, 0.7); c1_w [label=w] @(0, 0)
+c2_u [label=u] @(2.4, 1.4); c2_v [label=v] @(2.4, 0.7); c2_w [label=w] @(2.4, 0)
+t_u -- t_v; t_v -- t_w; c1_u -- c1_v; c1_v -- c1_w; c2_u -- c2_v; c2_v -- c2_w
+t_u -- c1_u [class=dashed]; t_v -- c1_v [class=dashed]; t_w -- c1_w [class=dashed]
+t_u -- c2_u [class=dashed]; t_v -- c2_v [class=dashed]; t_w -- c2_w [class=dashed]
+group t: t_u t_v t_w
+group c1: c1_u c1_v c1_w
+group c2: c2_u c2_v c2_w
+```
+
 Here is a nice decomposition of the path with the edges $ab$ and $bc$. It uses all four types.
 
 ```graph id=a05-ntd-path widget=stepper
