@@ -1,4 +1,4 @@
-// Names of the exam priorities of algorithms pages (frontmatter `priority`), for the course index and the progress page.
+// Names of the exam priorities of concept pages (frontmatter `priority`).
 // Not in site.data.ts: a data loader gives the browser only its `data`.
 import type { Priority } from '../data/site.data'
 

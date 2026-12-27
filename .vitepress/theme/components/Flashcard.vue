@@ -4,7 +4,7 @@ import { withBase } from 'vitepress'
 import RichText from '@gv/RichText.vue'
 import { cardState, progress } from '@gv/progress'
 
-const props = defineProps<{ id: string; course: string; label: string; title?: string; href: string; extra?: boolean | string }>()
+const props = defineProps<{ id: string; course: string; label: string; title?: string; href: string; extra?: boolean | string; hint?: string; linkText?: string }>()
 const deck = inject<{ register: (c: { id: string; course: string; extra: boolean }) => void; currentId: ComputedRef<string | undefined>; revealed: Ref<boolean> }>('deck')!
 const isExtra = props.extra === '' || props.extra === true || props.extra === 'true'
 deck.register({ id: props.id, course: props.course, extra: isExtra })
@@ -21,10 +21,11 @@ const when = computed(() => saved.value ? `Next review ${new Date(saved.value.du
       <span v-if="title" class="ga-card-title"><RichText :text="title" /></span>
       <span class="ga-card-box" :title="when" role="img" :aria-label="when">{{ '●'.repeat(box) }}{{ '○'.repeat(4 - box) }}</span>
     </header>
+    <div v-if="$slots.front" class="ga-card-question"><slot name="front" /></div>
     <div v-show="deck.revealed.value" class="ga-card-back">
       <slot />
-      <a class="ga-card-link" :href="withBase(href)">Open in the lesson</a>
+      <a class="ga-card-link" :href="withBase(href)">{{ linkText ?? 'Open in the lesson' }}</a>
     </div>
-    <p v-show="!deck.revealed.value" class="ga-card-hint">Try to state it from memory first.</p>
+    <p v-show="!deck.revealed.value" class="ga-card-hint">{{ hint ?? 'Try to state it from memory first.' }}</p>
   </article>
 </template>

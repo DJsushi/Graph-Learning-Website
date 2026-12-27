@@ -5,6 +5,7 @@ chapter: chordal
 order: 5
 lectures: [t04]
 stage: split
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

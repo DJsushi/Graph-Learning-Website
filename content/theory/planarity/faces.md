@@ -7,6 +7,7 @@ lectures: [t06, t07]
 goal: Find the faces and facial walks of a planar drawing, and say when two planar drawings of a graph are equivalent.
 needs: [theory/planarity/planar-drawings, theory/planarity/polygonal-drawings, theory/walks-connectivity/walks-and-paths]
 stage: taught
+priority: must
 status: reviewed
 ---
 

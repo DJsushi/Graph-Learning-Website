@@ -7,6 +7,7 @@ lectures: [t08]
 goal: Show that a graph has chromatic number at most 2 exactly when it has no cycle of odd length.
 needs: [theory/colouring/colourings, theory/bipartite/bipartite-graphs, theory/bipartite/odd-cycles]
 stage: taught
+priority: must
 status: reviewed
 ---
 

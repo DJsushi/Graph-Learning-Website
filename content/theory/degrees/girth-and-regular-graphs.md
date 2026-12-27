@@ -7,6 +7,7 @@ lectures: [t03]
 goal: Find the length of the shortest cycle of a graph, and recognise graphs in which every vertex has the same degree.
 needs: [theory/basics/graph-families, theory/degrees/degrees-and-handshake, theory/basics/multigraphs-and-digraphs]
 stage: taught
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

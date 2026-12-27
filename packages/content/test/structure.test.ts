@@ -7,7 +7,7 @@ import { structureChecks } from '../structure'
 
 const topics: Topic[] = [{ slug: 'trees', course: 'theory', title: 'Trees', intro: '', ids: [] }]
 const lecture = ['---', 'title: Trees', 'course: theory', 'lecture: 3', 'slug: t03', 'status: draft', '---']
-const concept = (body: string[] = []) => ['---', 'title: Leaves', 'course: theory', 'chapter: trees', 'order: 1', 'lectures: [t03]', 'stage: split', 'status: draft', '---', ...body]
+const concept = (body: string[] = []) => ['---', 'title: Leaves', 'course: theory', 'chapter: trees', 'order: 1', 'lectures: [t03]', 'stage: split', 'priority: must', 'status: draft', '---', ...body]
 const run = (files: Record<string, string[]>) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'structure-'))
   for (const [f, lines] of Object.entries({ 'content/theory/03-trees.md': lecture, ...files })) {
@@ -43,6 +43,12 @@ describe('structureChecks', () => {
     expect(run({ 'content/theory/trees/a.md': withAudit('yes') }).errors).toEqual(['content/theory/trees/a.md audited: yes is not a date like 2026-11-13'])
   })
 
+  it('requires a known priority on every concept page', () => {
+    const withPriority = (line: string[]) => concept().flatMap(l => (l === 'priority: must' ? line : [l]))
+    expect(run({ 'content/theory/trees/a.md': withPriority([]) }).errors).toEqual(['content/theory/trees/a.md priority: (missing) is not one of must, should, nice'])
+    expect(run({ 'content/theory/trees/a.md': withPriority(['priority: high']) }).errors).toEqual(['content/theory/trees/a.md priority: high is not one of must, should, nice'])
+  })
+
   it('reports duplicate slug and lecture number', () => {
     const { errors } = run({ 'content/theory/04-x.md': lecture })
     expect(errors).toEqual(['content/theory/04-x.md slug t03 is also used by content/theory/03-trees.md', 'content/theory/04-x.md lecture 3 is also used by content/theory/03-trees.md'])
@@ -58,10 +64,10 @@ describe('structureChecks', () => {
       ]),
     })
     expect(errors).toEqual([
-      'content/theory/trees/p.md:10 theorem id lem:a.b should start with thm:',
-      'content/theory/trees/p.md:13 ids lem:a.b and lem:a-b give the same anchor #lem-a-b',
-      'content/theory/trees/p.md:16 container fence must start at column 0',
-      'content/theory/trees/p.md:19 figure id bad-fig should start with t03-',
+      'content/theory/trees/p.md:11 theorem id lem:a.b should start with thm:',
+      'content/theory/trees/p.md:14 ids lem:a.b and lem:a-b give the same anchor #lem-a-b',
+      'content/theory/trees/p.md:17 container fence must start at column 0',
+      'content/theory/trees/p.md:20 figure id bad-fig should start with t03-',
     ])
   })
 
@@ -69,7 +75,7 @@ describe('structureChecks', () => {
     const { errors } = run({
       'content/theory/trees/q.md': concept([':::: quiz', 'Q?', 'answer: 1', '::::', ':::: quiz {#q:ok}', 'Q?', '::: explanation', 'Because.', ':::', '::::']),
     })
-    expect(errors).toEqual(['content/theory/trees/q.md:10 quiz without id', 'content/theory/trees/q.md:10 quiz (no id) without explanation'])
+    expect(errors).toEqual(['content/theory/trees/q.md:11 quiz without id', 'content/theory/trees/q.md:11 quiz (no id) without explanation'])
   })
 
   it('warns about proofs without walkthrough, longest first, and about missing figures', () => {
@@ -80,8 +86,8 @@ describe('structureChecks', () => {
       ]),
     })
     expect(warnings).toEqual([
-      'content/theory/trees/w.md:19 proof of lem:b (3 lines) has no walkthrough',
-      'content/theory/trees/w.md:13 proof of lem:a (1 lines) has no walkthrough',
+      'content/theory/trees/w.md:20 proof of lem:b (3 lines) has no walkthrough',
+      'content/theory/trees/w.md:14 proof of lem:a (1 lines) has no walkthrough',
       'content/theory/trees/w.md 0 figures for 2 reference entries',
     ])
   })

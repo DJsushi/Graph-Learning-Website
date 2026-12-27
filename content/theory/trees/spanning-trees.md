@@ -7,6 +7,7 @@ lectures: [t03]
 goal: Recognise a spanning tree, a tree inside a graph that keeps every vertex of the graph.
 needs: [theory/trees/forests-and-trees]
 stage: taught
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

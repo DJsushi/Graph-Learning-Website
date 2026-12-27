@@ -7,6 +7,7 @@ lectures: [t01]
 goal: Decide when two graphs are the same up to the names of their vertices, and check a given bijection pair by pair.
 needs: [theory/basics/graphs, theory/basics/graph-families, theory/basics/multigraphs-and-digraphs]
 stage: taught
+priority: should
 status: reviewed
 audited: 2026-11-15
 ---

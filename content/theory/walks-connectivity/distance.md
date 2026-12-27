@@ -5,6 +5,7 @@ chapter: walks-connectivity
 order: 3
 lectures: [t02]
 stage: split
+priority: must
 status: reviewed
 audited: 2026-11-15
 ---

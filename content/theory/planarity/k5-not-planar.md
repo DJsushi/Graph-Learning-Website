@@ -7,6 +7,7 @@ lectures: [t07]
 goal: Prove that K5 has no planar drawing by counting the sides of the faces that Euler's formula forces.
 needs: [theory/planarity/euler-formula, theory/planarity/faces, theory/planarity/planar-drawings, theory/basics/graph-families, theory/basics/multigraphs-and-digraphs]
 stage: taught
+priority: must
 status: reviewed
 ---
 

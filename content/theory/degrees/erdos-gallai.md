@@ -5,6 +5,7 @@ chapter: degrees
 order: 5
 lectures: [t01]
 stage: split
+priority: nice
 status: reviewed
 audited: 2026-11-15
 ---

@@ -3,9 +3,10 @@ import { computed, nextTick, onMounted } from 'vue'
 import { useData, useRouter, withBase } from 'vitepress'
 import LessonDone from './LessonDone.vue'
 import ConceptTools from './ConceptTools.vue'
-import { data } from '../data/site.data'
+import { data, type Priority } from '../data/site.data'
 import { auditTag, statusTag } from '../../packages/content/status'
 import { formatMinutes } from '../../packages/content/reading'
+import { PRIORITY_NAMES } from './priority'
 import { needText, pagesNeeded, personalTime, speed } from './speed'
 
 const { frontmatter, page } = useData()
@@ -31,6 +32,7 @@ const generalTitle = 'Estimated study time: reading carefully (proofs slower tha
 const timeTitle = computed(() => mine.value
   ? `Your study time for this page, an 80% range from the ${speed.value.n} pages you finished. The general estimate is ~${formatMinutes(frontmatter.value.readingTime)}.`
   : isConcept.value ? `${generalTitle}. Not enough data for your own speed yet: study ${needText(pagesNeeded.value)} and mark them as done.` : generalTitle)
+const priority = computed(() => (isConcept.value ? frontmatter.value.priority as Priority | undefined : undefined))
 const status = computed(() => statusTag(frontmatter.value.status))
 const audit = computed(() => auditTag(frontmatter.value.audited))
 const sources = computed(() => (isLecture.value && Array.isArray(frontmatter.value.sources) ? frontmatter.value.sources : []).map((s: string) => s.split('/').pop()))
@@ -54,8 +56,9 @@ onMounted(async () => {
     <h1 class="ga-lesson-title">{{ frontmatter.title }}</h1>
     <p v-if="isConcept && frontmatter.goal" class="ga-lesson-summary ga-goal"><span class="ga-goal-label">You will learn</span>{{ frontmatter.goal }}</p>
     <p v-else-if="frontmatter.summary" class="ga-lesson-summary">{{ frontmatter.summary }}</p>
-    <!-- one quiet meta line: lectures · reading time · review state · sources -->
+    <!-- one quiet meta line: exam priority · lectures · reading time · review state · sources -->
     <p v-if="status || (isConcept && lectureTags.length) || sources.length || frontmatter.readingTime" :class="['ga-status', status?.status]">
+      <span v-if="priority" class="ga-prio" :class="`is-${priority}`" :title="`${PRIORITY_NAMES[priority]} for the exam`">{{ priority }}</span>
       <template v-if="isConcept"><a v-for="t in lectureTags" :key="t.href" class="ga-lesson-tag" :href="t.href" :title="t.title">{{ t.text }}</a></template>
       <span v-if="frontmatter.readingTime" class="ga-read-time" :title="timeTitle">
         <template v-if="mine">~{{ mine }} for you</template>

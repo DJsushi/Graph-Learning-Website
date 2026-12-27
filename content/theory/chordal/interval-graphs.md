@@ -7,6 +7,7 @@ lectures: [t04]
 goal: Build the graph of a few intervals on a line, and see on it that every interval graph is chordal.
 needs: [theory/chordal/chordal-graphs]
 stage: taught
+priority: nice
 status: reviewed
 audited: 2026-11-15
 ---

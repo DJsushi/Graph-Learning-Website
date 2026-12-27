@@ -16,6 +16,9 @@ const algoId = computed(() => props.algo ?? props.doc.directives.algo?.[0] ?? ''
 const def = computed(() => ALGORITHMS[algoId.value])
 const params = computed(() => props.params ?? parseKV(props.doc.directives.params?.[0] ?? ''))
 const show = computed(() => (props.doc.directives.show?.[0] ?? 'pseudocode state').split(/[\s,]+/))
+// anonymous: no name and no step texts, for the "which algorithm?" cards
+const anonymous = computed(() => show.value.includes('anonymous'))
+const title = computed(() => (anonymous.value ? 'Algorithm' : def.value?.name))
 const base = computed(() => positioned(props.graph ?? props.doc.panels[0].graph))
 
 const run = computed<{ steps: Step[]; error?: string }>(() => {
@@ -71,7 +74,7 @@ const stateEntries = computed(() => (show.value.includes('state') ? Object.entri
   <div class="ga-player">
     <div v-if="run.error" class="ga-graph-error" role="alert">{{ run.error }}</div>
     <template v-else-if="cur">
-      <div v-if="!bare" class="ga-player-head">
+      <div v-if="!bare && !anonymous" class="ga-player-head">
         <span class="ga-player-name">{{ def?.name }}</span>
       </div>
       <!-- with side panels (residual network) the graphs take the full width, side by side; code and state go below -->
@@ -79,7 +82,7 @@ const stateEntries = computed(() => (show.value.includes('state') ? Object.entri
         <div class="ga-player-main" :class="{ 'ga-player-graphs': panels.length }">
           <div class="ga-side-graph">
             <div v-if="panels.length" class="ga-pane-caption"><RichText :text="cur.title ?? 'network $G$'" /></div>
-            <GraphView :graph="tweened" :fade="fade" :goo="goo" :ghost="ghost" animate :overlay="cur.overlay" :max-height="height" :aria-label="`${def?.name}, step ${step + 1}`" />
+            <GraphView :graph="tweened" :fade="fade" :goo="goo" :ghost="ghost" animate :overlay="cur.overlay" :max-height="height" :aria-label="`${title}, step ${step + 1}`" />
           </div>
           <div v-for="(p, i) in panels" :key="i" class="ga-side-graph">
             <div class="ga-pane-caption"><RichText :text="p.title" /></div>
@@ -97,7 +100,7 @@ const stateEntries = computed(() => (show.value.includes('state') ? Object.entri
         </div>
       </div>
       <!-- every message sits hidden in the same grid cell, so the box is as tall as the longest and the controls stay put -->
-      <div class="ga-step-message">
+      <div v-if="!anonymous" class="ga-step-message">
         <RichText v-for="t in new Set(run.steps.map(s => s.message))" :key="t" :text="t" class="ga-step-sizer" aria-hidden="true" />
         <div aria-live="polite"><RichText :text="cur.message" /></div>
       </div>

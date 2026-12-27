@@ -7,6 +7,7 @@ lectures: [t07]
 goal: Build the geometric dual of a plane graph, with one vertex for each face and one edge across each edge.
 needs: [theory/planarity/faces]
 stage: taught
+priority: should
 status: reviewed
 ---
 

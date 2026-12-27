@@ -336,7 +336,7 @@ a -- b [w=4]; a -- h [w=8]; b -- c [w=8]; b -- h [w=11]
 |-----------|---------|
 | `algo` | Algorithm id from the registry in `packages/graph-core/src/algorithms/index.ts` (e.g. `kruskal`, `jarnik`, `boruvka`, `ford-fulkerson`, `edmonds-karp`, `dinic`, `bfs`, `dfs`; matchings: `perfect-bipartite`, `perfect-blossom` (initial matching: edges with class `matched`), `hungarian` (weights `w`, vertex badges show the labelling $l$); isomorphism: `find-centre` (a tree), `ahu` (two trees in one graph, `params: r1=… r2=…`), `colour-refinement` (`params: variant=naive|cr1|cr2|cr`, default `cr`; pseudocode `alg:colour-refinement-<variant>`, `alg:colour-refinement` for `cr`)). |
 | `params` | `key=value` list passed to the algorithm, e.g. `params: source=s sink=t`, `params: root=a`, `params: choice=widest` (for Ford–Fulkerson's path choice). |
-| `show` | Optional side panels: `pseudocode`, `state` (queues, sets, heap), `residual` (flows: show residual network next to the original). Default: `pseudocode state`. |
+| `show` | Optional side panels: `pseudocode`, `state` (queues, sets, heap), `residual` (flows: show residual network next to the original); `anonymous` hides the algorithm name and the step texts (the "which algorithm?" cards). Default: `pseudocode state`. |
 | `start` | Step index to show initially (default 0). |
 | `editable` | `true` lets the reader modify the graph and rerun. |
 

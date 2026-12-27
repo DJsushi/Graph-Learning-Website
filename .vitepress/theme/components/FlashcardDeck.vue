@@ -3,6 +3,8 @@ import { computed, onMounted, provide, reactive, ref } from 'vue'
 import { cardState, endOfDay, loadProgress, progress, rateCard, schedule, type Grade } from '@gv/progress'
 
 interface Card { id: string; course: string; extra: boolean; order: number }
+// shuffle: new cards in random order (where the order would give the answer away); set after mount, so the server render matches
+const props = defineProps<{ reveal?: string; shuffle?: boolean }>()
 const cards = reactive<Card[]>([])
 const course = ref<'all' | 'theory' | 'algorithms'>('all')
 const includeExtra = ref(true)
@@ -48,7 +50,10 @@ provide('deck', {
   revealed,
 })
 
-onMounted(() => { loadProgress(); now.value = Date.now(); mounted.value = true })
+onMounted(() => {
+  loadProgress(); now.value = Date.now(); mounted.value = true
+  if (props.shuffle) for (const c of cards) c.order = Math.random()
+})
 
 function rate(g: Grade) {
   if (!current.value) return
@@ -87,7 +92,7 @@ function onKey(ev: KeyboardEvent) {
     <p v-if="mounted && current && !counts.due && !counts.fresh" class="ga-deck-done">All caught up: no card is due today. The cards below are ahead of schedule.</p>
     <div class="ga-deck-cards"><slot /></div>
     <div class="ga-deck-actions">
-      <button v-if="!revealed" type="button" class="ga-btn ga-btn-primary" aria-keyshortcuts="Space" @click="revealed = true">Show statement <kbd>Space</kbd></button>
+      <button v-if="!revealed" type="button" class="ga-btn ga-btn-primary" aria-keyshortcuts="Space" @click="revealed = true">{{ reveal ?? 'Show statement' }} <kbd>Space</kbd></button>
       <template v-else>
         <button v-for="b in GRADES" :key="b.g" type="button" class="ga-btn" :class="{ 'ga-btn-primary': b.g === 3 }" :aria-keyshortcuts="b.key" @click="rate(b.g)">
           {{ b.name }} <span class="ga-deck-after">{{ after(b.g) }}</span> <kbd>{{ b.key }}</kbd>

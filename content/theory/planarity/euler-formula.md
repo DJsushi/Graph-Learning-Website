@@ -7,6 +7,7 @@ lectures: [t07]
 goal: Prove that vertices plus faces minus edges is 2 for every connected plane multigraph.
 needs: [theory/planarity/geometric-dual, theory/trees/spanning-trees, theory/trees/leaves]
 stage: taught
+priority: must
 status: reviewed
 ---
 

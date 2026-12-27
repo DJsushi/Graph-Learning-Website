@@ -970,3 +970,4 @@ a.ga-lesson-tag:hover { color: var(--vp-c-brand-1); }
 .ga-prio.is-must { background: var(--vp-c-brand-1); color: var(--vp-c-bg); }
 .ga-prio.is-should { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 .ga-prio.is-nice { border-color: var(--vp-c-divider); color: var(--vp-c-text-3); }
+.VPSidebar .ga-prio { display: inline-block; margin-left: 0.2em; font-size: 0.65em; vertical-align: 0.1em; }

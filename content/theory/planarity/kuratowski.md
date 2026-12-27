@@ -8,6 +8,7 @@ goal: Recognise non-planar graphs by subdivisions of K5 and K3,3, and follow the
 needs: [theory/planarity/k5-not-planar, theory/planarity/planar-drawings, theory/planarity/faces, theory/menger/k-connectivity, theory/basics/graph-families]
 stage: taught
 long: true # the proof sketch has five parts, so five walkthroughs with 28 steps
+priority: must
 status: reviewed
 ---
 

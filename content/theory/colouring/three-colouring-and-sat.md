@@ -8,6 +8,7 @@ goal: Turn every 3-SAT formula into a graph that is 3-colourable exactly when th
 needs: [theory/colouring/colourings]
 stage: taught
 long: true # the proof has three parts (construction and two directions), so three walkthroughs with 17 steps
+priority: should
 status: reviewed
 ---
 
