@@ -6310,6 +6310,15 @@ describe('tree decompositions page (a05)', () => {
     expect(isTreeDecomposition(G, T, new Map([...bags, ['t4', new Set(['a', 'b', 'c', 'h'])]]))).toMatch(/tree property/)
     expect([...bags.get('t4')!].filter(v => bags.get('t6')!.has(v))).toEqual([])
   })
+  it('pulled-apart figure: every piece is G[X_t], dashed links join the copies shared along the edges of T', () => {
+    const P = fig('a05-td-pulled-apart')
+    const links = P.edges.filter(e => e.classes.includes('dashed')).map(e => [e.tail[0], e.head[0]].sort().join(' ')).sort()
+    const pieces = P.edges.filter(e => !e.classes.includes('dashed')).map(e => [e.tail[0], e.head[0]].sort().join(' ')).sort()
+    for (const [t, b] of bags) expect(P.groups.find(g => g.id === t)!.members).toEqual([...b].map(v => `${t}_${v}`))
+    expect(pieces).toEqual([...bags].flatMap(([t, b]) => edgesIn(G, b).map(e => `${t}_${e[0]} ${t}_${e[1]}`)).sort())
+    expect(links).toEqual(T.edges.flatMap(({ tail: [s], head: [t] }) =>
+      [...bags.get(s)!].filter(v => bags.get(t)!.has(v)).map(v => [`${s}_${v}`, `${t}_${v}`].sort().join(' '))).sort())
+  })
   it('quizzes: dropping h from gh; dropping f from bef', () => {
     const noH = new Map([...bags, ['t6', new Set(['g'])]])
     expect([...noH.values()].some(b => b.has('h'))).toBe(false)
