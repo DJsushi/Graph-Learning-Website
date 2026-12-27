@@ -135,7 +135,7 @@ set contains $v$. These nodes must form a connected subtree of $T$.
 
 ```graph id=a05-td-tree-property widget=stepper
 caption: The tree T of the decomposition. For a fixed vertex, the filled nodes are the nodes whose set contains it.
-intent: Hand check of the tree property on the decomposition of algorithms/05 p29, for f and c, then a broken variant (h added to the set abc) that violates condition 3 and condition 3a. New stepper on the lecture's tree; the nodes carry labels only, so the broken variant is not checked as a decomposition.
+intent: Hand check of the tree property on the decomposition of algorithms/05 p29, for f and c, then a broken variant (h added to the set abc, relabelled abch) that violates condition 3 and condition 3a. New stepper on the lecture's tree; the nodes carry labels only, so the broken variant is not checked as a decomposition.
 layout: fixed
 t1 [label="cdf"] @(1.5, 1.4); t2 [label="bcf"] @(0.75, 0.7)
 t3 [label="dfg"] @(2.25, 0.7); t4 [label="abc"] @(0, 0)
@@ -156,17 +156,20 @@ step: Vertex h lies only in gh: one node, connected.
 unclass highlight: t1 t2 t4
 unclass bold: t1--t2 t2--t4
 class highlight: t6
-step: Suppose we also put h into abc. The two nodes are not connected.
+step: Now break it on purpose: put h into the set of abc, which becomes abch. Vertex h lies in abch and gh, and these two nodes are not connected.
+set t4 [label="abch"]
 class highlight: t4
 class dashed: t2--t4 t1--t2 t1--t3 t3--t6
 step: The path between them runs through bcf, cdf and dfg, and none of them contains h.
 class rejected: t2 t1 t3
 ```
 
-In the last two steps the tree property fails. The nodes that hold $h$ are
-[[fig:a05-td-tree-property#t4|abc]] and [[fig:a05-td-tree-property#t6|gh]], and the path of
-$T$ between them leaves the vertex $h$ behind. The lecture states condition 3 in a second
-way that names exactly this path.
+The lecture's decomposition has the tree property. The last two steps break it on purpose: we
+add $h$ to the set of the node abc, which becomes $\{a, b, c, h\}$. Now two nodes hold $h$,
+the changed node [[fig:a05-td-tree-property#t4|abch]] and
+[[fig:a05-td-tree-property#t6|gh]]. No node between them on the path of $T$ contains $h$, so
+the tree property fails. The lecture states condition 3 in a second way that names exactly
+this path.
 
 ::: observation {#obs:tree-property-3a title="Condition 3a" source="algorithms/05 p32"}
 The last condition can also be stated as:
@@ -182,10 +185,10 @@ A vertex that two nodes share must also lie in every node on the path between th
 leave the path and come back later.
 :::
 
-In the broken example, take $t_1 =$ abc, $t_3 =$ gh and $t_2 =$
+In the broken example, take $t_1 =$ abch, $t_3 =$ gh and $t_2 =$
 [[fig:a05-td-tree-property#t2|bcf]]. The sets of $t_1$ and $t_3$ share $h$, but bcf does not
-contain $h$: condition 3a fails too. In the real decomposition, abc and gh share no vertex, so
-this triple is fine.
+contain $h$: condition 3a fails too. In the lecture's decomposition, the first
+node is abc without $h$. It shares no vertex with gh, so this triple is fine.
 
 ::: pitfall
 Condition 3 is about the tree $T$, not about $G$. Fix one vertex $v$ of $G$, mark the nodes of
